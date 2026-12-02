@@ -39,6 +39,11 @@ class Photos:
                         out = io.BytesIO()
                         image.save(out, 'JPEG', quality=90)
                         self.data[key] = out.getvalue()
+                except ServiceError as error:
+                    if error.code != 'ax_drive_photo':
+                        raise ReportError('photo', '보고서 사진을 불러오지 못했습니다. 다시 시도해 주세요.') from None
+                    from .axnext_google import drive_placeholder
+                    self.data[key] = drive_placeholder()
                 except Exception:
                     raise ReportError('photo', '보고서 사진을 불러오지 못했습니다. 다시 시도해 주세요.') from None
 
@@ -60,7 +65,7 @@ def chart(categories):
     return out.getvalue()
 
 
-def hwpx(model, photos):
+def hwpx(model, photos, *, browser=False):
     from .report_layout import wrapped
     # Estimate flow heights before serialization. Do not silently clip/scale text.
     for detail in model['details']:
@@ -71,18 +76,21 @@ def hwpx(model, photos):
         lines+=sum(len(wrapped(r['label']+('' if r['verified'] else ' · 원문 확인 필요'),523,8.5)) for r in refs) if refs else len(wrapped(detail['summary']['law'] or '기록 없음',523,9.5))
         if lines > 12 or len(wrapped(detail['before']['location'], 523, 11)) > 2:
             raise ReportError('layout', '한글 문서의 세부 내용이 배치 한도를 넘었습니다. 요약을 다시 생성해 주세요.')
+    payload = {'model': model, 'photos': {k: base64.b64encode(v).decode() for k, v in photos.data.items()},
+               'photoKeys': photos.keys, 'photoLabels': photos.labels,
+               'chart': base64.b64encode(chart(model['facts']['categories'])).decode(), 'colors': CATEGORY_COLOR_MAP}
+    encoded = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode()
+    if browser:
+        return encoded
     node = os.environ.get('REPORT_NODE') or shutil.which('node')
     if not node:
         candidates = list((Path(__file__).resolve().parents[2] / '.tools/node-runtime').glob('*/node.exe'))
         node = str(candidates[0]) if candidates else None
     if not node:
         raise ReportError('runtime', '한글 보고서 실행 환경이 준비되지 않았습니다.')
-    payload = {'model': model, 'photos': {k: base64.b64encode(v).decode() for k, v in photos.data.items()},
-               'photoKeys': photos.keys,'photoLabels':photos.labels, 'chart': base64.b64encode(chart(model['facts']['categories'])).decode(),
-               'colors': CATEGORY_COLOR_MAP}
     try:
         result = subprocess.run([node, str(Path(__file__).parent / 'assets/hwpx-semantic.cjs')],
-                                input=json.dumps(payload, ensure_ascii=False).encode(), capture_output=True,
+                                input=encoded, capture_output=True,
                                 timeout=90, check=True)
         if not result.stdout.startswith(b'PK'):
             raise ValueError()

@@ -1,4 +1,5 @@
-import {appPath} from "./base-path";
+import {appPath, axNext} from "./base-path";
+import {axRequest} from "./axnext-request";
 
 export class RequestError extends Error {
   constructor(message:string,public status=0,public code="network_connection",public requestId="",public retryable=false){super(message+(requestId?`\n오류번호: ${requestId}`:""));this.name="RequestError";}
@@ -25,7 +26,7 @@ export async function requestApi(path:string,body:object|FormData|undefined,csrf
     const timer=setTimeout(()=>{timedOut=true;controller.abort();},body?210000:35000);
     try{
       const form=body instanceof FormData;
-      const response=await fetch(appPath(`/api${path}`),{credentials:"same-origin",cache:"no-store",signal:controller.signal,
+      const response=axNext ? await axRequest(path,body,csrf,controller.signal) : await fetch(appPath(`/api${path}`),{credentials:"same-origin",cache:"no-store",signal:controller.signal,
         method:body?"POST":"GET",headers:body?{"X-CSRF-Token":csrf,...(form?{}:{"Content-Type":"application/json"})}:{},
         body:body?(form?body:JSON.stringify(body)):undefined});
       const bytes=await response.blob();

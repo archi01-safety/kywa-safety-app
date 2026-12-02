@@ -95,8 +95,6 @@ _clients = threading.local()
 
 def google_client(settings, service, version):
     from googleapiclient.discovery import build
-    from google_auth_httplib2 import AuthorizedHttp
-    import httplib2
     from .storage_metrics import request_builder
     ca = os.environ.get('SSL_CERT_FILE') or None
     reuse = settings.organization.enhanced
@@ -106,8 +104,14 @@ def google_client(settings, service, version):
     cache = getattr(_clients, 'services', {})
     if reuse and key in cache:
         return cache[key]
-    client = build(service, version, http=AuthorizedHttp(google_credentials(settings),
-        http=httplib2.Http(timeout=25, ca_certs=ca)), cache_discovery=False,
+    if getattr(settings, 'ax_native', False):
+        from .axnext_google import GoogleHTTP
+        connection = GoogleHTTP(google_credentials(settings))
+    else:
+        from google_auth_httplib2 import AuthorizedHttp
+        import httplib2
+        connection = AuthorizedHttp(google_credentials(settings), http=httplib2.Http(timeout=25, ca_certs=ca))
+    client = build(service, version, http=connection, cache_discovery=False, static_discovery=True,
         **({'requestBuilder': request_builder} if reuse else {}))
     if reuse:
         if len(cache) >= 8: cache.clear()
@@ -329,6 +333,10 @@ class DriveStore:
     def __init__(self, settings):
         self.settings = settings
         self.demo_dir = Path(settings.demo_data_path).parent / 'photos'
+        self.recent = None
+        if getattr(settings, 'ax_native', False) and not settings.demo:
+            from .axnext_google import SubmittedPhotos
+            self.recent = SubmittedPhotos()
 
     def put_photo(self, data, key, facility, created_at, after=False):
         """KYWA: display names are independent of durable institution/request identity."""
@@ -358,6 +366,8 @@ class DriveStore:
             link = result.get('webViewLink')
         if not link:
             raise RepositoryError('사진 링크를 확인하지 못했습니다. 같은 요청으로 다시 전송하세요.')
+        if self.recent is not None and not found:
+            self.recent.remember(result['id'], data)
         return {'id':result['id'],'view_url':link,'created_at':stored_at}
 
     def put(self, data: bytes, key: str):
@@ -390,5 +400,7 @@ class DriveStore:
         if self.settings.demo:
             path = self.demo_dir / (file_id + '.jpg')
             return path.read_bytes() if path.exists() else None
+        if self.recent is not None:
+            return self.recent.get(file_id)
         return google_client(self.settings, 'drive', 'v3').files().get_media(
             fileId=file_id, supportsAllDrives=True).execute()

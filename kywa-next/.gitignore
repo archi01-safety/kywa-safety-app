@@ -1,6 +1,8 @@
 .env
 secret/
 *-private-key.json
+*axnext-private.zip
+server-config/
 windows-trusted-ca.pem
 .env.*
 !.env.example

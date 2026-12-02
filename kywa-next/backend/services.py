@@ -185,6 +185,9 @@ class AIService:
         self.org = settings.organization
 
     def _generate(self, prompt, schema, photo=None, *, deterministic=False):
+        if getattr(self.settings, 'ax_native', False):
+            from .axnext_google import generate
+            return generate(self.settings, prompt, schema, photo, deterministic)
         from google import genai
         from google.genai import types
         content = [prompt]

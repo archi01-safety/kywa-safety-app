@@ -60,6 +60,10 @@ class Settings(BaseSettings):
         return self.app_env == 'setup'
 
     @property
+    def ax_native(self):
+        return (ROOT / 'axnext.json').is_file()
+
+    @property
     def accounts(self):
         return json.loads(self.access_accounts_json)
 

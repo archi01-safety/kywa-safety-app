@@ -22,7 +22,10 @@ def test_report_cache_shared_by_formats_but_session_owned(monkeypatch):
     monkeypatch.setattr('backend.report_jobs.report_semantic.Photos',lambda *args:None)
     monkeypatch.setattr('backend.report_jobs.report_layout.build',lambda *args:['pages'])
     monkeypatch.setattr('backend.report_jobs.report_layout.pdf',lambda pages:b'pdf')
-    monkeypatch.setattr('backend.report_jobs.report_semantic.hwpx',lambda *args:b'hwpx')
+    def server_hwpx(model, photos, *, browser=False):
+        assert browser is False
+        return b'hwpx'
+    monkeypatch.setattr('backend.report_jobs.report_semantic.hwpx',server_hwpx)
     jobs=ReportJobs(AIService(cfg),SimpleNamespace(),cfg.organization,threading.Lock())
     try:
         records=[current_record(cfg.organization)]

@@ -11,12 +11,10 @@ from contextlib import asynccontextmanager, nullcontext
 from datetime import date
 from urllib.parse import quote
 
-from authlib.integrations.starlette_client import OAuth
 from fastapi import FastAPI, Request, HTTPException, UploadFile, File, Form
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
-from .session_middleware import StableSessionMiddleware
 from starlette._utils import get_route_path
 
 from .config import Settings, ROOT
@@ -59,8 +57,10 @@ class BodySizeLimit:
         await self.app(scope, limited_receive if scope['type'] == 'http' else receive, send)
 
 
-def create_app(settings=None, repo=None, drive=None, ai=None):
+def create_app(settings=None, repo=None, drive=None, ai=None, *, ax_browser=None):
     cfg = settings or Settings()
+    if ax_browser is None:
+        ax_browser = (ROOT / 'axnext.json').is_file()
     cfg.validate_runtime()
     from .runtime import prepare_runtime
     prepare_runtime(cfg, ROOT / 'frontend' / 'out')
@@ -87,20 +87,24 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         pin_auth=PersistentPinAuth(cfg.admin_pin_hash,SheetsPinSessions(repo,cfg.admin_pin_hash))
     expensive, memory_lock = threading.BoundedSemaphore(2), threading.BoundedSemaphore(1)
     from .report_jobs import ReportJobs, MIMES
-    report_jobs = ReportJobs(ai,drive,org,memory_lock,law_links)
+    report_jobs = ReportJobs(ai,drive,org,memory_lock,law_links,browser_hwpx=ax_browser)
     app = FastAPI(title=f'{org.short_name} Safety API', root_path=cfg.app_base_path, docs_url='/api/docs' if cfg.demo else None, redoc_url=None,
                   openapi_url='/api/openapi.json' if cfg.demo else None)
     app.state.repo, app.state.drafts, app.state.settings = repo, drafts, cfg
     app.state.pin_auth = pin_auth
     app.state.storage_pause_until = 0.0
     cookie_name = 'kywa_session' + ('_' + hashlib.sha256(cfg.app_base_path.encode()).hexdigest()[:12] if cfg.app_base_path else '')
-    app.add_middleware(StableSessionMiddleware, secret_key=cfg.session_secret, session_cookie=cookie_name,
-                       max_age=SESSION_SECONDS if pin_auth and not org.enhanced else 28800, path=cfg.app_base_path or '/', same_site='lax', https_only=cfg.app_base_url.startswith('https://'))
+    if not ax_browser:
+        from .session_middleware import StableSessionMiddleware
+        app.add_middleware(StableSessionMiddleware, secret_key=cfg.session_secret, session_cookie=cookie_name,
+                           max_age=SESSION_SECONDS if pin_auth and not org.enhanced else 28800, path=cfg.app_base_path or '/', same_site='lax', https_only=cfg.app_base_url.startswith('https://'))
     app.add_middleware(BodySizeLimit, max_bytes=(21 if org.enhanced else 11)*1024*1024)
-    oauth = OAuth()
-    oauth.register(name='google', client_id=cfg.google_client_id, client_secret=cfg.google_client_secret,
-                   server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
-                   client_kwargs={'scope': 'openid email profile', 'code_challenge_method': 'S256'})
+    if cfg.auth_mode == 'google':
+        from authlib.integrations.starlette_client import OAuth
+        oauth = OAuth()
+        oauth.register(name='google', client_id=cfg.google_client_id, client_secret=cfg.google_client_secret,
+                       server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+                       client_kwargs={'scope': 'openid email profile', 'code_challenge_method': 'S256'})
 
     @app.middleware('http')
     async def security_headers(request, call_next):
@@ -193,9 +197,13 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
 
     def mutation(request):
         session(request)
-        if request.headers.get('origin', '').rstrip('/') != cfg.app_base_url.rstrip('/'):
+        if ax_browser:
+            supplied = request.scope.get('ax_csrf', '')
+        elif request.headers.get('origin', '').rstrip('/') != cfg.app_base_url.rstrip('/'):
             raise HTTPException(403, '허용되지 않은 요청 출처입니다.')
-        if not hmac.compare_digest(request.headers.get('x-csrf-token', ''), request.session['csrf']):
+        else:
+            supplied = request.headers.get('x-csrf-token', '')
+        if not hmac.compare_digest(supplied.encode(), request.session['csrf'].encode()):
             raise HTTPException(403, '세션을 새로고침한 뒤 다시 시도하세요.')
 
     def user(request, admin=False):
@@ -904,7 +912,8 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     def report_status(request: Request, job_id: str):
         user(request,admin=True)
         job=report_jobs.get(session(request),job_id)
-        return {k:job[k] for k in ('state','stage','error_code') if k in job}
+        keys = ('state','stage','error_code','filename') if ax_browser else ('state','stage','error_code')
+        return {k:job[k] for k in keys if k in job}
 
     @app.get('/api/report-jobs/{job_id}/download')
     def report_download(request: Request, job_id: str):
@@ -917,7 +926,8 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             from .sheet_sync import SyncError
             raise SyncError('report_stale','보고서 생성 후 평가가 수정되거나 삭제되었습니다. 최신 목록으로 다시 생성해 주세요.')
         filename=job['filename']
-        return Response(job['output'],media_type=MIMES[job['format']],
+        mime = 'application/vnd.kywa.hwpx-model+json' if ax_browser and job['format']=='hwpx' else MIMES[job['format']]
+        return Response(job['output'],media_type=mime,
             headers={'Content-Disposition':f"attachment; filename*=UTF-8''{quote(filename)}"})
 
     static = ROOT / 'frontend' / 'out'
@@ -927,6 +937,9 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         @app.get('/')
         def build_required():
             return {'message': 'frontend에서 npm ci && npm run build 실행 후 서버를 재시작하세요.'}
+    if ax_browser:
+        from .axnext_http import AXBrowser
+        app.add_middleware(AXBrowser, base_path=cfg.app_base_path, origin=cfg.app_base_url.rstrip('/'), pin_auth=pin_auth)
     return app
 
 

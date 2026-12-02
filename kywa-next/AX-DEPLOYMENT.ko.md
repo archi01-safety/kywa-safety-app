@@ -1,5 +1,32 @@
 # AX 플랫폼 등록·업데이트 안내
 
+## 2026-12-02 개편 AX 운영 절차
+
+현재 게시한 내부 앱은 [KYWA AI 위험성평가 시스템(test ver.)](https://ax.kywa.or.kr/apps/kywa-safety/)이다. AX 관리 화면에 기록된 버전은 v001이다.
+
+| 등록 항목 | 값 |
+|---|---|
+| 대상과 종류 | `kywa-safety`, FastAPI, 내부 공개 |
+| 실행 파일 | ZIP 루트의 `app.py`, ASGI 객체 `app` |
+| 연결 | AX가 Unix 소켓을 연다. `axnext.json`의 transport 값은 `UDS_HTTP` |
+| 실행환경 | Rocky Linux 9 x86_64, Python 3.12. 설치와 빌드는 게시 전에 수행 |
+| 배포 원본 | 전용 브랜치 `ax/reregister-20261202`의 `deploy/axnext/`, 기존 업무 코드, `scripts/stage_axnext.py` |
+| 등록 ZIP | 업무 PC의 `4. AI위험성평가/secret/ax-release/kywa-safety-axnext-private.zip` |
+
+1. 기존 비공개 `secret/ax-kywa.env`를 사용한다. 운영자가 허용한 서버 설정만 ZIP의 `server-config/settings.json`에 포함한다. 등록 ZIP은 AX 소스관리 권한자가 전체 다운로드할 수 있다. Git, 공개 산출물 및 메일에 첨부하지 않는다.
+2. 프런트엔드 lockfile에 맞는 React 패키지, esbuild 0.25.12, 기존 문단형 생성기의 jszip 3.10.1과 xmldom 0.9.12를 준비한다. Linux wheel과 한글 글꼴은 빌더가 버전과 SHA-256을 확인한다. 운영 빌드는 저장소 바깥의 비공개 하위 폴더에서만 허용한다.
+
+```text
+python scripts/stage_axnext.py --esbuild <esbuild 경로> --node-modules <프런트엔드 node_modules> --hwpx-modules <문단형 생성기 node_modules>
+python scripts/stage_axnext.py --esbuild <esbuild 경로> --node-modules <프런트엔드 node_modules> --hwpx-modules <문단형 생성기 node_modules> --private-config <비공개 ax-kywa.env 절대경로> --output-dir <같은 비공개 폴더의 ax-release 절대경로>
+```
+
+3. AX의 **앱 관리 → KYWA AI 위험성평가 시스템(test ver.) → 소스 등록·관리**에서 운영 ZIP을 등록한다. 업로드 직후에는 상태 표시가 늦게 갱신될 수 있다. 새로 조회한 앱 목록의 검역 SHA-256이 로컬 해시와 일치하는지 확인한다.
+4. 최초 등록 시 **최초 배포**를 누른다. 업데이트 때는 대상 앱만 중지한 후 새 ZIP을 배포하고 버전 이력에서 새 성공 버전과 서비스 주소를 확인한다. 복구는 같은 앱의 **배포 버전 이력 → 해당 버전 → 이 버전으로 복원·재배포**를 사용한다. 비밀값이 교체된 후에는 최신 비밀값으로 호환 소스를 다시 패키징한다.
+5. 운영 주소에서 시설별 대시보드, 기술지침 검색, 합성 사례 분석을 확인한다. 실제 담당자 로그인 및 출력 여부를 따로 기록한다. 운영 시트 구조 변경은 이 배포의 구성 작업에 포함되지 않는다.
+
+## 이전 AX 플랫폼의 배포 기록
+
 2026-11-17. 이미 등록된 **KYWA AI 위험성평가 시스템(test ver.)**, https://ax.kywa.or.kr/apps/kywa-safety/ 대상이다. 기존8개 Render 운영 소스·설정·데이터는 변경하지 않는다. 검증 범위는 [AX-VERIFICATION.ko.md](AX-VERIFICATION.ko.md)를 따른다.
 
 ## 등록 파일과 실행 설정

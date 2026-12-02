@@ -1,4 +1,5 @@
 "use client";
+import {axNext} from "./base-path";
 import {useEffect,useState} from "react";
 import {requestApi} from "./request-api";
 export type LawReference={label:string;url:string;verified:boolean;effective_date:string;message:string};
@@ -23,5 +24,5 @@ export function LawReferences({text,initial=[],fixed=false}:{text:string;initial
     if(text&&!fixed)lookup(text,reload>0).then(value=>{if(current){setRefs(value.items);setDisplay(value.text);}}).catch(()=>{if(current){setFailed(true);setDisplay(text);}}).finally(()=>{if(current)setLoading(false);});
     return()=>{current=false;};
   },[text,reload,fixed]);
-  return <div className="law-references"><span>{display||(!loading?"관련근거 확인이 필요합니다.":"")}</span>{loading&&<small role="status">법령 원문을 확인하고 있습니다</small>}{refs.filter(r=>official(r.url)).map((ref,i)=><a key={`${ref.url}:${i}`} href={ref.url} target="_blank" rel="noreferrer">{ref.label} ↗<small>{ref.verified?`공식 원문 · 시행 ${ref.effective_date}`:"원문 확인 필요 · 법령 검색"}</small></a>)}{failed&&<button className="text-button" type="button" onClick={()=>setReload(v=>v+1)}>법령 연결 다시 확인</button>}</div>;
+  return <div className="law-references"><span>{display||(!loading?"관련근거 확인이 필요합니다.":"")}</span>{loading&&<small role="status">법령 원문을 확인하고 있습니다</small>}{refs.filter(r=>official(r.url)).map((ref,i)=><a key={`${ref.url}:${i}`} href={ref.url} target={axNext ? "_self" : "_blank"} rel="noreferrer">{ref.label} ↗<small>{ref.verified?`공식 원문 · 시행 ${ref.effective_date}`:"원문 확인 필요 · 법령 검색"}</small></a>)}{failed&&<button className="text-button" type="button" onClick={()=>setReload(v=>v+1)}>법령 연결 다시 확인</button>}</div>;
 }

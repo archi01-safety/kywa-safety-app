@@ -19,9 +19,10 @@ def signature(records):
 
 
 class ReportJobs:
-    def __init__(self,ai,drive,org,memory_lock,law_links=None):
+    def __init__(self,ai,drive,org,memory_lock,law_links=None,*,browser_hwpx=False):
         self.ai,self.drive,self.org,self.memory_lock=ai,drive,org,memory_lock
         self.law_links=law_links
+        self.browser_hwpx=browser_hwpx
         self.jobs={}; self.cache={}; self.lock=threading.RLock()
         self.executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='report')
 
@@ -85,7 +86,7 @@ class ReportJobs:
                         cached={'at':time.monotonic(),'pages':pages,'model':model,'photos':photos}
                         self.cache[job['key']]=cached
                     stage('편집 가능한 한글 문서 생성 중' if job['format']=='hwpx' else 'PDF 문서 생성 중')
-                    output=report_semantic.hwpx(cached['model'],cached['photos']) if job['format']=='hwpx' else report_layout.pdf(pages)
+                    output=report_semantic.hwpx(cached['model'],cached['photos'],browser=self.browser_hwpx) if job['format']=='hwpx' else report_layout.pdf(pages)
                 created_at = now()
                 with self.lock: job.update(state='complete',stage='보고서가 준비되었습니다',output=output,
                     created_at=created_at,filename=report_filename(job['filters'].get('facility',''),job['format'],created_at,self.org.short_name))

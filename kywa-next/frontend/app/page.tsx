@@ -22,7 +22,11 @@ import { SubmitterNameInput } from "./submitter-name-input";
 import { submissionName } from "./submitter-name";
 import { ThemeToggle } from "./theme-toggle";
 import { downloadName } from "./download-name";
-import { appPath, authChannel } from "./base-path";
+import { appPath, axNext, openAuthChannel, setTabHash } from "./base-path";
+
+declare global {
+  interface Window { KywaHwpx?: { generate(model: unknown): Promise<Uint8Array> }; }
+}
 
 type User = { name: string; email: string; role: string; facilities: string[] };
 type Bootstrap = { auth_session?: AuthSession | null; organization: Organization; mode: string; auth_mode: "google" | "pin"; local_workspace: boolean; csrf: string; user: User | null; facilities: string[]; departments: string[]; policy: string; report_max_rows: number };
@@ -159,7 +163,7 @@ export default function Home() {
     setHomeVersion(v => v + 1);
     listCache.current.clear(); overviewCache.current.clear(); setLoadedKey(""); setRecords([]); setSheetIssues([]);
     requests.current.clear(); actionDrafts.current.clear(); setFacility(boot?.facilities[0] || "중앙"); setDepartment(boot?.departments[0] || "");
-    setTab("inspect"); setRevision(v => v + 1); history.replaceState(null, "", appPath("/#inspect"));
+    setTab("inspect"); setRevision(v => v + 1); setTabHash("inspect");
     window.scrollTo({top: 0, behavior: "instant"});
     try { await api("/drafts/reset", {}); } catch (e) { setError(e instanceof Error ? e.message : "임시자료 초기화를 다시 시도해 주세요."); }
   };
@@ -200,7 +204,13 @@ export default function Home() {
     };
   }, [boot?.user?.email, bootstrap, enhanced]);
   useEffect(() => { if (!busy) refreshOnReturn.current?.(); }, [busy]);
-  useEffect(() => { if (!enhanced) return; const channel = new BroadcastChannel(authChannel); channel.onmessage = () => { void bootstrap(); }; return () => channel.close(); }, [enhanced, bootstrap]);
+  useEffect(() => {
+    if (!enhanced) return;
+    const channel = openAuthChannel();
+    if (!channel) return;
+    channel.onmessage = () => { void bootstrap(); };
+    return () => channel.close();
+  }, [enhanced, bootstrap]);
   useEffect(() => {
     const controller=new AbortController(),sequence=++querySequence.current;
     let loadingTimer:ReturnType<typeof setTimeout>|undefined;
@@ -224,7 +234,7 @@ export default function Home() {
     },150);
     return()=>{clearTimeout(timer);if(loadingTimer)clearTimeout(loadingTimer);controller.abort();};
   }, [api,listKey,boot?.user?.email,filters,revision,tab]);
-  const navigate = (next: string) => { if (next === tab) return; setTab(next); setError(""); history.replaceState(null, "", appPath(`/#${next}`)); };
+  const navigate = (next: string) => { if (next === tab) return; setTab(next); setError(""); setTabHash(next); };
   const selectAssessment = (id: string) => {
     setSelectedId(id);
     if (window.matchMedia("(min-width:1001px) and (min-height:650px)").matches) {
@@ -291,19 +301,26 @@ export default function Home() {
   });
   const download = (format: string) => run(`${format.toUpperCase()} 보고서를 만들고 있습니다`, async () => {
     let res: Response;
+    let serverName = "";
     if (enhanced) {
       const job = await (await api("/report-jobs", {...filters, format})).json();
       while (true) {
         const state = await (await api(`/report-jobs/${job.id}`)).json();
         setBusy(state.stage || "보고서를 만들고 있습니다");
         if (state.state === "failed") throw new Error(state.stage);
-        if (state.state === "complete") break;
+        if (state.state === "complete") { serverName=state.filename || ""; break; }
         await new Promise(resolve => setTimeout(resolve, 800));
       }
       res = await api(`/report-jobs/${job.id}/download`);
     } else res = await api("/reports", { ...filters, format });
-    const filename = enhanced ? downloadName(res.headers.get("Content-Disposition")) : `${org?.short_name || "Safety"}_위험성평가_${new Date().toLocaleDateString("sv-SE")}.${format}`;
-    const url = URL.createObjectURL(await res.blob());
+    const disposition = res.headers.get("Content-Disposition") || (axNext && serverName ? "attachment; filename*=UTF-8''" + encodeURIComponent(serverName) : null);
+    const filename = enhanced ? downloadName(disposition) : `${org?.short_name || "Safety"}_위험성평가_${new Date().toLocaleDateString("sv-SE")}.${format}`;
+    let file: Blob;
+    if (axNext && format === "hwpx") {
+      if (!window.KywaHwpx) throw new Error("한글 문서 생성기를 불러오지 못했습니다. 화면을 다시 열어 주세요.");
+      file = new Blob([Uint8Array.from(await window.KywaHwpx.generate(await res.json())).buffer], {type:"application/hwp+zip"});
+    } else file = await res.blob();
+    const url = URL.createObjectURL(file);
     const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); setNotice("보고서가 준비되어 다운로드를 시작했습니다.");
   });
   const selected = records.find(r => r.id === selectedId);
@@ -312,7 +329,7 @@ export default function Home() {
   const pendingCount = records.length - completeCount;
 
   return <div className={`app-shell ${brand.technical_support ? "partner-app" : ""} ${premium ? "premium-app" : ""}`}>
-    <header className="institution-header"><a className="brand" href={appPath("/#inspect")} onClick={e => { e.preventDefault(); if (enhanced) void resetHome(); else navigate("inspect"); }}>{brand.technical_support ? <div className="partner-brand"><strong>{brand.name}</strong><span aria-label="함께">×</span><small>한국청소년활동진흥원</small></div> : brand.logo ? <img src={appPath(brand.logo)} alt={`${brand.name} ${brand.shortName}`} /> : <strong>{brand.name}</strong>}<span>{premium ? "AI 위험성평가 시스템" : "SAFETY MANAGEMENT"}</span></a><div className="topbar-right">{enhanced && <SessionClock status={boot?.auth_session} expired={authExpired} onExpire={() => { setAuthExpired(true); setBoot(b => b ? {...b, user:null} : b); }} onLogin={() => setTab(current => current === "inspect" ? "actions" : current)} onExtend={() => run("로그인 시간을 연장하고 있습니다", async () => { const status=await (await api("/auth/extend", {})).json(); setBoot(b => b ? {...b,auth_session:status} : b); const channel=new BroadcastChannel(authChannel); channel.postMessage("extended"); channel.close(); setNotice("로그인 시간이 1시간으로 연장되었습니다."); })} />}<ThemeToggle />{boot?.user && <button className="icon-button mobile-account" aria-label="현재 계정 로그아웃" title={boot.user.name} disabled={!!busy} onClick={() => run("로그아웃 중", async () => { await api("/auth/logout", {}); actionDrafts.current.clear(); hadLogin.current=false; setAuthExpired(false); setRecords([]); await bootstrap(); setSelectedId(""); })}><LogOut size={16} /></button>}<span className={`environment ${boot?.mode === "production" ? "live" : ""}`}><i />{!boot ? "연결 중" : boot.mode === "demo" ? "체험 환경" : boot.mode === "development" ? "개발 환경" : boot.mode === "setup" ? "저장소 준비 중" : "운영 환경"}</span></div></header>
+    <header className="institution-header"><a className="brand" href={appPath("/#inspect")} onClick={e => { e.preventDefault(); if (enhanced) void resetHome(); else navigate("inspect"); }}>{brand.technical_support ? <div className="partner-brand"><strong>{brand.name}</strong><span aria-label="함께">×</span><small>한국청소년활동진흥원</small></div> : brand.logo ? <img src={appPath(brand.logo)} alt={`${brand.name} ${brand.shortName}`} /> : <strong>{brand.name}</strong>}<span>{premium ? "AI 위험성평가 시스템" : "SAFETY MANAGEMENT"}</span></a><div className="topbar-right">{enhanced && <SessionClock status={boot?.auth_session} expired={authExpired} onExpire={() => { setAuthExpired(true); setBoot(b => b ? {...b, user:null} : b); }} onLogin={() => setTab(current => current === "inspect" ? "actions" : current)} onExtend={() => run("로그인 시간을 연장하고 있습니다", async () => { const status=await (await api("/auth/extend", {})).json(); setBoot(b => b ? {...b,auth_session:status} : b); const channel=openAuthChannel(); channel?.postMessage("extended"); channel?.close(); setNotice("로그인 시간이 1시간으로 연장되었습니다."); })} />}<ThemeToggle />{boot?.user && <button className="icon-button mobile-account" aria-label="현재 계정 로그아웃" title={boot.user.name} disabled={!!busy} onClick={() => run("로그아웃 중", async () => { await api("/auth/logout", {}); actionDrafts.current.clear(); hadLogin.current=false; setAuthExpired(false); setRecords([]); await bootstrap(); setSelectedId(""); })}><LogOut size={16} /></button>}<span className={`environment ${boot?.mode === "production" ? "live" : ""}`}><i />{!boot ? "연결 중" : boot.mode === "demo" ? "체험 환경" : boot.mode === "development" ? "개발 환경" : boot.mode === "setup" ? "저장소 준비 중" : "운영 환경"}</span></div></header>
     <aside className="sidebar">
 
       <div className="workspace-label">안전한 일터, 함께 만드는 변화</div>

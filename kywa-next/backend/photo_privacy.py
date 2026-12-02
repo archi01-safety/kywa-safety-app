@@ -38,7 +38,8 @@ def normalize_photo(raw):
             brands = [raw[i:i+4] for i in range(8,min(len(raw),int.from_bytes(raw[:4],'big'),128),4)]
             if not set(brands).intersection({b'heic',b'heix',b'hevc',b'hevx',b'mif1',b'msf1'}):
                 raise ServiceError('JPG/JPEG, PNG, WebP, HEIC/HEIF 사진을 선택해 주세요.')
-            if sys.platform == 'win32':
+            from .config import ROOT
+            if sys.platform == 'win32' or (ROOT / 'axnext.json').is_file():
                 # Windows libvips wheels omit HEVC codecs. The local development path
                 # uses libheif directly; Linux/Render uses libvips + libheif below.
                 import pillow_heif

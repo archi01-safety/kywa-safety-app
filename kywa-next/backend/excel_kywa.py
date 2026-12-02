@@ -73,7 +73,8 @@ def create_excel(records,store,org):
         for col,fid in [(12,photos[0] if photos else ''),(13,photos[1] if len(photos)>1 else ''),(18,after.get('photo_id'))]:
             data=safe_photo(store,fid)
             if not data:
-                ws.cell(idx,column_map[col],'사진 불러오기 실패' if fid else '사진 없음'); continue
+                message = 'Drive 보관 사진 · AX에서 다시 불러올 수 없음' if getattr(store,'recent',None) is not None else '사진 불러오기 실패'
+                ws.cell(idx,column_map[col],message if fid else '사진 없음'); continue
             pic=Image(io.BytesIO(data)); w,h=widths[col-1]*7+5,height*96/72
             ratio=min((w-12)/pic.width,(h-12)/pic.height)
             pic.width,pic.height=pic.width*ratio,pic.height*ratio
