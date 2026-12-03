@@ -1,8 +1,8 @@
 {
   "artifact": "kywa-entry-static.zip",
-  "sha256": "bb586c4df96c3637342924df154e21f29abf5d5b108899936ac48014aa20860f",
-  "bytes": 63526,
-  "sourceCommit": "7d4027175349badbda96b9f324774dd674315e93",
+  "sha256": "c1e65ce2c8cc3cd54c2c46e4ea1d8bb057aaff52ca730ea2707fb9d11a3d0d23",
+  "bytes": 63544,
+  "sourceCommit": "ae3204e9547372bda3070e2c59e1239242140cbf",
   "files": [
     {
       "path": "_headers",
@@ -11,8 +11,8 @@
     },
     {
       "path": "_redirects",
-      "bytes": 62,
-      "sha256": "a12cc6b0d479735be47c32153b0ee1f730f9221dfba70e60d3548f85706f42b0"
+      "bytes": 69,
+      "sha256": "07df34e9427b2352ec03cc259aa6445ea68c6c68378e59f0731b6d4e51f0f43b"
     },
     {
       "path": "app.mjs",
@@ -36,13 +36,13 @@
     },
     {
       "path": "controller.mjs",
-      "bytes": 4034,
-      "sha256": "048ea37ff25191ce09ab918677d8c7a32a8518835bf9bd74749124cb65e88f68"
+      "bytes": 4041,
+      "sha256": "4b0527e407b438a5d30540d979c63af8397e8f623fed5ae3dba18d8bb5368cdb"
     },
     {
       "path": "index.html",
-      "bytes": 14373,
-      "sha256": "d9c928cb4c3a1bfa51ae6f016a205731518c7ae5cc46876e3676a395704294a0"
+      "bytes": 14394,
+      "sha256": "8cf6b765124a0d545a0227f1b71e221c80ef7dd97e9d5b39a4b3cfde3805e99d"
     },
     {
       "path": "style.css",
