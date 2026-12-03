@@ -19,6 +19,17 @@
     "status": "Live",
     "checked_at": "2026-12-03T02:09:21Z"
   },
+  "parallel_deployment": {
+    "region": "oregon",
+    "site": "https://ayf-safety-oregon.onrender.com",
+    "deployment_id": "dep-dc8dkdq9lscs73fto7ig",
+    "commit": "cfcf1ee33a79d78043fb64b9ea0dd32bf63ba186",
+    "advertised_entry_switched": false,
+    "live_pdf_verified_at": "2026-12-03T11:59:49+09:00",
+    "live_records": 8,
+    "pdf_pages": 5,
+    "matched_record_photos": 8
+  },
   "verification": {
     "frontend_build": true,
     "typecheck": true,
