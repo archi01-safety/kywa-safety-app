@@ -2,7 +2,7 @@
   "organization": "cayf",
   "renderUrl": "https://cayf-safety.onrender.com/#inspect",
   "storySeconds": 20.734,
-  "publicBytes": 59268,
+  "publicBytes": 60646,
   "files": [
     {
       "path": "_headers",
@@ -36,18 +36,18 @@
     },
     {
       "path": "index.html",
-      "bytes": 14454,
-      "sha256": "8916eb2122b47919032991eeb9a43a513835ececc67688529da141c06bc2ee06"
+      "bytes": 15395,
+      "sha256": "4960a54e5286d2112a4084a0265bab4e7d098216f42cf5508375431403e83f4c"
     },
     {
       "path": "style.css",
-      "bytes": 31353,
-      "sha256": "ca207d43813da97b956f7248a2135e56b8018b64d10e674124b69f771fde541f"
+      "bytes": 31790,
+      "sha256": "db37f21952cbd3ad9779ea2cb6397dc515c36aaddae83f56eb12a44e4e456e1b"
     }
   ],
-  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
+  "sourceCommit": "e7c73bf203f1b3a7bc59eac28c4bf10673647e6c",
   "archive": "cayf-entry-static.zip",
-  "archiveBytes": 20299,
-  "archiveSha256": "ef553194d44a3f632333056d2f3f1f90dde7fd5f94e80af54e5c02af299ef33e",
+  "archiveBytes": 20763,
+  "archiveSha256": "f1ecabd45705a4363a710c0a61149ba4e2b755f92f248dc76cf7a2c3c212787e",
   "publishDirectory": "site"
 }

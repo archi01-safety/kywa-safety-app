@@ -2,7 +2,7 @@
   "organization": "knps",
   "renderUrl": "https://knps-safety.onrender.com/#inspect",
   "storySeconds": 20.734,
-  "publicBytes": 59250,
+  "publicBytes": 60628,
   "files": [
     {
       "path": "_headers",
@@ -36,18 +36,18 @@
     },
     {
       "path": "index.html",
-      "bytes": 14436,
-      "sha256": "d98e9403bb4a98b0e20fefc35ee5f14e0eda63da102d81cd7a84f2f77a05bfa0"
+      "bytes": 15377,
+      "sha256": "d998a22b38de95415599ffd724f353c866449b2a701cd8ad357b32cb5a5e6486"
     },
     {
       "path": "style.css",
-      "bytes": 31353,
-      "sha256": "f5dc74cc8a2101e46248a6c2b9e029a83a14f7c2c069abe0fb120665dfb03513"
+      "bytes": 31790,
+      "sha256": "01457aa65cea5c5edd0c32e56af108d7b08cabbac4c7be0a155bbec2e259c2bf"
     }
   ],
-  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
+  "sourceCommit": "e7c73bf203f1b3a7bc59eac28c4bf10673647e6c",
   "archive": "knps-entry-static.zip",
-  "archiveBytes": 20304,
-  "archiveSha256": "6fba65bbf324453bab338815ca6d21d8b618fa2910bf227b288b230b9d150bc5",
+  "archiveBytes": 20774,
+  "archiveSha256": "b9d84c81eeab08977bbd27c358fcbdd8b0b5901a3dfe6d9c7d00e1339bf4572d",
   "publishDirectory": "site"
 }

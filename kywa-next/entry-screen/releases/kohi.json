@@ -1,35 +1,35 @@
 {
-  "version": "kohi-entry/v0.3.0",
+  "version": "kohi-entry/v0.3.1",
   "organization": "kohi",
   "branch": "pilot/partner-entry",
-  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
+  "sourceCommit": "e7c73bf203f1b3a7bc59eac28c4bf10673647e6c",
   "kywaTemplateCommit": "7d4027175349badbda96b9f324774dd674315e93",
   "project": "kohi-safety",
   "team": "axkywa",
   "projectId": "4ffcbb36-57d4-4669-ba9f-a7fcd480a71e",
-  "deploymentId": "6b1109e2b82a31e880bcca13",
+  "deploymentId": "6b111d2f4484ef73addc0d12",
   "status": "Published",
   "deploymentMethod": "manual Netlify upload",
-  "successfulProductionDeploys": 3,
+  "successfulProductionDeploys": 4,
   "siteUrl": "https://kohi-safety.netlify.app/",
   "previewUrl": "https://kohi-safety.netlify.app/?preview=1",
   "renderUrl": "https://kohi-safety.onrender.com/#inspect",
   "package": {
     "path": "artifacts/kohi-entry-static.zip",
-    "bytes": 20312,
-    "sha256": "00ce26883d48f50b0b6e7049ca4147ccdbb95d3aafe0229b5dd883ecdfde0b52"
+    "bytes": 20776,
+    "sha256": "78586e9eaf052f9757f8e750a83481abceb422df909a5247905e7b4f277e66fd"
   },
   "verification": {
     "dateKst": "2026-12-03",
-    "browserRedirectVerified": true,
-    "healthProxyVerified": true,
-    "inspectedReportDownloads": {
-      "records": 1,
-      "pages": 2,
-      "photos": 1
-    },
-    "retiredAuxiliaryReturnedNoServer": true
+    "controllerAndBuildTestsPassed": 19,
+    "production_browser": {
+      "id": "kohi",
+      "small": false,
+      "netlify": true,
+      "render": true,
+      "bootstrap": true
+    }
   },
-  "previousProductionDeploymentId": "6b110009b17eb415efc6f10c",
+  "previousProductionDeploymentId": "6b1109e2b82a31e880bcca13",
   "healthUrl": "https://kohi-safety.onrender.com/healthz"
 }

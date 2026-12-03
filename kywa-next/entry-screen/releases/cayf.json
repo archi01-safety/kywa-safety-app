@@ -1,35 +1,35 @@
 {
-  "version": "cayf-entry/v0.3.0",
+  "version": "cayf-entry/v0.3.1",
   "organization": "cayf",
   "branch": "pilot/partner-entry",
-  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
+  "sourceCommit": "e7c73bf203f1b3a7bc59eac28c4bf10673647e6c",
   "kywaTemplateCommit": "7d4027175349badbda96b9f324774dd674315e93",
   "project": "cayf-safety",
   "team": "axkywa",
   "projectId": "bc010b86-7c69-471a-9e60-f89390c0bb46",
-  "deploymentId": "6b1109e65df13791c32fe9a4",
+  "deploymentId": "6b111d2f0929c1d7eaf3c3e2",
   "status": "Published",
   "deploymentMethod": "manual Netlify upload",
-  "successfulProductionDeploys": 3,
+  "successfulProductionDeploys": 4,
   "siteUrl": "https://cayf-safety.netlify.app/",
   "previewUrl": "https://cayf-safety.netlify.app/?preview=1",
   "renderUrl": "https://cayf-safety.onrender.com/#inspect",
   "package": {
     "path": "artifacts/cayf-entry-static.zip",
-    "bytes": 20299,
-    "sha256": "ef553194d44a3f632333056d2f3f1f90dde7fd5f94e80af54e5c02af299ef33e"
+    "bytes": 20763,
+    "sha256": "f1ecabd45705a4363a710c0a61149ba4e2b755f92f248dc76cf7a2c3c212787e"
   },
   "verification": {
     "dateKst": "2026-12-03",
-    "browserRedirectVerified": true,
-    "healthProxyVerified": true,
-    "inspectedReportDownloads": {
-      "records": 1,
-      "pages": 2,
-      "photos": 1
-    },
-    "retiredAuxiliaryReturnedNoServer": true
+    "controllerAndBuildTestsPassed": 19,
+    "production_browser": {
+      "id": "cayf",
+      "small": true,
+      "netlify": true,
+      "render": true,
+      "bootstrap": true
+    }
   },
-  "previousProductionDeploymentId": "6b110180714b34ac3e5dbe07",
+  "previousProductionDeploymentId": "6b1109e65df13791c32fe9a4",
   "healthUrl": "https://cayf-safety.onrender.com/healthz"
 }

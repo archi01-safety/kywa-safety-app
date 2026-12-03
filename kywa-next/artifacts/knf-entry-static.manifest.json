@@ -2,7 +2,7 @@
   "organization": "knf",
   "renderUrl": "https://knf-safety.onrender.com/#inspect",
   "storySeconds": 20.734,
-  "publicBytes": 59249,
+  "publicBytes": 60627,
   "files": [
     {
       "path": "_headers",
@@ -36,18 +36,18 @@
     },
     {
       "path": "index.html",
-      "bytes": 14436,
-      "sha256": "6d0417847c60f28276392c5c0c4c68d73c9981b1123fdd7dd6780d18b8302136"
+      "bytes": 15377,
+      "sha256": "00464fcd49426fdb790da50361b386d97c6edc5eff7347919a0442efccb7c51d"
     },
     {
       "path": "style.css",
-      "bytes": 31353,
-      "sha256": "7ca174414b7d0d5ed67714735cffe6f54182c74f661ce23c4e18281cfce1bc0b"
+      "bytes": 31790,
+      "sha256": "bc82b57660f472c8d35a8f23dda85e43b76926ffeb64719458832390aebebd2f"
     }
   ],
-  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
+  "sourceCommit": "e7c73bf203f1b3a7bc59eac28c4bf10673647e6c",
   "archive": "knf-entry-static.zip",
-  "archiveBytes": 20293,
-  "archiveSha256": "0ccbbffc6a31d49fcf99760d693c8d9ccf4a06703d6d34cbc69562c90b4f462f",
+  "archiveBytes": 20760,
+  "archiveSha256": "fb94487c4a7f7ce47f7a3b6cc14833edbf2d34a53bc3257d91b188185ee5d5b3",
   "publishDirectory": "site"
 }

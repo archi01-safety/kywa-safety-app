@@ -1,35 +1,35 @@
 {
-  "version": "knps-entry/v0.3.0",
+  "version": "knps-entry/v0.3.1",
   "organization": "knps",
   "branch": "pilot/partner-entry",
-  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
+  "sourceCommit": "e7c73bf203f1b3a7bc59eac28c4bf10673647e6c",
   "kywaTemplateCommit": "7d4027175349badbda96b9f324774dd674315e93",
   "project": "knps-safety",
   "team": "axkywa",
   "projectId": "2f8a2cde-2e70-4eee-8b91-2d5d14effea9",
-  "deploymentId": "6b1109dd67b40a6dd2885b62",
+  "deploymentId": "6b111d1cd061fc5a4dc8abb5",
   "status": "Published",
   "deploymentMethod": "manual Netlify upload",
-  "successfulProductionDeploys": 3,
+  "successfulProductionDeploys": 4,
   "siteUrl": "https://knps-safety.netlify.app/",
   "previewUrl": "https://knps-safety.netlify.app/?preview=1",
   "renderUrl": "https://knps-safety.onrender.com/#inspect",
   "package": {
     "path": "artifacts/knps-entry-static.zip",
-    "bytes": 20304,
-    "sha256": "6fba65bbf324453bab338815ca6d21d8b618fa2910bf227b288b230b9d150bc5"
+    "bytes": 20774,
+    "sha256": "b9d84c81eeab08977bbd27c358fcbdd8b0b5901a3dfe6d9c7d00e1339bf4572d"
   },
   "verification": {
     "dateKst": "2026-12-03",
-    "browserRedirectVerified": true,
-    "healthProxyVerified": true,
-    "inspectedReportDownloads": {
-      "records": 1,
-      "pages": 2,
-      "photos": 1
-    },
-    "retiredAuxiliaryReturnedNoServer": true
+    "controllerAndBuildTestsPassed": 19,
+    "production_browser": {
+      "id": "knps",
+      "small": false,
+      "netlify": true,
+      "render": true,
+      "bootstrap": true
+    }
   },
-  "previousProductionDeploymentId": "6b10fce99f70e84bee315556",
+  "previousProductionDeploymentId": "6b1109dd67b40a6dd2885b62",
   "healthUrl": "https://knps-safety.onrender.com/healthz"
 }

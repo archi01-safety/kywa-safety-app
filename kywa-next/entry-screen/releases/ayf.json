@@ -1,36 +1,36 @@
 {
-  "version": "ayf-entry/v0.3.0",
+  "version": "ayf-entry/v0.3.1",
   "organization": "ayf",
   "branch": "pilot/partner-entry",
-  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
+  "sourceCommit": "e7c73bf203f1b3a7bc59eac28c4bf10673647e6c",
   "kywaTemplateCommit": "7d4027175349badbda96b9f324774dd674315e93",
   "project": "ayf-safety",
   "team": "axkywa",
   "projectId": "e6f7e754-a09a-41c0-a3ba-b400970bf628",
-  "deploymentId": "6b1109cfac3be44aed0d8042",
+  "deploymentId": "6b111d0cb1d2b0de2b6ba96d",
   "status": "Published",
   "deploymentMethod": "manual Netlify upload",
-  "successfulProductionDeploys": 3,
+  "successfulProductionDeploys": 4,
   "siteUrl": "https://ayf-safety.netlify.app/",
   "previewUrl": "https://ayf-safety.netlify.app/?preview=1",
   "renderUrl": "https://ayf-safety.onrender.com/#inspect",
   "package": {
     "path": "artifacts/ayf-entry-static.zip",
-    "bytes": 20251,
-    "sha256": "0322f813b53f79497395b88a39571fc70eb96db699cf1bb702b8dd12d0b50eb5"
+    "bytes": 20715,
+    "sha256": "33c76416efa492af65239d5dc93ba426bd7f5ae8b80b0d35f590109adaafbe59"
   },
   "verification": {
     "dateKst": "2026-12-03",
-    "browserRedirectVerified": true,
-    "healthProxyVerified": true,
-    "inspectedReportDownloads": {
-      "records": 8,
-      "pages": 5,
-      "photos": 8
-    },
-    "retiredAuxiliaryReturnedNoServer": true
+    "controllerAndBuildTestsPassed": 19,
+    "production_browser": {
+      "id": "ayf",
+      "small": true,
+      "netlify": true,
+      "render": true,
+      "bootstrap": true
+    }
   },
-  "previousDeploymentId": "6b10ebc2dd96c78183026f8b",
-  "previousProductionDeploymentId": "6b10ebc2dd96c78183026f8b",
+  "previousDeploymentId": "6b1109cfac3be44aed0d8042",
+  "previousProductionDeploymentId": "6b1109cfac3be44aed0d8042",
   "healthUrl": "https://ayf-safety.onrender.com/healthz"
 }
