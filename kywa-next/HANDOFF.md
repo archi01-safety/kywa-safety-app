@@ -1,5 +1,11 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-03 — AYF 기존 QR의 오리건 전환
+
+기존 교육용 QR 이미지를 판독하고 그 주소로 접속해 오리건 업무 화면으로 자동 이동하는 것을 확인했다. 업무 화면에서 담당자로 로그인해 실등록 8건의 PDF를 받았다. 본문 1쪽과 붙임 4쪽이 열렸고, 사진 8장을 원래 평가별 사진과 대조했다. [기존 진입 주소](https://ayf-safety.netlify.app/) · [게시 기록](https://app.netlify.com/projects/ayf-safety/deploys/6b10ebc2dd96c78183026f8b)
+
+AYF 안내 페이지의 상태 확인과 업무 화면 이동은 모두 `ayf-safety-oregon.onrender.com`을 가리킨다. 기존 `ayf-safety.onrender.com`의 서버 재생성과 독립적으로 이 경로를 유지한다. 복구 시 이전 게시본의 목적지가 정상인지 먼저 확인한다. 다른 기관에는 게시하지 않았다.
+
 ## 2026-11-19 — 파트너 6개 기관 Netlify 안내 게시
 
 AYF → KHIDI → KNPS → KNF → KOHI → CAYF 순서로 `<기관ID>-safety.netlify.app`을 공개했다. FoWI와 함께 파트너 7개 기관의 진입 주소·미리보기·배포 ID·복구 태그·ZIP을 [파트너 안내 인수인계](NETLIFY-PARTNER-ENTRY.ko.md)에 정리했다. 새 배포의 정적 소스는 `pilot/partner-entry`의 `c2e5b6f`다.

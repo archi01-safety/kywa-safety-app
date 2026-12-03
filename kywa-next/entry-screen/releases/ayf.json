@@ -1,43 +1,41 @@
 {
-  "version": "ayf-entry/v0.1.0",
+  "version": "ayf-entry/v0.2.0",
   "organization": "ayf",
   "branch": "pilot/partner-entry",
-  "sourceCommit": "c2e5b6f312964e92d0f2297df64fa8bc0433a426",
+  "sourceCommit": "38880aa1f23ac06fc14c20bf9f6f799c5b823492",
   "kywaTemplateCommit": "7d4027175349badbda96b9f324774dd674315e93",
   "project": "ayf-safety",
   "team": "axkywa",
   "projectId": "e6f7e754-a09a-41c0-a3ba-b400970bf628",
-  "deploymentId": "6afe4b6a8955c60c03b18e50",
+  "deploymentId": "6b10ebc2dd96c78183026f8b",
   "status": "Published",
   "deploymentMethod": "manual Netlify upload",
-  "successfulProductionDeploys": 1,
+  "successfulProductionDeploys": 2,
   "siteUrl": "https://ayf-safety.netlify.app/",
   "previewUrl": "https://ayf-safety.netlify.app/?preview=1",
-  "renderUrl": "https://ayf-safety.onrender.com/#inspect",
+  "renderUrl": "https://ayf-safety-oregon.onrender.com/#inspect",
   "package": {
     "path": "artifacts/ayf-entry-static.zip",
-    "bytes": 20251,
-    "sha256": "0322f813b53f79497395b88a39571fc70eb96db699cf1bb702b8dd12d0b50eb5"
+    "bytes": 20264,
+    "sha256": "687028a3ba8f344f3bf7de974a142422320b4a2e8fd7ea0fa9cbae8eecd15154"
   },
   "verification": {
-    "dateKst": "2026-11-19",
+    "dateKst": "2026-12-03",
     "nodeTests": 19,
-    "layoutWidthsPx": [
-      390,
-      820,
-      1280
-    ],
-    "layoutScene": 2,
     "publishedAssetMatches": 6,
     "readiness": {
       "status": 200,
       "json": {
         "status": "ok"
-      },
-      "cacheControl": "no-store",
-      "setsCookie": false
+      }
     },
+    "existingTrainingQrDecoded": "https://ayf-safety.netlify.app/",
     "browserRedirectVerified": true,
-    "browserEvidence": "entry-screen/review/partner-rollout-20261119-browser.json"
-  }
+    "downloadedLivePdf": {
+      "records": 8,
+      "pages": 5,
+      "verifiedRecordPhotos": 8
+    }
+  },
+  "previousDeploymentId": "6afe4b6a8955c60c03b18e50"
 }

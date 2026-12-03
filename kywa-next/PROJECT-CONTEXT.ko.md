@@ -4,6 +4,8 @@
 
 ## 1. 1분 안에 파악할 현재 상태
 
+2026-12-03 AYF 진입 주소 `ayf-safety.netlify.app`는 `ayf-safety-oregon.onrender.com`에 연결한다. 기존 교육용 QR로 관리자 PDF 다운로드와 실제 사진 8장을 확인했다. 게시·복구 정보는 [AYF 릴리스 기록](entry-screen/releases/ayf.json)에 있다.
+
 | 항목 | 확정 상태 |
 |---|---|
 | 운영 대상 | KYWA·AYF·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF, 8개 기관 |
