@@ -1,5 +1,11 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-03 — AYF 오리건 무료 서버 비교 시험
+
+11:41 한국시간, 별도 Render Free 서비스 `ayf-oregon-gemini-test`에서 AYF v1.4.1의 분석·보고서 코드, 싱가포르 운영 서비스와 동일한 Gemini 키 및 `gemini-3.6-flash`를 사용했다. 복도 매트 들뜸을 설명한 가상 사례는 12.7초에 보행 안전 1건·4점으로 분석됐다. 사진 없는 가상 평가 8건은 총평과 사실 대조를 거쳐 21.5초에 PDF가 생성됐다. 내려받은 파일은 103,993바이트이며 서버의 SHA-256과 일치했다. PDF를 다시 열어 표지 1쪽, 붙임 4쪽, 번호·장소 8개를 대조하고 전체 5쪽을 렌더링해 확인했다.
+
+앞선 싱가포르 시험의 지역 오류는 이번 오리건 인스턴스에서 재현되지 않았다. 오리건에서 운영 시트·Drive·로그인·사진 경로는 시험하지 않았다. AYF의 기존 Render·Netlify 주소와 운영 배포는 유지했다. 시험 키 사본을 제거하고 시험 서비스를 중지했다. [시험 소스](https://github.com/archi01-safety/kywa-safety-app/tree/test/ayf-oregon-20261203) · [오리건 시험 배포](https://dashboard.render.com/web/srv-dc8dcqvavr4c73bcdvi0/deploys/dep-dc8dcrnavr4c73bce1bg)
+
 ## 2026-12-03 — AYF 위험 분석·PDF 지역 오류
 
 11:07 한국시간에 AYF Render 운영 인스턴스에서 가상의 복도 매트 사례 한 건으로 Gemini 3.6 Flash, 3.8 Flash, 4 Neon을 비교했다. 세 모델 모두 위험 분석과 PDF 총평 요청에서 Google HTTP 400 `FAILED_PRECONDITION`을 반환했다. 제공자 메시지에서 지역과 지원 불가를 확인했다. Render 설정 리전은 싱가포르로, [Google의 지원 지역](https://aistudio.google.com/docs/available-regions)에 포함된다. 실제 송신 IP에 적용한 지역 판정과 Google 프로젝트의 이용 조건은 추가 확인이 필요하다.
