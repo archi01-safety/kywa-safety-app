@@ -379,7 +379,7 @@
       "name": "ayf-safety",
       "runtime": "docker",
       "plan": "free",
-      "region": "singapore",
+      "region": "oregon",
       "repo": "https://github.com/archi01-safety/kywa-safety-app",
       "branch": "codex/kywa-next",
       "rootDir": "kywa-next",
@@ -392,12 +392,15 @@
           "fromGroup": "kywa-safety-shared-integrations"
         },
         {
+          "fromGroup": "safety-law-api"
+        },
+        {
           "key": "ORGANIZATION_ID",
           "value": "ayf"
         },
         {
           "key": "APP_ENV",
-          "value": "setup"
+          "value": "production"
         },
         {
           "key": "ALLOW_LEGACY_WRITES",
@@ -422,6 +425,10 @@
         {
           "key": "REPORT_MAX_ROWS",
           "value": "100"
+        },
+        {
+          "key": "ADMIN_PIN_HASH",
+          "sync": false
         }
       ]
     }
