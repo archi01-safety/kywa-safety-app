@@ -16,7 +16,9 @@ test('FoWI uses the operating institution and KYWA partnership in the static pag
 test('every supported profile has one exact health route and matching app destination', () => {
   for (const id of partnerIds) {
     const { organization, files } = generateSite(id);
-    const origin = id === 'ayf' ? 'https://ayf-safety-oregon.onrender.com' : `https://${id}-safety.onrender.com`;
+    const origin = ['ayf', 'fowi'].includes(id)
+    ? `https://${id}-safety-oregon.onrender.com`
+    : `https://${id}-safety.onrender.com`;
     assert.equal(organization.renderUrl, `${origin}/#inspect`);
     assert.equal(files.get('_redirects').toString(), `/__render/ready ${origin}/healthz 200!\n`);
     const html = files.get('index.html').toString();

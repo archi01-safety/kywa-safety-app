@@ -28,8 +28,8 @@ function readPartner(id) {
   assert.match(record.branding.secondary, /^#[\da-f]{6}$/i);
   assert(['required', 'optional', 'disabled'].includes(record.submitter_name.mode));
 
-  const origin = id === 'ayf'
-    ? 'https://ayf-safety-oregon.onrender.com'
+  const origin = ['ayf', 'fowi'].includes(id)
+    ? `https://${id}-safety-oregon.onrender.com`
     : `https://${id}-safety.onrender.com`;
   return {
     id,
