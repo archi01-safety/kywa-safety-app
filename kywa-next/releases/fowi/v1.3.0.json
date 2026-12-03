@@ -15,9 +15,16 @@
   "sheet_schema": "visible20-photo2-v1",
   "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
   "deployment": {
-    "id": "dep-dbt7juhsrm7s73af6cvg",
+    "id": "dep-dc8fiba9lscs7384b730",
+    "service_id": "srv-dc8fiaq9lscs7384b62g",
+    "region": "oregon",
+    "commit": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+    "branch": "feature/legal-risk-rotation-v1.3",
     "status": "Live",
-    "checked_at": "2026-11-16T03:36:31.722Z"
+    "checked_at": "2026-12-03T05:10:38.148142+00:00",
+    "verified_report_records": 2,
+    "pdf_pages": 2,
+    "matched_record_photos": 2
   },
   "verification": {
     "reference": "artifacts/v1.3-verification.json",
@@ -36,5 +43,19 @@
     "native_hwp_retested_this_release": false,
     "new_actions_ci": false,
     "render_docker_build_and_live": true
+  },
+  "parallel_deployment": {
+    "service_id": "srv-dc8fgiqfngtc738su1rg",
+    "deployment_id": "dep-dc8fgjifngtc738su630",
+    "region": "oregon",
+    "site": "https://fowi-safety-oregon.onrender.com",
+    "commit": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+    "advertised_entry_switched": true,
+    "entry_site": "https://fowi-safety.netlify.app/",
+    "netlify_deployment_id": "6b10f9020789c5530bc0482c",
+    "live_pdf_verified_at": "2026-12-03T05:06:51.749205+00:00",
+    "verified_report_records": 2,
+    "pdf_pages": 2,
+    "matched_record_photos": 2
   }
 }

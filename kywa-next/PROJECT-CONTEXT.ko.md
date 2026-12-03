@@ -6,6 +6,7 @@
 
 | 항목 | 확정 상태 |
 |---|---|
+| 기관별 오리건 운영 | AYF 이전에 이어 KYWA·FoWI 기존 Render·Netlify 주소에서 업무 서비스를 사용할 수 있다. [기관별 PDF 확인·복구](OREGON-ROLLOUT.ko.md) |
 | AYF 접속·실등록 보고서 | [기존 Render 주소](https://ayf-safety.onrender.com/#reports)는 오리건에서 운영한다. [기존 Netlify·교육 QR](https://ayf-safety.netlify.app/)은 [별도 오리건 업무 앱](https://ayf-safety-oregon.onrender.com/#reports)으로 연결된다. 두 접속 경로에서 각각 실등록 8건 PDF를 내려받아 5쪽과 사진 8장을 확인했다. |
 | 운영 대상 | KYWA·AYF·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF, 8개 기관 |
 | 운영 방식 | 공통 코드 + 기관별 독립 Render 무료 Docker 웹서비스 + 기존 기관별 Google Sheets/Drive |

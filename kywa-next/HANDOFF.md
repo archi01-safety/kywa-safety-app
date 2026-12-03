@@ -1,5 +1,9 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-03 — 7개 기관 Render 오리건 순차 이전
+
+KYWA·FoWI의 기존 Render 주소와 Netlify 경유 접속을 확인했다. 두 경로의 운영 서버에서 각각 실제 등록 자료의 PDF를 내려받아 쪽수와 사진을 대조했다. [기관별 검증·복구 기록](OREGON-ROLLOUT.ko.md)
+
 ## 2026-12-03 — AYF 기존 Render 주소를 오리건에 재배포
 
 기존 싱가포르 서비스를 13:29:49에 삭제하고 같은 주소의 오리건 Free 서비스가 13:32:46에 정상 응답했다(한국시간). 기존 주소를 직접 열어 담당자 로그인 후 전체 8건으로 PDF를 내려받았다. 13:34:23에 저장된 파일은 본문 1쪽과 붙임 4쪽이며, 붙임의 장소·점수와 사진 8장 모두 운영 기록과 일치했다. 배포 커밋은 `e8ce40c`이며 앱 기능은 `ayf/v1.4.1`이다. [직접 접속](https://ayf-safety.onrender.com/#reports) · [Render 배포](https://dashboard.render.com/web/srv-dc8f0tec6qcc73eqskn0/deploys/dep-dc8f0u6c6qcc73eqsnbg)

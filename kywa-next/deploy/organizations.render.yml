@@ -5,15 +5,18 @@
       "name": "kywa-safety",
       "runtime": "docker",
       "plan": "free",
-      "region": "singapore",
+      "region": "oregon",
       "repo": "https://github.com/archi01-safety/kywa-safety-app",
-      "branch": "codex/kywa-next",
+      "branch": "feature/legal-risk-rotation-v1.3",
       "rootDir": "kywa-next",
       "dockerfilePath": "./Dockerfile",
       "dockerContext": ".",
       "healthCheckPath": "/healthz",
       "autoDeployTrigger": "off",
       "envVars": [
+        {
+          "fromGroup": "safety-law-api"
+        },
         {
           "key": "ORGANIZATION_ID",
           "value": "kywa"
@@ -65,6 +68,26 @@
         {
           "key": "REPORT_MAX_ROWS",
           "value": "100"
+        },
+        {
+          "key": "ACCESS_ACCOUNTS_JSON",
+          "sync": false
+        },
+        {
+          "key": "DRIVE_FOLDER_ID",
+          "sync": false
+        },
+        {
+          "key": "SPREADSHEET_ID",
+          "sync": false
+        },
+        {
+          "key": "HISTORY_SHEET_NAME",
+          "sync": false
+        },
+        {
+          "key": "SHEET_NAME",
+          "sync": false
         }
       ]
     },
@@ -73,15 +96,18 @@
       "name": "fowi-safety",
       "runtime": "docker",
       "plan": "free",
-      "region": "singapore",
+      "region": "oregon",
       "repo": "https://github.com/archi01-safety/kywa-safety-app",
-      "branch": "codex/kywa-next",
+      "branch": "feature/legal-risk-rotation-v1.3",
       "rootDir": "kywa-next",
       "dockerfilePath": "./Dockerfile",
       "dockerContext": ".",
       "healthCheckPath": "/healthz",
       "autoDeployTrigger": "off",
       "envVars": [
+        {
+          "fromGroup": "safety-law-api"
+        },
         {
           "fromGroup": "kywa-safety-shared-integrations"
         },
@@ -116,6 +142,10 @@
         {
           "key": "REPORT_MAX_ROWS",
           "value": "100"
+        },
+        {
+          "key": "ADMIN_PIN_HASH",
+          "sync": false
         }
       ]
     },
