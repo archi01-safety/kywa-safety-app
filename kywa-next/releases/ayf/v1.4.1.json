@@ -15,9 +15,9 @@
   "sheet_schema": "ayf-visible19-inspection-v1",
   "data_rollback": "Redeploy ayf/v1.4.0 for a layout-only rollback. Both releases use the same AYF 19-column sheet.",
   "deployment": {
-    "id": "dep-dc8cahflk1mc73bqu5pg",
+    "id": "dep-dc8cu4flk1mc73bsov00",
     "status": "Live",
-    "checked_at": "2026-12-03T01:28:02Z"
+    "checked_at": "2026-12-03T02:09:21Z"
   },
   "verification": {
     "frontend_build": true,

@@ -1,5 +1,11 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-03 — AYF 위험 분석·PDF 지역 오류
+
+11:07 한국시간에 AYF Render 운영 인스턴스에서 가상의 복도 매트 사례 한 건으로 Gemini 3.6 Flash, 3.8 Flash, 4 Neon을 비교했다. 세 모델 모두 위험 분석과 PDF 총평 요청에서 Google HTTP 400 `FAILED_PRECONDITION`을 반환했다. 제공자 메시지에서 지역과 지원 불가를 확인했다. Render 설정 리전은 싱가포르로, [Google의 지원 지역](https://aistudio.google.com/docs/available-regions)에 포함된다. 실제 송신 IP에 적용한 지역 판정과 Google 프로젝트의 이용 조건은 추가 확인이 필요하다.
+
+로컬 인증으로 같은 AYF 코드와 같은 입력을 시험했을 때 세 모델 모두 4점, 총평 사실 검증 통과, 2쪽 PDF 생성에 성공했다. 합성 8건 보고서도 각각 5쪽으로 열렸다. 운영 평가를 추가하지 않았다. 11:09에 AYF 원래 커밋과 3.6 Flash로 복원한 후 가상 위험 분석에서 HTTP 502 `ai_unavailable`이 계속됐다. 조치 시 우선 AYF의 송신 IP 대역과 지역 판정을 Render·Google에 확인한다. [AYF 복원 배포](https://dashboard.render.com/web/srv-dbhh880473hc73a09jn0/deploys/dep-dc8cu4flk1mc73bsov00)
+
 ## 2026-12-03 — AYF v1.4.1 점검 구분 위치 보정
 
 기존 2열 화면에서는 사진과 설명에 지정한 행을 제외한 빈칸에 점검 구분이 배치됐다. 이제 시설과 점검 구분을 같은 전체 너비 영역에 두어 모든 화면에서 시설 → 점검 구분 → 사진·설명 순서로 읽힌다. 본문 폭이 아닌 브라우저 폭을 기준으로 1,000px까지는 사진 다음 설명, 그보다 넓으면 사진과 설명이 나란히 표시된다.

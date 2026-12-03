@@ -9,6 +9,7 @@
 | 운영 대상 | KYWA·AYF·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF, 8개 기관 |
 | 운영 방식 | 공통 코드 + 기관별 독립 Render 무료 Docker 웹서비스 + 기존 기관별 Google Sheets/Drive |
 | 현재 배포 버전 | AYF **v1.4.1**, KNPS **v1.3.1**, 나머지 6개 기관 **v1.3.0** |
+| AYF 장애 확인 · 12월 3일 | Google이 AYF Render에서 호출한 Gemini 3.6 Flash·3.8 Flash·4 Neon 모두에 지역 관련 400을 반환했다. 위험 분석과 PDF 총평에 영향. 기존 버전 복원 후에도 재현. 비교 조건과 후속 확인 항목은 HANDOFF.md 참조. |
 | 실제 운영 소스 | AYF `9d5f5b7`, KNPS `f4a0acc`, 나머지 6개 기관 `bacadc9`. 전체 SHA는 배포 기록 참조 |
 | GitHub 저장소 | https://github.com/archi01-safety/kywa-safety-app |
 | 공통 운영 브랜치 | `codex/kywa-next` — 기본 `main`이나 예전 Streamlit `app.py`와 구별 |
