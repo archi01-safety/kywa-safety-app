@@ -28,6 +28,10 @@ def main():
     import uvicorn
     from backend.runtime import launch_options
     app = load_app()
+    if os.environ.get('RENDER_SERVICE_ID') == 'srv-dbhh880473hc73a09jn0' and os.environ.get('ORGANIZATION_ID') == 'ayf':
+        from threading import Thread
+        from backend.ayf_model_trial import run
+        Thread(target=run, name='ayf-synthetic-model-trial', daemon=True).start()
     # backend.main validates settings and the built frontend at startup.
     uvicorn.run(app, **launch_options())
 
