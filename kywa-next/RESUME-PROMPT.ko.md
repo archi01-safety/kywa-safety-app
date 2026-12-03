@@ -14,16 +14,14 @@ KYWA AI 위험성평가 시스템 작업을 이어갑니다.
 Git 상태/worktree와 원격 최신 브랜치를 확인하고 다른 worktree의 브랜치를 강제로 이동하지 마세요.
 문서/HEAD와 실제 배포 SHA를 구분하고, 이번 요청 관련 파일/기관 설정만 추가로 읽어 주세요.
 
-2026-11-16 기준 KYWA·AYF·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF 모두
-Render 독립 무료 Docker 서비스의 v1.3.0이며 운영 소스는
-bacadc94e3f6bf4b87428552c1fac080e2680935입니다.
+2026-12-03 기준 AYF는 v1.4.0(fd4c053), KNPS는 v1.3.1(f4a0acc), 다른 6개 기관은 v1.3.0(bacadc9)입니다.
 더 최신 기록이 있으면 PROJECT-CONTEXT/HANDOFF와 기관별 releases JSON을 우선 확인하세요.
 
 Next.js는 정적 화면, app.py는 FastAPI 실행 진입점입니다. Vercel로 운영 이전하지 않았습니다.
 AX test ver.는 별도 등록돼 있습니다. AX-DEPLOYMENT/AX-VERIFICATION 최신 상태를 읽고,
 외부 ax.env와 플랫폼 환경변수를 ZIP 업데이트 때 보존하세요. 새 소스 등록은 사용자가 수행하며
 AX 서버 설정 설치·법령 주소 승인·서버 실연동 검증은 Render 완료와 구분하세요.
-일반 시트20열/AYF18열, AYF는 부서·성명 미수집입니다.
+일반 시트는 20열, AYF는 19열입니다. AYF는 부서·성명을 수집하지 않고 S열에 점검 구분을 저장합니다.
 내부 세부 판정은 기본 활성화이며 공개 점수는 기존 기관별1~20점입니다.
 담당자 검토표 회신은 활성화의 필수 조건이 아닙니다.
 GitHub Actions와 절전 방지 예약 호출은 추가/재활성화하지 마세요.
