@@ -28,7 +28,7 @@ function readPartner(id) {
   assert.match(record.branding.secondary, /^#[\da-f]{6}$/i);
   assert(['required', 'optional', 'disabled'].includes(record.submitter_name.mode));
 
-  const origin = `https://${id}-safety-oregon.onrender.com`;
+  const origin = `https://${id}-safety.onrender.com`;
   return {
     id,
     name: record.name,
