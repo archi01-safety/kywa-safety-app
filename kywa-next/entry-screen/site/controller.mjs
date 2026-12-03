@@ -1,4 +1,4 @@
-export const RENDER_URL = 'https://kywa-safety-oregon.onrender.com/#inspect';
+export const RENDER_URL = 'https://kywa-safety.onrender.com/#inspect';
 export const READY_PATH = '/__render/ready';
 
 export async function isReady(response) {
