@@ -6,12 +6,12 @@
 
 | 항목 | 확정 상태 |
 |---|---|
-| AYF 접속·실등록 보고서 | 12월 3일 [기존 Netlify·교육 QR](https://ayf-safety.netlify.app/)을 [오리건 업무 앱](https://ayf-safety-oregon.onrender.com/#reports)으로 전환했다. QR 경유 담당자 화면에서 실등록 PDF 8건·5쪽·사진 8장 일치를 확인했다. 기존 Render 주소의 서비스 재생성은 별도 단계다. |
+| AYF 접속·실등록 보고서 | [기존 Render 주소](https://ayf-safety.onrender.com/#reports)는 오리건에서 운영한다. [기존 Netlify·교육 QR](https://ayf-safety.netlify.app/)은 [별도 오리건 업무 앱](https://ayf-safety-oregon.onrender.com/#reports)으로 연결된다. 두 접속 경로에서 각각 실등록 8건 PDF를 내려받아 5쪽과 사진 8장을 확인했다. |
 | 운영 대상 | KYWA·AYF·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF, 8개 기관 |
 | 운영 방식 | 공통 코드 + 기관별 독립 Render 무료 Docker 웹서비스 + 기존 기관별 Google Sheets/Drive |
 | 현재 배포 버전 | AYF **v1.4.1**, KNPS **v1.3.1**, 나머지 6개 기관 **v1.3.0** |
-| AYF 장애 확인 · 12월 3일 | 싱가포르 운영 서버에서는 세 Gemini 모델 모두 지역 관련 400을 받았다. 오리건 무료 시험 서버에서는 같은 운영 키·3.6 Flash로 위험 분석과 가상 8건 PDF(5쪽) 생성에 성공했다. 시험 키 제거·서버 중지 완료. 운영 주소는 싱가포르에 연결된다. |
-| 실제 운영 소스 | AYF `9d5f5b7`, KNPS `f4a0acc`, 나머지 6개 기관 `bacadc9`. 전체 SHA는 배포 기록 참조 |
+| AYF 장애 확인 · 12월 3일 | 싱가포르에서 Gemini 지역 오류가 발생했다. 오리건에서 같은 운영 키·3.6 Flash로 위험 분석과 가상 8건 PDF를 시험했다. 이후 기존 주소도 오리건으로 이전해 실제 8건 PDF 다운로드를 확인했다. |
+| 실제 운영 소스 | AYF 직접 주소 `e8ce40c`, AYF QR 경유 `cfcf1ee`(두 서비스의 앱 기능 v1.4.1), KNPS `f4a0acc`, 나머지 6개 기관 `bacadc9`. 전체 SHA는 배포 기록 참조 |
 | GitHub 저장소 | https://github.com/archi01-safety/kywa-safety-app |
 | 공통 운영 브랜치 | `codex/kywa-next` — 기본 `main`이나 예전 Streamlit `app.py`와 구별 |
 | 기관별 복구 기준 | 기관별 버전 태그와 `releases/<기관ID>/` 매니페스트 |

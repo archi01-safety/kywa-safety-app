@@ -1,5 +1,11 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-03 — AYF 기존 Render 주소를 오리건에 재배포
+
+기존 싱가포르 서비스를 13:29:49에 삭제하고 같은 주소의 오리건 Free 서비스가 13:32:46에 정상 응답했다(한국시간). 기존 주소를 직접 열어 담당자 로그인 후 전체 8건으로 PDF를 내려받았다. 13:34:23에 저장된 파일은 본문 1쪽과 붙임 4쪽이며, 붙임의 장소·점수와 사진 8장 모두 운영 기록과 일치했다. 배포 커밋은 `e8ce40c`이며 앱 기능은 `ayf/v1.4.1`이다. [직접 접속](https://ayf-safety.onrender.com/#reports) · [Render 배포](https://dashboard.render.com/web/srv-dc8f0tec6qcc73eqskn0/deploys/dep-dc8f0u6c6qcc73eqsnbg)
+
+기존 QR은 `ayf-safety.netlify.app`을 열고, 안내 페이지가 별도 오리건 서비스 `ayf-safety-oregon.onrender.com`으로 연결한다. 두 서비스 모두 같은 AYF 시트와 사진을 사용한다. 직접 주소에 문제가 생기면 기존 QR로 접속할 수 있다. 직접 주소의 코드 복구는 새 오리건 서비스에서 AYF 버전을 수동 배포한다.
+
 ## 2026-12-03 — AYF 기존 QR 진입을 오리건으로 전환
 
 교육용 QR 이미지에서 읽은 `https://ayf-safety.netlify.app/`로 접속해 오리건 업무 화면으로 이동했다. 로그인 후 실등록 PDF를 내려받아 5쪽과 8건의 장소·점수·사진을 대조했다. QR과 안내 주소는 유지한다. 기존 싱가포르 서비스 삭제·재생성은 이 배포에 포함하지 않았다. [배포·복구 기록](https://github.com/archi01-safety/kywa-safety-app/blob/ayf-entry/v0.2.0/kywa-next/entry-screen/releases/ayf.json)
@@ -10,7 +16,7 @@
 
 11:59 한국시간, 오리건 사이트에서 담당자로 로그인해 전체 8건을 조회하고 PDF 다운로드 버튼으로 5,649,259바이트의 파일을 받았다. 본문 1쪽과 붙임 4쪽을 모두 열었다. 붙임의 각 평가를 운영 기록의 장소·점수와 대조했고, 8장 모두 해당 평가의 Drive 사진을 보고서 크기로 변환한 결과와 픽셀이 일치했다. 원본 시트와 사진은 수정하지 않았다. 실자료 PDF와 검증용 사본은 업무 PC에 보관하며 GitHub에 게시하지 않는다.
 
-기존 Netlify 진입 주소와 기존 Render 주소는 싱가포르에 연결된다. 오리건 검증을 종료할 때는 별도 서비스 `ayf-safety-oregon`만 정지하고 연결한 환경 그룹을 이 서비스에서 해제한다. 공유 그룹 자체와 기존 서비스는 유지한다.
+이 검증 이후 기존 QR의 목적지를 `ayf-safety-oregon`으로 전환했다. 현재 이 서비스를 정지하면 QR을 통한 접속도 중단된다.
 
 ## 2026-12-03 — AYF 운영 등록 자료 PDF 재확인
 

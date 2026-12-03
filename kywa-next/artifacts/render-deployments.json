@@ -1,6 +1,6 @@
 {
   "checked_at": "2026-11-16T03:44:32.841Z",
-  "verification": "The v1.3.0 rollout was verified on 2026-11-16. The KNPS row records a later v1.3.1 deployment and public dashboard verification. The AYF row records the 2026-12-03 v1.4.1 deployment with the responsive inspection-type layout.",
+  "verification": "The v1.3.0 rollout was verified on 2026-11-16. The KNPS row records a later v1.3.1 deployment and public dashboard verification. On 2026-12-03 the original AYF hostname was recreated in Oregon with v1.4.1. Its report download was verified against eight live records and photos.",
   "services": [
     {
       "org": "kywa",
@@ -18,18 +18,20 @@
     },
     {
       "org": "ayf",
-      "id": "srv-dbhh880473hc73a09jn0",
-      "deployment": "dep-dc8cu4flk1mc73bsov00",
+      "id": "srv-dc8f0tec6qcc73eqskn0",
+      "deployment": "dep-dc8f0u6c6qcc73eqsnbg",
+      "region": "oregon",
       "status": "Live",
-      "sha": "9d5f5b7e1d90a447e3b8a987fc186a8549f6df3f",
+      "sha": "e8ce40c82a072dab2806e02f46b7ad4903a4c455",
       "url": "https://ayf-safety.onrender.com",
       "plan": "Free",
-      "dashboard_url": "https://dashboard.render.com/web/srv-dbhh880473hc73a09jn0/deploys/dep-dc8cu4flk1mc73bsov00",
+      "dashboard_url": "https://dashboard.render.com/web/srv-dc8f0tec6qcc73eqskn0/deploys/dep-dc8f0u6c6qcc73eqsnbg",
       "version": "v1.4.1",
-      "previous_deployment": "dep-dc8boi7b9u1s738776b0",
-      "previous_sha": "fd4c0534ced274c428e88c34f95fbdd71e69f93d",
-      "previous_version": "v1.4.0",
-      "checked_at": "2026-12-03T02:09:21Z"
+      "previous_service_id": "srv-dbhh880473hc73a09jn0",
+      "previous_deployment": "dep-dc8cu4flk1mc73bsov00",
+      "previous_sha": "9d5f5b7e1d90a447e3b8a987fc186a8549f6df3f",
+      "previous_version": "v1.4.1",
+      "checked_at": "2026-12-03T04:34:23Z"
     },
     {
       "org": "fowi",
