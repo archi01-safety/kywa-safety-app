@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "organization": "ayf",
+  "version": "v1.4.2",
+  "tag": "ayf/v1.4.2",
+  "source_commit": "f896005dc5f84a1f26fc530d1c8ad1025b335d7b",
+  "state": "deployed",
+  "site": "https://ayf-safety.onrender.com",
+  "organization_config_sha256": "ad8b197419ce3988a96144411d5e0483b2913df1e487a17a4417d88bc9be1c12",
+  "policy_version": "AYF-2026-v1",
+  "prompt_version": "AYF-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "ayf-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "586cc2d7a39ce04948e19b9f957601ffbe8e12f538f5905f0f037187bb80b2b0",
+  "sheet_schema": "ayf-visible19-inspection-v1",
+  "data_rollback": "Redeploy ayf/v1.4.0 for a layout-only rollback. Both releases use the same AYF 19-column sheet.",
+  "previous_version": "v1.4.1",
+  "changes": [
+    "task-specific loading cards",
+    "reduced-motion support"
+  ],
+  "deployment": {
+    "id": "dep-dc8hpt2fngtc7393k1d0",
+    "service_id": "srv-dc8f0tec6qcc73eqskn0",
+    "region": "oregon",
+    "commit": "f896005dc5f84a1f26fc530d1c8ad1025b335d7b",
+    "branch": "codex/kywa-next",
+    "status": "Live",
+    "checked_at": "2026-12-03T07:46:08.668801+00:00"
+  },
+  "verification": {
+    "frontend_unit_tests": 20,
+    "frontend_build": true,
+    "loading_stages": 28,
+    "production_browser": {
+      "id": "ayf",
+      "small": true,
+      "netlify": true,
+      "render": true,
+      "bootstrap": true
+    },
+    "sheet_schema_unchanged": true
+  },
+  "netlify_entry": {
+    "site": "https://ayf-safety.netlify.app/",
+    "render_url": "https://ayf-safety.onrender.com/#inspect",
+    "health_url": "https://ayf-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d0cb1d2b0de2b6ba96d",
+    "version": "ayf-entry/v0.3.1"
+  },
+  "rollback": "Redeploy previous_sha from the same Render service; restore previous Netlify production deployment independently. No sheet conversion."
+}

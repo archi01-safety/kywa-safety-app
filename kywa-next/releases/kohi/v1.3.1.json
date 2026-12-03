@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "organization": "kohi",
+  "version": "v1.3.1",
+  "tag": "kohi/v1.3.1",
+  "source_commit": "ebdb74bbe094795e72a7ea3ab2f617abad8210bd",
+  "state": "deployed",
+  "site": "https://kohi-safety.onrender.com",
+  "organization_config_sha256": "9f44d2e15d63ceb07486e54b74a856e49afc370226964aafcb40204efc522a7c",
+  "policy_version": "KOHI-2026-v1",
+  "prompt_version": "KOHI-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "kohi-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "c3f879cd5a1997150bd597e1ef66ac394d258431962f9f24e462d9173577c68b",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "previous_version": "v1.3.0",
+  "changes": [
+    "task-specific loading cards",
+    "reduced-motion support"
+  ],
+  "deployment": {
+    "id": "dep-dc8hq2ajnfac73ducfhg",
+    "service_id": "srv-dc8g086q1p3s7381d780",
+    "region": "oregon",
+    "commit": "ebdb74bbe094795e72a7ea3ab2f617abad8210bd",
+    "branch": "feature/legal-risk-rotation-v1.3",
+    "status": "Live",
+    "checked_at": "2026-12-03T07:46:08.668801+00:00"
+  },
+  "verification": {
+    "frontend_unit_tests": 20,
+    "frontend_build": true,
+    "loading_stages": 28,
+    "production_browser": {
+      "id": "kohi",
+      "small": false,
+      "netlify": true,
+      "render": true,
+      "bootstrap": true
+    },
+    "sheet_schema_unchanged": true
+  },
+  "netlify_entry": {
+    "site": "https://kohi-safety.netlify.app/",
+    "render_url": "https://kohi-safety.onrender.com/#inspect",
+    "health_url": "https://kohi-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d2f4484ef73addc0d12",
+    "version": "kohi-entry/v0.3.1"
+  },
+  "rollback": "Redeploy previous_sha from the same Render service; restore previous Netlify production deployment independently. No sheet conversion."
+}
