@@ -15,9 +15,16 @@
   "sheet_schema": "visible20-photo2-v1",
   "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
   "deployment": {
-    "id": "dep-dbt7ki67bikc73d9lvhg",
+    "id": "dep-dc8fm7ifngtc738tg04g",
+    "service_id": "srv-dc8fm6qfngtc738tfuv0",
+    "region": "oregon",
+    "commit": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+    "branch": "feature/legal-risk-rotation-v1.3",
     "status": "Live",
-    "checked_at": "2026-11-16T03:37:42.614Z"
+    "checked_at": "2026-12-03T05:19:39.386739+00:00",
+    "verified_report_records": 5,
+    "pdf_pages": 4,
+    "matched_record_photos": 5
   },
   "verification": {
     "reference": "artifacts/v1.3-verification.json",
@@ -36,5 +43,19 @@
     "native_hwp_retested_this_release": false,
     "new_actions_ci": false,
     "render_docker_build_and_live": true
+  },
+  "parallel_deployment": {
+    "service_id": "srv-dc8fjtq9lscs7384eoa0",
+    "deployment_id": "dep-dc8fjui9lscs7384eqa0",
+    "region": "oregon",
+    "site": "https://khidi-safety-oregon.onrender.com",
+    "commit": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+    "advertised_entry_switched": true,
+    "entry_site": "https://khidi-safety.netlify.app/",
+    "netlify_deployment_id": "6b10fad58d0a412bcf69e0c3",
+    "live_pdf_verified_at": "2026-12-03T05:14:49.413810+00:00",
+    "verified_report_records": 5,
+    "pdf_pages": 4,
+    "matched_record_photos": 5
   }
 }

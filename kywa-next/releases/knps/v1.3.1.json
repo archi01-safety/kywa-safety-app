@@ -15,9 +15,16 @@
   "sheet_schema": "visible20-photo2-v1",
   "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
   "deployment": {
-    "id": "dep-dc3sq556e07s73dg0usg",
+    "id": "dep-dc8fq7navr4c73bkb6vg",
+    "service_id": "srv-dc8fq77avr4c73bkb5tg",
+    "region": "oregon",
+    "commit": "f4a0accc04c7f24e765e8f6d2efc6d3ed8889e31",
+    "branch": "release/knps-oregon-v1.3.1",
     "status": "Live",
-    "checked_at": "2026-11-26T06:12:38Z"
+    "checked_at": "2026-12-03T05:27:44.424554+00:00",
+    "verified_report_records": 1,
+    "pdf_pages": 2,
+    "matched_record_photos": 1
   },
   "verification": {
     "backend_tests": 63,
@@ -29,5 +36,19 @@
     "verified_department_groups": 16,
     "verified_item_count": 194,
     "sheet_schema_unchanged": true
+  },
+  "parallel_deployment": {
+    "service_id": "srv-dc8fo7vavr4c73bk6fvg",
+    "deployment_id": "dep-dc8fo8favr4c73bk6if0",
+    "region": "oregon",
+    "site": "https://knps-safety-oregon.onrender.com",
+    "commit": "f4a0accc04c7f24e765e8f6d2efc6d3ed8889e31",
+    "advertised_entry_switched": true,
+    "entry_site": "https://knps-safety.netlify.app/",
+    "netlify_deployment_id": "6b10fce99f70e84bee315556",
+    "live_pdf_verified_at": "2026-12-03T05:23:40.556613+00:00",
+    "verified_report_records": 1,
+    "pdf_pages": 2,
+    "matched_record_photos": 1
   }
 }

@@ -154,15 +154,18 @@
       "name": "knps-safety",
       "runtime": "docker",
       "plan": "free",
-      "region": "singapore",
+      "region": "oregon",
       "repo": "https://github.com/archi01-safety/kywa-safety-app",
-      "branch": "codex/kywa-next",
+      "branch": "release/knps-oregon-v1.3.1",
       "rootDir": "kywa-next",
       "dockerfilePath": "./Dockerfile",
       "dockerContext": ".",
       "healthCheckPath": "/healthz",
       "autoDeployTrigger": "off",
       "envVars": [
+        {
+          "fromGroup": "safety-law-api"
+        },
         {
           "fromGroup": "kywa-safety-shared-integrations"
         },
@@ -197,6 +200,10 @@
         {
           "key": "REPORT_MAX_ROWS",
           "value": "100"
+        },
+        {
+          "key": "ADMIN_PIN_HASH",
+          "sync": false
         }
       ]
     },
@@ -307,15 +314,18 @@
       "name": "khidi-safety",
       "runtime": "docker",
       "plan": "free",
-      "region": "singapore",
+      "region": "oregon",
       "repo": "https://github.com/archi01-safety/kywa-safety-app",
-      "branch": "codex/kywa-next",
+      "branch": "feature/legal-risk-rotation-v1.3",
       "rootDir": "kywa-next",
       "dockerfilePath": "./Dockerfile",
       "dockerContext": ".",
       "healthCheckPath": "/healthz",
       "autoDeployTrigger": "off",
       "envVars": [
+        {
+          "fromGroup": "safety-law-api"
+        },
         {
           "fromGroup": "kywa-safety-shared-integrations"
         },
@@ -350,6 +360,10 @@
         {
           "key": "REPORT_MAX_ROWS",
           "value": "100"
+        },
+        {
+          "key": "ADMIN_PIN_HASH",
+          "sync": false
         }
       ]
     },
