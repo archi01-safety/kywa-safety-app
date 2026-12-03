@@ -8,6 +8,9 @@
 | FoWI | [직접 접속](https://fowi-safety.onrender.com/#reports) | [안내 페이지](https://fowi-safety.netlify.app/) | 2 | 2 | 2 | 14:10 |
 | KHIDI | [직접 접속](https://khidi-safety.onrender.com/#reports) | [안내 페이지](https://khidi-safety.netlify.app/) | 5 | 4 | 5 | 14:19 |
 | KNPS | [직접 접속](https://knps-safety.onrender.com/#reports) | [안내 페이지](https://knps-safety.netlify.app/) | 1 | 2 | 1 | 14:27 |
+| KNF | [직접 접속](https://knf-safety.onrender.com/#reports) | [안내 페이지](https://knf-safety.netlify.app/) | 1 | 2 | 1 | 14:34 |
+| KOHI | [직접 접속](https://kohi-safety.onrender.com/#reports) | [안내 페이지](https://kohi-safety.netlify.app/) | 1 | 2 | 1 | 14:40 |
+| CAYF | [직접 접속](https://cayf-safety.onrender.com/#reports) | [안내 페이지](https://cayf-safety.netlify.app/) | 1 | 2 | 1 | 14:46 |
 
 기관별 기존 관리자 계정으로 실제 등록 자료를 시설·날짜로 골라, 이전 전과 같은 기록인지 대조했다. 두 오리건 주소에서 각각 서버가 생성한 PDF를 내려받아 모든 쪽을 열고 붙임의 장소·점수와 해당 기록의 사진을 확인했다. 게시된 Netlify 주소에서 오리건으로 자동 이동하는 것도 확인했다. 배포된 QR 이미지 원본은 제공되지 않아 QR에 사용한 접속 주소를 기준으로 검증했다. 실자료 PDF와 사진은 비공개 업무 PC에서만 보관한다.
 

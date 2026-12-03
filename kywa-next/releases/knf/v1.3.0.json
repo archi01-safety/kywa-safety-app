@@ -15,9 +15,16 @@
   "sheet_schema": "visible20-photo2-v1",
   "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
   "deployment": {
-    "id": "dep-dbt7lpu1egvs73flhorg",
+    "id": "dep-dc8fte2fngtc738u3g7g",
+    "service_id": "srv-dc8ftdafngtc738u3e2g",
+    "region": "oregon",
+    "commit": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+    "branch": "feature/legal-risk-rotation-v1.3",
     "status": "Live",
-    "checked_at": "2026-11-16T03:40:53.767Z"
+    "checked_at": "2026-12-03T05:34:02.638586+00:00",
+    "verified_report_records": 1,
+    "pdf_pages": 2,
+    "matched_record_photos": 1
   },
   "verification": {
     "reference": "artifacts/v1.3-verification.json",
@@ -36,5 +43,19 @@
     "native_hwp_retested_this_release": false,
     "new_actions_ci": false,
     "render_docker_build_and_live": true
+  },
+  "parallel_deployment": {
+    "service_id": "srv-dc8frsqfngtc738tvmfg",
+    "deployment_id": "dep-dc8frtqfngtc738tvog0",
+    "region": "oregon",
+    "site": "https://knf-safety-oregon.onrender.com",
+    "commit": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+    "advertised_entry_switched": true,
+    "entry_site": "https://knf-safety.netlify.app/",
+    "netlify_deployment_id": "6b10fe9c96ea553fdddbf4b9",
+    "live_pdf_verified_at": "2026-12-03T05:30:49.320111+00:00",
+    "verified_report_records": 1,
+    "pdf_pages": 2,
+    "matched_record_photos": 1
   }
 }

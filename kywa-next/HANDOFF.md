@@ -2,7 +2,7 @@
 
 ## 2026-12-03 — 7개 기관 Render 오리건 순차 이전
 
-KYWA·FoWI·KHIDI·KNPS의 기존 Render 주소와 Netlify 경유 접속을 확인했다. 두 경로의 운영 서버에서 각각 실제 등록 자료의 PDF를 내려받아 쪽수와 사진을 대조했다. [기관별 검증·복구 기록](OREGON-ROLLOUT.ko.md)
+KYWA·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF의 기존 Render 주소와 Netlify 경유 접속을 확인했다. 두 경로의 운영 서버에서 각각 실제 등록 자료의 PDF를 내려받아 쪽수와 사진을 대조했다. [기관별 검증·복구 기록](OREGON-ROLLOUT.ko.md)
 
 ## 2026-12-03 — AYF 기존 Render 주소를 오리건에 재배포
 

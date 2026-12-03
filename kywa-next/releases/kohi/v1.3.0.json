@@ -15,9 +15,16 @@
   "sheet_schema": "visible20-photo2-v1",
   "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
   "deployment": {
-    "id": "dep-dbt7mk61egvs73fljtm0",
+    "id": "dep-dc8g08mq1p3s7381d8i0",
+    "service_id": "srv-dc8g086q1p3s7381d780",
+    "region": "oregon",
+    "commit": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+    "branch": "feature/legal-risk-rotation-v1.3",
     "status": "Live",
-    "checked_at": "2026-11-16T03:43:19.334Z"
+    "checked_at": "2026-12-03T05:40:02.760970+00:00",
+    "verified_report_records": 1,
+    "pdf_pages": 2,
+    "matched_record_photos": 1
   },
   "verification": {
     "reference": "artifacts/v1.3-verification.json",
@@ -36,5 +43,19 @@
     "native_hwp_retested_this_release": false,
     "new_actions_ci": false,
     "render_docker_build_and_live": true
+  },
+  "parallel_deployment": {
+    "service_id": "srv-dc8fuqifngtc738u6nbg",
+    "deployment_id": "dep-dc8fur2fngtc738u6oq0",
+    "region": "oregon",
+    "site": "https://kohi-safety-oregon.onrender.com",
+    "commit": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+    "advertised_entry_switched": true,
+    "entry_site": "https://kohi-safety.netlify.app/",
+    "netlify_deployment_id": "6b110009b17eb415efc6f10c",
+    "live_pdf_verified_at": "2026-12-03T05:36:59.627171+00:00",
+    "verified_report_records": 1,
+    "pdf_pages": 2,
+    "matched_record_photos": 1
   }
 }
