@@ -3,7 +3,7 @@ import argparse,datetime,json,os,statistics,time
 from pathlib import Path
 import httpx
 
-URL='https://kywa-safety.onrender.com/healthz'
+URL='https://kywa-safety-oregon.onrender.com/healthz'
 
 def main():
     parser=argparse.ArgumentParser()

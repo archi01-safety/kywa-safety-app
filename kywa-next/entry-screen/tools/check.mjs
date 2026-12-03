@@ -25,12 +25,12 @@ for (const file of files) {
 }
 const html = readFileSync(resolve(site, 'index.html'), 'utf8');
 for (const match of html.matchAll(/(?:src|href)="([^"#][^"]*)"/g)) {
-  if (/^https:\/\//.test(match[1])) { assert(match[1] === 'https://kywa-safety.onrender.com/#inspect'); continue; }
+  if (/^https:\/\//.test(match[1])) { assert(match[1] === 'https://kywa-safety-oregon.onrender.com/#inspect'); continue; }
   assert(files.includes(resolve(site, match[1])), `Missing asset ${match[1]}`);
 }
 assert.equal((html.match(/data-scene="/g) || []).length, 6);
 assert(!/class="direct-link"/.test(html), 'The normal footer must not contain a direct-system shortcut');
-assert.equal(readFileSync(resolve(site, '_redirects'), 'utf8').trim(), '/__render/ready https://kywa-safety.onrender.com/healthz 200!');
+assert.equal(readFileSync(resolve(site, '_redirects'), 'utf8').trim(), '/__render/ready https://kywa-safety-oregon.onrender.com/healthz 200!');
 assert(bytes <= 500000, `Initial public files exceed 500KB: ${bytes}`);
 const config = JSON.parse(readFileSync(resolve(site, 'config.json'), 'utf8'));
 assert(config.storySeconds >= 6 && config.storySeconds <= 118);
