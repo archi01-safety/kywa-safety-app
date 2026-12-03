@@ -1,8 +1,8 @@
 {
   "organization": "kohi",
-  "renderUrl": "https://kohi-safety-oregon.onrender.com/#inspect",
+  "renderUrl": "https://kohi-safety.onrender.com/#inspect",
   "storySeconds": 20.734,
-  "publicBytes": 59305,
+  "publicBytes": 59277,
   "files": [
     {
       "path": "_headers",
@@ -11,8 +11,8 @@
     },
     {
       "path": "_redirects",
-      "bytes": 69,
-      "sha256": "c0f600d3c3106bfbb851e8660f0251df44371fd1536cbe481106b16db2501af1"
+      "bytes": 62,
+      "sha256": "b0087ba47e65908f99c53d32fcf487725de266ff4ef523ba4be038897429f9cc"
     },
     {
       "path": "app.mjs",
@@ -36,8 +36,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 14484,
-      "sha256": "be7a2b6b7443f9032c9cfbea118386f953ff3d8b5dc429bdbc207caef9a93b43"
+      "bytes": 14463,
+      "sha256": "17783acf8fdf37316c12ea84041c8e1950719b31f121983e41fea776a92d6ac0"
     },
     {
       "path": "style.css",
@@ -45,9 +45,9 @@
       "sha256": "c9be258254cc7ef2d88cf0cd12f596459cfe744518f37d4e71d5c252d1b39873"
     }
   ],
-  "sourceCommit": "d2c294a960c89493d12ac40357bbc78065216c5a",
+  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
   "archive": "kohi-entry-static.zip",
-  "archiveBytes": 20325,
-  "archiveSha256": "ca52844939c47f277b9d73df7e55e02eca79c62299ac42c68497a4bc65b56d56",
+  "archiveBytes": 20312,
+  "archiveSha256": "00ce26883d48f50b0b6e7049ca4147ccdbb95d3aafe0229b5dd883ecdfde0b52",
   "publishDirectory": "site"
 }

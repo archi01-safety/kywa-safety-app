@@ -1,30 +1,35 @@
 {
-  "version": "knps-entry/v0.2.0",
+  "version": "knps-entry/v0.3.0",
   "organization": "knps",
   "branch": "pilot/partner-entry",
-  "sourceCommit": "4091004ddb90866c85f40bbc9357790ba600f60a",
+  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
   "kywaTemplateCommit": "7d4027175349badbda96b9f324774dd674315e93",
   "project": "knps-safety",
   "team": "axkywa",
   "projectId": "2f8a2cde-2e70-4eee-8b91-2d5d14effea9",
-  "deploymentId": "6b10fce99f70e84bee315556",
+  "deploymentId": "6b1109dd67b40a6dd2885b62",
   "status": "Published",
   "deploymentMethod": "manual Netlify upload",
-  "successfulProductionDeploys": 2,
+  "successfulProductionDeploys": 3,
   "siteUrl": "https://knps-safety.netlify.app/",
   "previewUrl": "https://knps-safety.netlify.app/?preview=1",
-  "renderUrl": "https://knps-safety-oregon.onrender.com/#inspect",
+  "renderUrl": "https://knps-safety.onrender.com/#inspect",
   "package": {
     "path": "artifacts/knps-entry-static.zip",
-    "bytes": 20317,
-    "sha256": "91a6378d7141a52546f3f189a0fdaedb9498e639206722aa2ebf000e3118a518"
+    "bytes": 20304,
+    "sha256": "6fba65bbf324453bab338815ca6d21d8b618fa2910bf227b288b230b9d150bc5"
   },
   "verification": {
     "dateKst": "2026-12-03",
     "browserRedirectVerified": true,
-    "livePdfRows": 1,
-    "pdfPages": 2,
-    "matchedPhotos": 1
+    "healthProxyVerified": true,
+    "inspectedReportDownloads": {
+      "records": 1,
+      "pages": 2,
+      "photos": 1
+    },
+    "retiredAuxiliaryReturnedNoServer": true
   },
-  "previousProductionDeploymentId": "6afe4be971ea762024a20e39"
+  "previousProductionDeploymentId": "6b10fce99f70e84bee315556",
+  "healthUrl": "https://knps-safety.onrender.com/healthz"
 }

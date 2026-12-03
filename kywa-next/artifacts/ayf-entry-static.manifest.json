@@ -1,8 +1,8 @@
 {
   "organization": "ayf",
-  "renderUrl": "https://ayf-safety-oregon.onrender.com/#inspect",
+  "renderUrl": "https://ayf-safety.onrender.com/#inspect",
   "storySeconds": 20.734,
-  "publicBytes": 59269,
+  "publicBytes": 59241,
   "files": [
     {
       "path": "_headers",
@@ -11,8 +11,8 @@
     },
     {
       "path": "_redirects",
-      "bytes": 68,
-      "sha256": "22fa63591a550f343e37f7b4002a24e23c1731371d7dbca323b6dec75cd940f5"
+      "bytes": 61,
+      "sha256": "77bd29e9380d70847ee515f88ecbf8a9b5f7b8d20c93dd16a0b9c9d4de0a834a"
     },
     {
       "path": "app.mjs",
@@ -36,8 +36,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 14449,
-      "sha256": "68c5ed69c271c728f4a9305c8e3c730d5702660c73be919035888a2a050a4826"
+      "bytes": 14428,
+      "sha256": "5c96d8a8aa42844c9e73638015da71c795bdfe2292076db0dc649c8e693b4f91"
     },
     {
       "path": "style.css",
@@ -45,9 +45,9 @@
       "sha256": "19ca80ef7aada312c34970273403b24db5f38c211d8dea9e5572d5c4b05d6193"
     }
   ],
-  "sourceCommit": "38880aa1f23ac06fc14c20bf9f6f799c5b823492",
+  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
   "archive": "ayf-entry-static.zip",
-  "archiveBytes": 20264,
-  "archiveSha256": "687028a3ba8f344f3bf7de974a142422320b4a2e8fd7ea0fa9cbae8eecd15154",
+  "archiveBytes": 20251,
+  "archiveSha256": "0322f813b53f79497395b88a39571fc70eb96db699cf1bb702b8dd12d0b50eb5",
   "publishDirectory": "site"
 }

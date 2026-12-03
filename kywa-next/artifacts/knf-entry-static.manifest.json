@@ -1,8 +1,8 @@
 {
   "organization": "knf",
-  "renderUrl": "https://knf-safety-oregon.onrender.com/#inspect",
+  "renderUrl": "https://knf-safety.onrender.com/#inspect",
   "storySeconds": 20.734,
-  "publicBytes": 59277,
+  "publicBytes": 59249,
   "files": [
     {
       "path": "_headers",
@@ -11,8 +11,8 @@
     },
     {
       "path": "_redirects",
-      "bytes": 68,
-      "sha256": "37ee516fa5c4a3b0fb961bfd58e1b8f6a5d646c1e0a3ed60b2c625862a130994"
+      "bytes": 61,
+      "sha256": "19cd2cb6f642563e7b97744f8df474d8c97b233376dd6c8fe625a36965e7700d"
     },
     {
       "path": "app.mjs",
@@ -36,8 +36,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 14457,
-      "sha256": "7162c19148a359b74e6a592083f567c903bf1d2479b5dde486836e91e921afa9"
+      "bytes": 14436,
+      "sha256": "6d0417847c60f28276392c5c0c4c68d73c9981b1123fdd7dd6780d18b8302136"
     },
     {
       "path": "style.css",
@@ -45,9 +45,9 @@
       "sha256": "7ca174414b7d0d5ed67714735cffe6f54182c74f661ce23c4e18281cfce1bc0b"
     }
   ],
-  "sourceCommit": "a9f69d5e96661812d6c1b9a76dd6853336fa85f7",
+  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
   "archive": "knf-entry-static.zip",
-  "archiveBytes": 20306,
-  "archiveSha256": "c7bcef3130386b23869d68dc0acd05cb731f0c64e0d630876283b1fdfe48810c",
+  "archiveBytes": 20293,
+  "archiveSha256": "0ccbbffc6a31d49fcf99760d693c8d9ccf4a06703d6d34cbc69562c90b4f462f",
   "publishDirectory": "site"
 }

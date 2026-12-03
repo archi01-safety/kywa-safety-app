@@ -1,8 +1,8 @@
 {
   "organization": "fowi",
-  "renderUrl": "https://fowi-safety-oregon.onrender.com/#inspect",
+  "renderUrl": "https://fowi-safety.onrender.com/#inspect",
   "storySeconds": 20.734,
-  "publicBytes": 59305,
+  "publicBytes": 59277,
   "files": [
     {
       "path": "_headers",
@@ -11,8 +11,8 @@
     },
     {
       "path": "_redirects",
-      "bytes": 69,
-      "sha256": "a8bd0e4669878bbb27937118e5135df71f4694a0c72cd8a08b4ca689b43f9546"
+      "bytes": 62,
+      "sha256": "3169edd3e298265ef4022831851ae3d4e5ebcb2575b174025613102454686b3f"
     },
     {
       "path": "app.mjs",
@@ -36,8 +36,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 14484,
-      "sha256": "145d902a837185e3536e1c243372d22d0f7c8886035c3f9bf6553c9f902f4f6d"
+      "bytes": 14463,
+      "sha256": "4677151b55d8b373f5cd5db0cf5e1a036272d9246c89e412bb476a5e4d50040c"
     },
     {
       "path": "style.css",
@@ -45,9 +45,9 @@
       "sha256": "77b9c369673242a46bc9147558959825f47f892f2ee1635fe950aaab078cec48"
     }
   ],
-  "sourceCommit": "3f385d8995895dafee9f45a0ed265d99c311dda7",
+  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
   "archive": "fowi-entry-static.zip",
-  "archiveBytes": 20316,
-  "archiveSha256": "4355381731b14f7f52c450e5f9ff3e9fee1c6098d2a7ec71ba08aec62fa5f97a",
+  "archiveBytes": 20303,
+  "archiveSha256": "c435c6d2b9644a8575be0bcf5f5f3f8e233dce74d426027a66dac7075a9d393c",
   "publishDirectory": "site"
 }

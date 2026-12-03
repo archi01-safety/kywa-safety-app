@@ -1,30 +1,35 @@
 {
-  "version": "khidi-entry/v0.2.0",
+  "version": "khidi-entry/v0.3.0",
   "organization": "khidi",
   "branch": "pilot/partner-entry",
-  "sourceCommit": "667bb811156cf09dc442bec8d4051fb05c1bb50c",
+  "sourceCommit": "f6262a85dabe243c9cef5c2da54bcaf17d8cdd08",
   "kywaTemplateCommit": "7d4027175349badbda96b9f324774dd674315e93",
   "project": "khidi-safety",
   "team": "axkywa",
   "projectId": "825889cc-19b2-4d6d-89d2-6e922dbf24a0",
-  "deploymentId": "6b10fad58d0a412bcf69e0c3",
+  "deploymentId": "6b1109daab4f5863f4674851",
   "status": "Published",
   "deploymentMethod": "manual Netlify upload",
-  "successfulProductionDeploys": 2,
+  "successfulProductionDeploys": 3,
   "siteUrl": "https://khidi-safety.netlify.app/",
   "previewUrl": "https://khidi-safety.netlify.app/?preview=1",
-  "renderUrl": "https://khidi-safety-oregon.onrender.com/#inspect",
+  "renderUrl": "https://khidi-safety.onrender.com/#inspect",
   "package": {
     "path": "artifacts/khidi-entry-static.zip",
-    "bytes": 20323,
-    "sha256": "822239ddd22ad74d656983d9c806d7f4aeb85f42c44627a9ea2f233007ba5611"
+    "bytes": 20310,
+    "sha256": "1cd9f7988220d0c04ff9b7f36f902c92a3e21d209a173292a8702481b7abeeb0"
   },
   "verification": {
     "dateKst": "2026-12-03",
     "browserRedirectVerified": true,
-    "livePdfRows": 5,
-    "pdfPages": 4,
-    "matchedPhotos": 5
+    "healthProxyVerified": true,
+    "inspectedReportDownloads": {
+      "records": 5,
+      "pages": 4,
+      "photos": 5
+    },
+    "retiredAuxiliaryReturnedNoServer": true
   },
-  "previousProductionDeploymentId": "6afe4bad8763c83e3f102ab0"
+  "previousProductionDeploymentId": "6b10fad58d0a412bcf69e0c3",
+  "healthUrl": "https://khidi-safety.onrender.com/healthz"
 }
