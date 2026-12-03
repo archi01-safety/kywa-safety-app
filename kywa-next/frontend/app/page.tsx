@@ -1,7 +1,8 @@
 "use client";
+import { LoadingScene, sceneFor } from "./loading-scene";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowRight, ArrowUpRight, Check, CheckCircle2, ChevronRight, ClipboardCheck, FileBarChart2, FileText, ImagePlus, LayoutDashboard, LoaderCircle, LockKeyhole, LogIn, LogOut, Mail, Phone, Plus, RotateCcw, Search, ShieldCheck, Sparkles, TriangleAlert, X } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, ArrowUpRight, Check, CheckCircle2, ChevronRight, ClipboardCheck, FileBarChart2, FileText, ImagePlus, LayoutDashboard, LockKeyhole, LogIn, LogOut, Mail, Phone, Plus, RotateCcw, Search, ShieldCheck, Sparkles, TriangleAlert, X } from "lucide-react";
 
 import {PhotoPicker,type PreparedPhoto} from "./photo-picker";
 import {LoadingPhoto} from "./loading-photo";
@@ -148,11 +149,11 @@ export default function Home() {
     window.scrollTo({top: 0, behavior: "instant"});
     try { await api("/drafts/reset", {}); } catch (e) { setError(e instanceof Error ? e.message : "임시자료 초기화를 다시 시도해 주세요."); }
   };
-  const protect = async (value: NonNullable<Photo>) => {
+  const protect = async (value: NonNullable<Photo>, resume = "처리한 사진과 현장 내용을 분석하고 있습니다") => {
     if (!enhanced || value.processed) return value;
     setBusy("사진 속 얼굴을 찾아 블러 처리하고 있습니다");
     const result = await (await api(`/photos/${value.id}/deidentify`, {})).json();
-    setBusy("처리한 사진과 현장 내용을 분석하고 있습니다");
+    setBusy(resume);
     return { ...result, confirmed: true } as NonNullable<Photo>;
   };
   const requestId = (scope: string, body: object) => { const key = scope + JSON.stringify(body); if (!requests.current.has(key)) requests.current.set(key, crypto.randomUUID()); return requests.current.get(key)!; };
@@ -285,6 +286,7 @@ export default function Home() {
         if (state.state === "complete") break;
         await new Promise(resolve => setTimeout(resolve, 800));
       }
+      setBusy("파일을 내려받고 있습니다");
       res = await api(`/report-jobs/${job.id}/download`);
     } else res = await api("/reports", { ...filters, format });
     const filename = enhanced ? downloadName(res.headers.get("Content-Disposition")) : `${org?.short_name || "Safety"}_위험성평가_${new Date().toLocaleDateString("sv-SE")}.${format}`;
@@ -316,8 +318,8 @@ export default function Home() {
         {boot?.mode === "setup" && <div className="demo-banner"><span><strong>저장소 연결 준비 중</strong> AI 분석은 사용할 수 있습니다. Google 시트 연결 전까지 결과 제출과 저장은 차단됩니다.</span><span>준비</span></div>}
         {boot?.mode === "demo" && <div className="demo-banner">{boot.local_workspace ? <><span><strong>로컬 운영 사본 시험</strong> 기존 평가 사본을 사용합니다. 새 AI 분석은 가상 응답이며 변경사항은 이 PC에만 저장됩니다.</span><span>LOCAL</span></> : <><span><strong>미리 보는 새로운 {brand.shortName} Safety</strong> 가상 분석·임시 저장 환경입니다. 실제 업무자료나 개인정보는 입력하지 마세요.</span><span>DEMO</span></>}</div>}
         {enhanced && (error || notice || busy || queryBusy) && <ProgressDialog busy={busy || (!error && !notice ? queryBusy : "")} error={error} notice={notice} onClose={closeProgress} onRetry={retry.current} onHome={/제출|전송|저장|상태를 변경/.test(busy) ? undefined : () => { void resetHome(); }} />}
-        {!enhanced && (error || notice || busy) && <div className={`message ${error ? "error" : busy ? "loading" : "success"}`} role={error ? "alert" : "status"}>{busy ? <LoaderCircle className="spin" size={19} /> : error ? <TriangleAlert size={19} /> : <CheckCircle2 size={19} />}<span>{error || busy || notice}</span>{!busy && <button aria-label="알림 닫기" className="icon-button" onClick={() => { setError(""); setNotice(""); }}><X size={17} /></button>}</div>}
-        {!boot ? <div className="empty"><LoaderCircle className="spin" /><p>안전관리 공간을 준비하고 있습니다.</p><button className="button secondary" onClick={() => bootstrap().catch(e => setError(e.message))}>다시 연결</button></div> : <>
+        {!enhanced && (error || notice || busy) && <div className={`message ${error ? "error" : busy ? "loading" : "success"}`} role={error ? "alert" : "status"}>{busy ? <LoadingScene scene={sceneFor(busy)} compact /> : error ? <TriangleAlert size={19} /> : <CheckCircle2 size={19} />}<span>{error || busy || notice}</span>{!busy && <button aria-label="알림 닫기" className="icon-button" onClick={() => { setError(""); setNotice(""); }}><X size={17} /></button>}</div>}
+        {!boot ? <div className="empty"><LoadingScene scene="initial" /><p>안전관리 공간을 준비하고 있습니다.</p><button className="button secondary" onClick={() => bootstrap().catch(e => setError(e.message))}>다시 연결</button></div> : <>
           <div className="page-heading"><div><div className="eyebrow">{brand.shortName} · SMART SAFETY</div><h1>{tab === "inspect" ? "안전은 발견에서 시작됩니다." : tab === "actions" ? "발견한 위험을, 확실한 개선으로." : "우리의 안전, 한눈에 확인하세요."}</h1><p>{tab === "inspect" ? "현장의 사진과 설명을 남겨주세요. AI가 위험요인과 개선 방향을 함께 살펴봅니다." : tab === "actions" ? "접수된 위험요인을 확인하고, 개선조치와 재평가를 기록하세요." : "시설별 위험성평가 현황을 살펴보고 결과보고서를 내려받으세요."}</p></div></div>
           {tab === "inspect" ? <>
             <div className="steps"><div className={!draft ? "current" : "finished"}><span>{draft ? <Check size={15} /> : "01"}</span><strong>현장 정보 입력</strong></div><i /><div className={draft ? "current" : ""}><span>02</span><strong>AI 분석 · 검토</strong></div><i /><div><span>03</span><strong>평가 제출</strong></div></div>
@@ -403,7 +405,7 @@ function Stat({ title, value, unit, icon, note, accent, loading }: { title: stri
 
 type Api = (path: string, body?: object | FormData,signal?:AbortSignal) => Promise<Response>;
 type Runner = (label: string, work: () => Promise<void>) => Promise<void>;
-function ActionDetail({ initialDraft, onDraftChange, enhanced, protect, rotate, record: r, nameLabel, busy, api, run, upload, requestId, onSaved }: { initialDraft?: ActionDraft; onDraftChange: (draft: ActionDraft) => void; enhanced: boolean; protect: (p: NonNullable<Photo>) => Promise<NonNullable<Photo>>; rotate:(p:NonNullable<Photo>,turn:-1|1,update:(p:Photo)=>void)=>Promise<void>; record: Assessment; nameLabel: string; busy: string; api: Api; run: Runner; upload: (f: File, update: (p: Photo) => void) => Promise<void>; requestId: (scope: string, body: object) => string; onSaved: () => void }) {
+function ActionDetail({ initialDraft, onDraftChange, enhanced, protect, rotate, record: r, nameLabel, busy, api, run, upload, requestId, onSaved }: { initialDraft?: ActionDraft; onDraftChange: (draft: ActionDraft) => void; enhanced: boolean; protect: (p: NonNullable<Photo>, resume?: string) => Promise<NonNullable<Photo>>; rotate:(p:NonNullable<Photo>,turn:-1|1,update:(p:Photo)=>void)=>Promise<void>; record: Assessment; nameLabel: string; busy: string; api: Api; run: Runner; upload: (f: File, update: (p: Photo) => void) => Promise<void>; requestId: (scope: string, body: object) => string; onSaved: () => void }) {
   const policy = r.reassessment_policy;
   const original = useRef<HTMLElement>(null);
   const showOriginal = () => {
@@ -427,7 +429,7 @@ function ActionDetail({ initialDraft, onDraftChange, enhanced, protect, rotate, 
   const [events, setEvents] = useState<History[]>([]);
   const [historyError, setHistoryError] = useState("");
   useEffect(() => { let live = true; api(`/assessments/${r.id}/history`).then(res => res.json()).then(data => { if (live) setEvents(data.items); }).catch(e => { if (live) setHistoryError(e.message); }); return () => { live = false; }; }, [api, r.id, r.revision]);
-  const reassess = () => run("개선조치의 위험도를 재평가하고 있습니다", async () => { const f = new FormData(); f.set("text", text); if (photo) { const prepared = await protect(photo); setPhoto(prepared); f.set("photo_id", prepared.id); } const data=await (await api(`/assessments/${r.id}/reassess`, f)).json();setPending(data.questions?.length?data:null);setResult(data); setDraftChanged(false); });
+  const reassess = () => run("개선조치의 위험도를 재평가하고 있습니다", async () => { const f = new FormData(); f.set("text", text); if (photo) { const prepared = await protect(photo, "개선조치의 위험도를 재평가하고 있습니다"); setPhoto(prepared); f.set("photo_id", prepared.id); } const data=await (await api(`/assessments/${r.id}/reassess`, f)).json();setPending(data.questions?.length?data:null);setResult(data); setDraftChanged(false); });
   const savePlan=()=>run("조치계획을 저장하고 있습니다",async()=>{const body={revision:r.revision,text:planText,due_date:dueDate};await api(`/assessments/${r.id}/plan`,{...body,request_id:requestId(`plan:${r.id}`,body)});onSaved();});
   const confirmAfter=(answers:FactAnswer[])=>run("확인한 조건으로 재평가를 정리하고 있습니다",async()=>{if(!pending)return;const data=await(await api(`/analyses/${pending.draft_id}/confirm`,{answers})).json();setPending(data.questions?.length?data:null);setResult(data);});
   const save = (complete: boolean) => run("개선조치 기록을 저장하고 있습니다", async () => { if (!result) return; const body = { draft_id: result.draft_id, revision: result.revision, p: result.p, s: result.s, complete }; await api(`/assessments/${r.id}/actions`, { ...body, request_id: requestId(r.id, body) }); onSaved(); });
