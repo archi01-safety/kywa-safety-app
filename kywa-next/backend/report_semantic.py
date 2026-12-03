@@ -34,11 +34,17 @@ class Photos:
                 try:
                     raw = store.get(key)
                     with Image.open(io.BytesIO(raw)) as image:
-                        image = ImageOps.exif_transpose(image).convert('RGB')
+                        # A square bound also fits after an EXIF quarter-turn. Let
+                        # Pillow's JPEG decoder downsample before allocating RGB copies.
+                        longest = max(image.size)
+                        if image.format in ('JPEG', 'MPO') and longest > 1100:
+                            target = tuple(max(1, round(edge * 1100 / longest)) for edge in image.size)
+                            image.draft('RGB', target)
                         image.thumbnail((1100, 1100))
-                        out = io.BytesIO()
-                        image.save(out, 'JPEG', quality=90)
-                        self.data[key] = out.getvalue()
+                        with ImageOps.exif_transpose(image) as oriented, oriented.convert('RGB') as rgb:
+                            with io.BytesIO() as out:
+                                rgb.save(out, 'JPEG', quality=90)
+                                self.data[key] = out.getvalue()
                 except Exception:
                     raise ReportError('photo', '보고서 사진을 불러오지 못했습니다. 다시 시도해 주세요.') from None
 

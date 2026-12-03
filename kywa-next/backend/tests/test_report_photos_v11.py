@@ -53,6 +53,32 @@ def store():
     return SimpleNamespace(get=lambda key:data.getvalue())
 
 
+def test_large_legacy_jpeg_is_reduced_before_rotation_and_rgb_conversion(monkeypatch):
+    from PIL import JpegImagePlugin
+
+    original_size = (5712, 4284)
+    with Image.new('RGB', original_size, 'red') as original:
+        original.paste('blue', (0, 0, original.width // 2, original.height))
+        exif = Image.Exif()
+        exif[274] = 6
+        payload = io.BytesIO()
+        original.save(payload, 'JPEG', exif=exif)
+    decode_sizes = []
+    load = JpegImagePlugin.JpegImageFile.load
+    def track_decode(image):
+        decode_sizes.append(image.size)
+        return load(image)
+    monkeypatch.setattr(JpegImagePlugin.JpegImageFile, 'load', track_decode)
+    data = records(Settings(_env_file=None), 1)
+    photos = Photos(data, SimpleNamespace(get=lambda key: payload.getvalue()))
+    assert decode_sizes and original_size not in decode_sizes
+    with Image.open(io.BytesIO(photos.get('before-0'))) as result:
+        assert result.size == (825, 1100)
+        assert result.getexif().get(274) is None
+        assert result.getpixel((412, 200))[2] > 230
+        assert result.getpixel((412, 900))[0] > 230
+
+
 @pytest.mark.parametrize('count',[1,2,3,16])
 def test_pdf_hwpx_have_three_picture_columns_and_real_links(count):
     cfg=Settings(_env_file=None);data=records(cfg,count);photos=Photos(data,store());model=compose(data,AIService(cfg))
