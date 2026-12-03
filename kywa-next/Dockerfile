@@ -24,4 +24,4 @@ COPY --from=frontend /build/out ./frontend/out/
 COPY --from=frontend /usr/local/bin/node /usr/local/bin/node
 USER kywa
 EXPOSE 10000
-CMD ["python", "app.py"]
+CMD ["python", "-m", "backend.ayf_oregon_trial"]
