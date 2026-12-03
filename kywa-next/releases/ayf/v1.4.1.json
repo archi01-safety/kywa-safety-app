@@ -26,19 +26,6 @@
     "pdf_pages": 5,
     "matched_record_photos": 8
   },
-  "parallel_deployment": {
-    "region": "oregon",
-    "site": "https://ayf-safety-oregon.onrender.com",
-    "deployment_id": "dep-dc8dkdq9lscs73fto7ig",
-    "commit": "cfcf1ee33a79d78043fb64b9ea0dd32bf63ba186",
-    "advertised_entry_switched": true,
-    "entry_site": "https://ayf-safety.netlify.app/",
-    "entry_release": "ayf-entry/v0.2.0",
-    "live_pdf_verified_at": "2026-12-03T11:59:49+09:00",
-    "live_records": 8,
-    "pdf_pages": 5,
-    "matched_record_photos": 8
-  },
   "verification": {
     "frontend_build": true,
     "typecheck": true,
@@ -54,5 +41,31 @@
     "desktop_mobile_submission_and_filter_flows": 2,
     "render_docker_build_and_live": true,
     "sheet_schema_unchanged": true
+  },
+  "retired_parallel_deployment": {
+    "region": "oregon",
+    "site": "https://ayf-safety-oregon.onrender.com",
+    "deployment_id": "dep-dc8dkdq9lscs73fto7ig",
+    "commit": "cfcf1ee33a79d78043fb64b9ea0dd32bf63ba186",
+    "advertised_entry_switched": true,
+    "entry_site": "https://ayf-safety.netlify.app/",
+    "entry_release": "ayf-entry/v0.2.0",
+    "live_pdf_verified_at": "2026-12-03T11:59:49+09:00",
+    "live_records": 8,
+    "pdf_pages": 5,
+    "matched_record_photos": 8,
+    "status": "deleted",
+    "removal_verified_at": "2026-12-03T06:57:34.768867+00:00"
+  },
+  "netlify_entry": {
+    "site": "https://ayf-safety.netlify.app/",
+    "render_url": "https://ayf-safety.onrender.com/#inspect",
+    "health_url": "https://ayf-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b1109cfac3be44aed0d8042",
+    "version": "ayf-entry/v0.3.0",
+    "checked_at": "2026-12-03T06:33:31.157620+00:00",
+    "real_pdf_records": 8,
+    "pdf_pages": 5,
+    "matched_photos": 8
   }
 }

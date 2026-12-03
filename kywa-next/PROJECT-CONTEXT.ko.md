@@ -6,13 +6,13 @@
 
 | 항목 | 확정 상태 |
 |---|---|
-| 기관별 오리건 운영 | AYF 이전에 이어 KYWA·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF 기존 Render·Netlify 주소에서 업무 서비스를 사용할 수 있다. [기관별 PDF 확인·복구](OREGON-ROLLOUT.ko.md) |
-| AYF 접속·실등록 보고서 | [기존 Render 주소](https://ayf-safety.onrender.com/#reports)는 오리건에서 운영한다. [기존 Netlify·교육 QR](https://ayf-safety.netlify.app/)은 [별도 오리건 업무 앱](https://ayf-safety-oregon.onrender.com/#reports)으로 연결된다. 두 접속 경로에서 각각 실등록 8건 PDF를 내려받아 5쪽과 사진 8장을 확인했다. |
+| 기관별 오리건 운영 | 8개 기관이 기존 Render 주소에서 각각 한 대로 운영한다. 기존 Netlify·QR은 그 서버의 상태를 확인하고 같은 서버로 이동한다. [검증·복구 기록](OREGON-ROLLOUT.ko.md) |
+| AYF 접속·실등록 보고서 | [안양 Netlify·교육 QR](https://ayf-safety.netlify.app/)과 [직접 접속](https://ayf-safety.onrender.com/#reports)에서 같은 서버를 사용한다. 실등록 8건 PDF 5쪽·사진 8장을 확인했다. |
 | 운영 대상 | KYWA·AYF·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF, 8개 기관 |
 | 운영 방식 | 공통 코드 + 기관별 독립 Render 무료 Docker 웹서비스 + 기존 기관별 Google Sheets/Drive |
 | 현재 배포 버전 | AYF **v1.4.1**, KNPS **v1.3.1**, 나머지 6개 기관 **v1.3.0** |
 | AYF 장애 확인 · 12월 3일 | 싱가포르에서 Gemini 지역 오류가 발생했다. 오리건에서 같은 운영 키·3.6 Flash로 위험 분석과 가상 8건 PDF를 시험했다. 이후 기존 주소도 오리건으로 이전해 실제 8건 PDF 다운로드를 확인했다. |
-| 실제 운영 소스 | AYF 직접 주소 `e8ce40c`, AYF QR 경유 `cfcf1ee`(두 서비스의 앱 기능 v1.4.1), KNPS `f4a0acc`, 나머지 6개 기관 `bacadc9`. 전체 SHA는 배포 기록 참조 |
+| 실제 운영 소스 | AYF `e8ce40c`, KNPS `f4a0acc`, KHIDI `93fd656`, 나머지 5개 기관 `bacadc9`. 전체 SHA와 배포 ID는 기관별 릴리스에 있다. |
 | GitHub 저장소 | https://github.com/archi01-safety/kywa-safety-app |
 | 공통 운영 브랜치 | 공통 소스와 배포 이력은 `codex/kywa-next`에서 관리한다. 오리건 서비스에 연결한 실제 브랜치와 SHA는 기관별 릴리스 JSON을 따른다. |
 | 기관별 복구 기준 | 기관별 버전 태그와 `releases/<기관ID>/` 매니페스트 |

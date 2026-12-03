@@ -44,7 +44,7 @@
     "new_actions_ci": false,
     "render_docker_build_and_live": true
   },
-  "parallel_deployment": {
+  "retired_parallel_deployment": {
     "service_id": "srv-dc8frsqfngtc738tvmfg",
     "deployment_id": "dep-dc8frtqfngtc738tvog0",
     "region": "oregon",
@@ -56,6 +56,19 @@
     "live_pdf_verified_at": "2026-12-03T05:30:49.320111+00:00",
     "verified_report_records": 1,
     "pdf_pages": 2,
-    "matched_record_photos": 1
+    "matched_record_photos": 1,
+    "status": "deleted",
+    "removal_verified_at": "2026-12-03T06:57:34.768867+00:00"
+  },
+  "netlify_entry": {
+    "site": "https://knf-safety.netlify.app/",
+    "render_url": "https://knf-safety.onrender.com/#inspect",
+    "health_url": "https://knf-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b1109e0f75879bcb2b1d761",
+    "version": "knf-entry/v0.3.0",
+    "checked_at": "2026-12-03T06:40:45.761253+00:00",
+    "real_pdf_records": 1,
+    "pdf_pages": 2,
+    "matched_photos": 1
   }
 }

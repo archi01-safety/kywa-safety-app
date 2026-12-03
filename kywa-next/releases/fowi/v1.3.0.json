@@ -44,7 +44,7 @@
     "new_actions_ci": false,
     "render_docker_build_and_live": true
   },
-  "parallel_deployment": {
+  "retired_parallel_deployment": {
     "service_id": "srv-dc8fgiqfngtc738su1rg",
     "deployment_id": "dep-dc8fgjifngtc738su630",
     "region": "oregon",
@@ -56,6 +56,19 @@
     "live_pdf_verified_at": "2026-12-03T05:06:51.749205+00:00",
     "verified_report_records": 2,
     "pdf_pages": 2,
-    "matched_record_photos": 2
+    "matched_record_photos": 2,
+    "status": "deleted",
+    "removal_verified_at": "2026-12-03T06:57:34.768867+00:00"
+  },
+  "netlify_entry": {
+    "site": "https://fowi-safety.netlify.app/",
+    "render_url": "https://fowi-safety.onrender.com/#inspect",
+    "health_url": "https://fowi-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b1109d8361fbcbdabf2a7f1",
+    "version": "fowi-entry/v0.3.0",
+    "checked_at": "2026-12-03T06:33:17.442100+00:00",
+    "real_pdf_records": 2,
+    "pdf_pages": 2,
+    "matched_photos": 2
   }
 }

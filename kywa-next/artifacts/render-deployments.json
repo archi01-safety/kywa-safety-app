@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-03T05:46:32.212463+00:00",
-  "verification": "All eight institutions now run in Oregon. AYF v1.4.1 was previously verified with eight live assessments and photos. On 2026-12-03 each of the other seven retained its deployed app revision and its original Render and Netlify addresses. PDFs for 12 selected live assessments were downloaded from both Oregon services for each institution and compared with their records and photos. The entry URLs used for QR codes were verified in the browser. See OREGON-ROLLOUT.ko.md for individual results.",
+  "checked_at": "2026-12-03T06:57:34.768867+00:00",
+  "verification": "On 2026-12-03 all eight existing Netlify sites passed readiness, browser redirect, administrator login and real PDF download on the canonical Oregon host. See OREGON-ROLLOUT.ko.md. All eight auxiliary hostnames returned Render 404 no-server.",
   "services": [
     {
       "org": "kywa",
@@ -56,19 +56,19 @@
     {
       "org": "khidi",
       "id": "srv-dc8fm6qfngtc738tfuv0",
-      "deployment": "dep-dc8fm7ifngtc738tg04g",
+      "deployment": "dep-dc8h40uc6qcc73f10opg",
       "status": "Live",
-      "sha": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+      "sha": "93fd6564dafa65b8a5f632359edf9af7060edcdf",
       "url": "https://khidi-safety.onrender.com",
       "plan": "Free",
-      "dashboard_url": "https://dashboard.render.com/web/srv-dc8fm6qfngtc738tfuv0/deploys/dep-dc8fm7ifngtc738tg04g",
-      "version": "v1.3.0",
-      "previous_deployment": "dep-dbt7ki67bikc73d9lvhg",
+      "dashboard_url": "https://dashboard.render.com/web/srv-dc8fm6qfngtc738tfuv0/deploys/dep-dc8h40uc6qcc73f10opg",
+      "version": "v1.3.1",
+      "previous_deployment": "dep-dc8fm7ifngtc738tg04g",
       "previous_sha": "bacadc94e3f6bf4b87428552c1fac080e2680935",
       "previous_version": "v1.3.0",
-      "previous_service_id": "srv-dbhh880473hc73a09jqg",
+      "previous_service_id": "srv-dc8fm6qfngtc738tfuv0",
       "region": "oregon",
-      "checked_at": "2026-12-03T05:19:39.386739+00:00"
+      "checked_at": "2026-12-03T06:57:02.906988+00:00"
     },
     {
       "org": "knps",

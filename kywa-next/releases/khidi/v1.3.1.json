@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "organization": "khidi",
+  "version": "v1.3.1",
+  "tag": "khidi/v1.3.1",
+  "source_commit": "93fd6564dafa65b8a5f632359edf9af7060edcdf",
+  "state": "deployed",
+  "site": "https://khidi-safety.onrender.com",
+  "organization_config_sha256": "4d16597555cca16ca725d7b872ffe98bea8f2da47be1e8cea26aa24cb4516729",
+  "policy_version": "KHIDI-2026-v1",
+  "prompt_version": "KHIDI-PROMPT-20261116-v3",
+  "prompt_source_sha256": "72dcaa34ea1e22130ec0119ab03994ed6fbe8992b3c445e0c75a33fd9802a307",
+  "detailed_risk_profile": "khidi-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "7c7fc68597913a45ad33c22dc9062773430846a9dc57eaddfceee3c3aec7ad15",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "deployment": {
+    "id": "dep-dc8h40uc6qcc73f10opg",
+    "service_id": "srv-dc8fm6qfngtc738tfuv0",
+    "region": "oregon",
+    "commit": "93fd6564dafa65b8a5f632359edf9af7060edcdf",
+    "branch": "fix/khidi-report-photo-memory",
+    "status": "Live",
+    "checked_at": "2026-12-03T06:57:02.906988+00:00",
+    "verified_report_records": 5,
+    "pdf_pages": 4,
+    "matched_record_photos": 5
+  },
+  "verification": {
+    "report_tests": 17,
+    "high_resolution_exif": true,
+    "render_docker_build_and_live": true,
+    "real_report_records": 5,
+    "real_report_photos": 5
+  },
+  "retired_parallel_deployment": {
+    "service_id": "srv-dc8fjtq9lscs7384eoa0",
+    "deployment_id": "dep-dc8fjui9lscs7384eqa0",
+    "region": "oregon",
+    "site": "https://khidi-safety-oregon.onrender.com",
+    "commit": "bacadc94e3f6bf4b87428552c1fac080e2680935",
+    "advertised_entry_switched": true,
+    "entry_site": "https://khidi-safety.netlify.app/",
+    "netlify_deployment_id": "6b10fad58d0a412bcf69e0c3",
+    "live_pdf_verified_at": "2026-12-03T05:14:49.413810+00:00",
+    "verified_report_records": 5,
+    "pdf_pages": 4,
+    "matched_record_photos": 5,
+    "status": "deleted",
+    "removal_verified_at": "2026-12-03T06:57:34.768867+00:00"
+  },
+  "netlify_entry": {
+    "site": "https://khidi-safety.netlify.app/",
+    "render_url": "https://khidi-safety.onrender.com/#inspect",
+    "health_url": "https://khidi-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b1109daab4f5863f4674851",
+    "version": "khidi-entry/v0.3.0",
+    "checked_at": "2026-12-03T06:57:02.906988+00:00",
+    "real_pdf_records": 5,
+    "pdf_pages": 4,
+    "matched_photos": 5
+  }
+}

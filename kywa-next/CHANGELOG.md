@@ -1,5 +1,9 @@
 # 변경 이력
 
+## 2026-12-03 — Netlify·QR과 직접 접속을 기관당 오리건 서버 한 대로 통합
+
+8개 기관의 기존 Netlify·QR은 기존 Render 주소에서 준비 상태를 확인하고 같은 주소로 이동한다. 기관별 실등록 PDF 검증 후 보조 서버 8대를 삭제했다. [검증 수치·복구 경로](OREGON-ROLLOUT.ko.md)
+
 ## 2026-12-03 — 7개 기관 Render 오리건 순차 이전
 
 KYWA·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF의 기존 Render 주소와 Netlify 경유 접속을 확인했다. 두 경로의 운영 서버에서 각각 실제 등록 자료의 PDF를 내려받아 쪽수와 사진을 대조했다. [기관별 검증·복구 기록](OREGON-ROLLOUT.ko.md)

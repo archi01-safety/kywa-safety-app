@@ -44,7 +44,7 @@
     "new_actions_ci": false,
     "render_docker_build_and_live": true
   },
-  "parallel_deployment": {
+  "retired_parallel_deployment": {
     "service_id": "srv-dc8g1kflot8c73am811g",
     "deployment_id": "dep-dc8g1kvlot8c73am83kg",
     "region": "oregon",
@@ -56,6 +56,19 @@
     "live_pdf_verified_at": "2026-12-03T05:43:07.256565+00:00",
     "verified_report_records": 1,
     "pdf_pages": 2,
-    "matched_record_photos": 1
+    "matched_record_photos": 1,
+    "status": "deleted",
+    "removal_verified_at": "2026-12-03T06:57:34.768867+00:00"
+  },
+  "netlify_entry": {
+    "site": "https://cayf-safety.netlify.app/",
+    "render_url": "https://cayf-safety.onrender.com/#inspect",
+    "health_url": "https://cayf-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b1109e65df13791c32fe9a4",
+    "version": "cayf-entry/v0.3.0",
+    "checked_at": "2026-12-03T06:34:04.474613+00:00",
+    "real_pdf_records": 1,
+    "pdf_pages": 2,
+    "matched_photos": 1
   }
 }

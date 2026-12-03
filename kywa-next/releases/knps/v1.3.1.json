@@ -37,7 +37,7 @@
     "verified_item_count": 194,
     "sheet_schema_unchanged": true
   },
-  "parallel_deployment": {
+  "retired_parallel_deployment": {
     "service_id": "srv-dc8fo7vavr4c73bk6fvg",
     "deployment_id": "dep-dc8fo8favr4c73bk6if0",
     "region": "oregon",
@@ -49,6 +49,19 @@
     "live_pdf_verified_at": "2026-12-03T05:23:40.556613+00:00",
     "verified_report_records": 1,
     "pdf_pages": 2,
-    "matched_record_photos": 1
+    "matched_record_photos": 1,
+    "status": "deleted",
+    "removal_verified_at": "2026-12-03T06:57:34.768867+00:00"
+  },
+  "netlify_entry": {
+    "site": "https://knps-safety.netlify.app/",
+    "render_url": "https://knps-safety.onrender.com/#inspect",
+    "health_url": "https://knps-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b1109dd67b40a6dd2885b62",
+    "version": "knps-entry/v0.3.0",
+    "checked_at": "2026-12-03T06:41:20.004444+00:00",
+    "real_pdf_records": 1,
+    "pdf_pages": 2,
+    "matched_photos": 1
   }
 }

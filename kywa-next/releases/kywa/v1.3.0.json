@@ -44,7 +44,7 @@
     "new_actions_ci": false,
     "render_docker_build_and_live": true
   },
-  "parallel_deployment": {
+  "retired_parallel_deployment": {
     "service_id": "srv-dc8fc86c6qcc73es0el0",
     "deployment_id": "dep-dc8fc8uc6qcc73es0hbg",
     "region": "oregon",
@@ -56,6 +56,19 @@
     "live_pdf_verified_at": "2026-12-03T04:57:36.411148+00:00",
     "verified_report_records": 1,
     "pdf_pages": 2,
-    "matched_record_photos": 1
+    "matched_record_photos": 1,
+    "status": "deleted",
+    "removal_verified_at": "2026-12-03T06:57:34.768867+00:00"
+  },
+  "netlify_entry": {
+    "site": "https://kywa-safety.netlify.app/",
+    "render_url": "https://kywa-safety.onrender.com/#inspect",
+    "health_url": "https://kywa-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b1109a81c37fb469e5eed77",
+    "version": "kywa-entry/v0.3.0",
+    "checked_at": "2026-12-03T06:33:07.729922+00:00",
+    "real_pdf_records": 1,
+    "pdf_pages": 2,
+    "matched_photos": 1
   }
 }
