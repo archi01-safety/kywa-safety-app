@@ -1,30 +1,33 @@
 {
-  "version": "kywa-entry/v0.2.0",
+  "version": "kywa-entry/v0.3.0",
   "branch": "pilot/kywa-entry",
   "organization": "kywa",
-  "sourceCommit": "ae3204e9547372bda3070e2c59e1239242140cbf",
+  "sourceCommit": "7d2d5340b387ebf0c13995612f18196d444e3546",
   "baseCommit": "44d8f7b326d363b1bc51ca617aa99e57c5ac50d1",
   "netlifyProject": "kywa-safety",
   "netlifyTeam": "axkywa",
   "siteUrl": "https://kywa-safety.netlify.app/",
   "previewUrl": "https://kywa-safety.netlify.app/?preview=1",
-  "deploymentId": "6b10f6c68329c2667e133fab",
-  "deploymentCommit": "ae3204e9547372bda3070e2c59e1239242140cbf",
+  "deploymentId": "6b1109a81c37fb469e5eed77",
+  "deploymentCommit": "7d2d5340b387ebf0c13995612f18196d444e3546",
   "deploymentStatus": "Published",
-  "productionDeployCount": 4,
-  "previousProductionDeploymentId": "6afd6303e4f193b41ef2906b",
+  "productionDeployCount": 5,
+  "previousProductionDeploymentId": "6b10f6c68329c2667e133fab",
   "redeploymentVerification": {
     "dateKst": "2026-12-03",
-    "readinessTestsPassed": 14,
     "browserRedirectVerified": true,
-    "realReportRecords": 1,
-    "realReportPages": 2,
-    "matchedRecordPhotos": 1
+    "healthProxyVerified": true,
+    "inspectedReportDownloads": {
+      "records": 1,
+      "pages": 2,
+      "photos": 1
+    },
+    "retiredAuxiliaryReturnedNoServer": true
   },
   "staticArtifact": {
     "path": "artifacts/kywa-entry-static.zip",
-    "bytes": 63544,
-    "sha256": "c1e65ce2c8cc3cd54c2c46e4ea1d8bb057aaff52ca730ea2707fb9d11a3d0d23"
+    "bytes": 63526,
+    "sha256": "bb586c4df96c3637342924df154e21f29abf5d5b108899936ac48014aa20860f"
   },
   "storySeconds": 20.734,
   "coldCompletedSamples": 3,
@@ -54,5 +57,6 @@
     "publishedRuntimeUnchanged": true
   },
   "documentationIgnoreLocalCheckPassed": true,
-  "renderUrl": "https://kywa-safety-oregon.onrender.com/#inspect"
+  "renderUrl": "https://kywa-safety.onrender.com/#inspect",
+  "healthUrl": "https://kywa-safety.onrender.com/healthz"
 }
