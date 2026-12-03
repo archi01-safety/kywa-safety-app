@@ -1,5 +1,9 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-03 — AYF 기존 QR 진입을 오리건으로 전환
+
+교육용 QR 이미지에서 읽은 `https://ayf-safety.netlify.app/`로 접속해 오리건 업무 화면으로 이동했다. 로그인 후 실등록 PDF를 내려받아 5쪽과 8건의 장소·점수·사진을 대조했다. QR과 안내 주소는 유지한다. 기존 싱가포르 서비스 삭제·재생성은 이 배포에 포함하지 않았다. [배포·복구 기록](https://github.com/archi01-safety/kywa-safety-app/blob/ayf-entry/v0.2.0/kywa-next/entry-screen/releases/ayf.json)
+
 ## 2026-12-03 — AYF 오리건 업무 사이트에서 실등록 8건 PDF 다운로드 확인
 
 오리건 Render Free에 AYF 업무 앱을 별도로 배포했다. 배포 커밋 `cfcf1ee`의 실행 코드와 Dockerfile은 운영 버전 `ayf/v1.4.1`과 같다. AYF 운영 시트·사진 및 기존 Gemini 연동을 사용하며 세션 키는 서비스별로 분리했다. 오리건 서비스는 수동 배포한다. [오리건 결과보고서](https://ayf-safety-oregon.onrender.com/#reports) · [Render 배포](https://dashboard.render.com/web/srv-dc8dkd29lscs73fto5e0/deploys/dep-dc8dkdq9lscs73fto7ig)

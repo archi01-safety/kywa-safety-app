@@ -6,7 +6,7 @@
 
 | 항목 | 확정 상태 |
 |---|---|
-| AYF 실등록 보고서 | 12월 3일 11:46 기존 싱가포르 주소의 전체 8건 PDF 총평 요청 실패. 11:59 별도 [오리건 AYF 업무 사이트](https://ayf-safety-oregon.onrender.com/#reports)의 담당자 화면에서 같은 실등록 8건을 PDF로 다운로드했다. 5쪽을 열고 붙임 사진 8장을 운영 원본과 대조했다. 기존 Render·Netlify 주소 전환은 보류 중이다. |
+| AYF 접속·실등록 보고서 | 12월 3일 [기존 Netlify·교육 QR](https://ayf-safety.netlify.app/)을 [오리건 업무 앱](https://ayf-safety-oregon.onrender.com/#reports)으로 전환했다. QR 경유 담당자 화면에서 실등록 PDF 8건·5쪽·사진 8장 일치를 확인했다. 기존 Render 주소의 서비스 재생성은 별도 단계다. |
 | 운영 대상 | KYWA·AYF·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF, 8개 기관 |
 | 운영 방식 | 공통 코드 + 기관별 독립 Render 무료 Docker 웹서비스 + 기존 기관별 Google Sheets/Drive |
 | 현재 배포 버전 | AYF **v1.4.1**, KNPS **v1.3.1**, 나머지 6개 기관 **v1.3.0** |
