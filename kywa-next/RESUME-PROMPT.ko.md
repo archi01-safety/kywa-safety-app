@@ -14,7 +14,7 @@ KYWA AI 위험성평가 시스템 작업을 이어갑니다.
 Git 상태/worktree와 원격 최신 브랜치를 확인하고 다른 worktree의 브랜치를 강제로 이동하지 마세요.
 문서/HEAD와 실제 배포 SHA를 구분하고, 이번 요청 관련 파일/기관 설정만 추가로 읽어 주세요.
 
-2026-12-03 기준 AYF는 v1.4.0(fd4c053), KNPS는 v1.3.1(f4a0acc), 다른 6개 기관은 v1.3.0(bacadc9)입니다.
+2026-12-03 기준 AYF는 v1.4.1(9d5f5b7), KNPS는 v1.3.1(f4a0acc), 다른 6개 기관은 v1.3.0(bacadc9)입니다.
 더 최신 기록이 있으면 PROJECT-CONTEXT/HANDOFF와 기관별 releases JSON을 우선 확인하세요.
 
 Next.js는 정적 화면, app.py는 FastAPI 실행 진입점입니다. Vercel로 운영 이전하지 않았습니다.

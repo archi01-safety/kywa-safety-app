@@ -8,8 +8,8 @@
 |---|---|
 | 운영 대상 | KYWA·AYF·FoWI·KHIDI·KNPS·KNF·KOHI·CAYF, 8개 기관 |
 | 운영 방식 | 공통 코드 + 기관별 독립 Render 무료 Docker 웹서비스 + 기존 기관별 Google Sheets/Drive |
-| 현재 배포 버전 | AYF **v1.4.0**, KNPS **v1.3.1**, 나머지 6개 기관 **v1.3.0** |
-| 실제 운영 소스 | AYF `fd4c053`, KNPS `f4a0acc`, 나머지 6개 기관 `bacadc9`. 전체 SHA는 배포 기록 참조 |
+| 현재 배포 버전 | AYF **v1.4.1**, KNPS **v1.3.1**, 나머지 6개 기관 **v1.3.0** |
+| 실제 운영 소스 | AYF `9d5f5b7`, KNPS `f4a0acc`, 나머지 6개 기관 `bacadc9`. 전체 SHA는 배포 기록 참조 |
 | GitHub 저장소 | https://github.com/archi01-safety/kywa-safety-app |
 | 공통 운영 브랜치 | `codex/kywa-next` — 기본 `main`이나 예전 Streamlit `app.py`와 구별 |
 | 기관별 복구 기준 | 기관별 버전 태그와 `releases/<기관ID>/` 매니페스트 |
@@ -18,7 +18,7 @@
 | 내부 세부 판정 | 기본 활성화. `DETAILED_RISK_ENABLED=false`는 이전 판정 경로로 복구하는 명시적 설정 |
 | 공개 시트 | 일반 기관 20열, AYF 19열. AYF S열 점검 구분의 빈 값은 미분류 |
 | Actions | 두 저장소 모두 중지. 워크플로를 다시 만들거나 켜지 않음 |
-| 최신 작업 | AYF에 점검 구분 입력·저장·조회·출력 배포. 기존 미분류 8건 보존 확인 |
+| 최신 작업 | AYF 점검 구분을 모든 화면 폭에서 시설 바로 아래로 배치. 입력·조회·출력은 v1.4.0과 동일 |
 | AX 상태 | 기존 test ver.는 체험 모드. 새 소스 등록은 사용자 수행. 서버 외부 설정 설치·AX 법령 주소 승인·서버 실연동 검증은 남음 |
 
 Live는 기관별 배포 때 확인한 상태다. 실제 서비스는 마지막으로 배포한 SHA를 사용한다.

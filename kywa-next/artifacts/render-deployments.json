@@ -1,6 +1,6 @@
 {
   "checked_at": "2026-11-16T03:44:32.841Z",
-  "verification": "The v1.3.0 rollout was verified on 2026-11-16. The KNPS row records a later v1.3.1 deployment and public dashboard verification. The AYF row records the 2026-12-03 v1.4.0 deployment and production inspection-type verification.",
+  "verification": "The v1.3.0 rollout was verified on 2026-11-16. The KNPS row records a later v1.3.1 deployment and public dashboard verification. The AYF row records the 2026-12-03 v1.4.1 deployment with the responsive inspection-type layout.",
   "services": [
     {
       "org": "kywa",
@@ -19,17 +19,17 @@
     {
       "org": "ayf",
       "id": "srv-dbhh880473hc73a09jn0",
-      "deployment": "dep-dc8boi7b9u1s738776b0",
+      "deployment": "dep-dc8cahflk1mc73bqu5pg",
       "status": "Live",
-      "sha": "fd4c0534ced274c428e88c34f95fbdd71e69f93d",
+      "sha": "9d5f5b7e1d90a447e3b8a987fc186a8549f6df3f",
       "url": "https://ayf-safety.onrender.com",
       "plan": "Free",
-      "dashboard_url": "https://dashboard.render.com/web/srv-dbhh880473hc73a09jn0/deploys/dep-dc8boi7b9u1s738776b0",
-      "version": "v1.4.0",
-      "previous_deployment": "dep-dbt7j2mi0phs73etv2ng",
-      "previous_sha": "bacadc94e3f6bf4b87428552c1fac080e2680935",
-      "previous_version": "v1.3.0",
-      "checked_at": "2026-12-03T00:55:37Z"
+      "dashboard_url": "https://dashboard.render.com/web/srv-dbhh880473hc73a09jn0/deploys/dep-dc8cahflk1mc73bqu5pg",
+      "version": "v1.4.1",
+      "previous_deployment": "dep-dc8boi7b9u1s738776b0",
+      "previous_sha": "fd4c0534ced274c428e88c34f95fbdd71e69f93d",
+      "previous_version": "v1.4.0",
+      "checked_at": "2026-12-03T01:28:02Z"
     },
     {
       "org": "fowi",
