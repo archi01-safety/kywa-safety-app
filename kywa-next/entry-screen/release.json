@@ -1,33 +1,33 @@
 {
-  "version": "kywa-entry/v0.3.0",
+  "version": "kywa-entry/v0.3.1",
   "branch": "pilot/kywa-entry",
   "organization": "kywa",
-  "sourceCommit": "7d2d5340b387ebf0c13995612f18196d444e3546",
+  "sourceCommit": "c64ef9a4f067da5e38e10d6dfff910861b83f7a0",
   "baseCommit": "44d8f7b326d363b1bc51ca617aa99e57c5ac50d1",
   "netlifyProject": "kywa-safety",
   "netlifyTeam": "axkywa",
   "siteUrl": "https://kywa-safety.netlify.app/",
   "previewUrl": "https://kywa-safety.netlify.app/?preview=1",
-  "deploymentId": "6b1109a81c37fb469e5eed77",
-  "deploymentCommit": "7d2d5340b387ebf0c13995612f18196d444e3546",
+  "deploymentId": "6b111b7a88b4179b931a999c",
+  "deploymentCommit": "c64ef9a4f067da5e38e10d6dfff910861b83f7a0",
   "deploymentStatus": "Published",
-  "productionDeployCount": 5,
-  "previousProductionDeploymentId": "6b10f6c68329c2667e133fab",
+  "productionDeployCount": 6,
+  "previousProductionDeploymentId": "6b1109a81c37fb469e5eed77",
   "redeploymentVerification": {
     "dateKst": "2026-12-03",
-    "browserRedirectVerified": true,
-    "healthProxyVerified": true,
-    "inspectedReportDownloads": {
-      "records": 1,
-      "pages": 2,
-      "photos": 1
-    },
-    "retiredAuxiliaryReturnedNoServer": true
+    "readinessTestsPassed": 14,
+    "production_browser": {
+      "id": "kywa",
+      "small": false,
+      "netlify": true,
+      "render": true,
+      "bootstrap": true
+    }
   },
   "staticArtifact": {
     "path": "artifacts/kywa-entry-static.zip",
-    "bytes": 63526,
-    "sha256": "bb586c4df96c3637342924df154e21f29abf5d5b108899936ac48014aa20860f"
+    "bytes": 64117,
+    "sha256": "878c93b839121a0af6dd5c182fc1ca289f62958a0569bb683e4024a5b464769d"
   },
   "storySeconds": 20.734,
   "coldCompletedSamples": 3,
@@ -42,7 +42,6 @@
     "warmBrowserVisits": 10,
     "publicAssetMatches": 7
   },
-  "renderSourceCommitUnchanged": "bacadc94e3f6bf4b87428552c1fac080e2680935",
   "googleDataWrites": false,
   "renderEnvironmentChanged": false,
   "githubActionsAdded": false,
@@ -58,5 +57,6 @@
   },
   "documentationIgnoreLocalCheckPassed": true,
   "renderUrl": "https://kywa-safety.onrender.com/#inspect",
-  "healthUrl": "https://kywa-safety.onrender.com/healthz"
+  "healthUrl": "https://kywa-safety.onrender.com/healthz",
+  "renderSourceCommit": "ebdb74bbe094795e72a7ea3ab2f617abad8210bd"
 }

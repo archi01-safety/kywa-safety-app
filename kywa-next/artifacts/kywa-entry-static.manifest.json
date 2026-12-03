@@ -1,8 +1,8 @@
 {
   "artifact": "kywa-entry-static.zip",
-  "sha256": "bb586c4df96c3637342924df154e21f29abf5d5b108899936ac48014aa20860f",
-  "bytes": 63526,
-  "sourceCommit": "7d2d5340b387ebf0c13995612f18196d444e3546",
+  "sha256": "878c93b839121a0af6dd5c182fc1ca289f62958a0569bb683e4024a5b464769d",
+  "bytes": 64117,
+  "sourceCommit": "c64ef9a4f067da5e38e10d6dfff910861b83f7a0",
   "files": [
     {
       "path": "_headers",
@@ -41,13 +41,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 14373,
-      "sha256": "d9c928cb4c3a1bfa51ae6f016a205731518c7ae5cc46876e3676a395704294a0"
+      "bytes": 15314,
+      "sha256": "5c2a238f081b0b3e2a837dff3f4b11eae0b8e590225d8850c21f512c504a0353"
     },
     {
       "path": "style.css",
-      "bytes": 29523,
-      "sha256": "ad75654007956a1578e52e1b54fe07e6155035660de1dad4078cc856a38b5555"
+      "bytes": 30026,
+      "sha256": "aec13831aef7a5c1945293815f4d50f08bd15f6231f2d12d55668e698b974806"
     }
   ],
   "credentials_included": false
