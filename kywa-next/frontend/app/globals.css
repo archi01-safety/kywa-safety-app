@@ -141,3 +141,24 @@ input,textarea,select{background:var(--surface-muted);border-color:var(--line-st
 .ayf-inspection > div { display:flex; flex-wrap:wrap; gap:4px 20px; }
 .input-panel .ayf-inspection label { display:inline-flex; align-items:center; gap:7px; margin:0; min-height:36px; cursor:pointer; }
 .input-panel .ayf-inspection input { width:17px; height:17px; min-height:0; margin:0; accent-color:var(--accent); }
+
+/* A small task card with an institution-coloured pictogram and three drawn lines. */
+.loading-scene {
+  display: inline-flex; align-items: center; justify-content: center; gap: .47em;
+  box-sizing: border-box; flex: none; width: 4.6em; height: 2.85em;
+  vertical-align: middle; font-size: 16px; color: var(--accent, currentColor);
+  background: var(--surface); border: 1px solid currentColor; border-radius: .38em;
+  box-shadow: .19em .17em 0 var(--accent-soft);
+  animation: scene-settle 2s ease-in-out infinite;
+}
+.loading-scene.loading-scene-compact { font-size: 9px; }
+.loading-scene svg, .progress-symbol .loading-scene svg { width: 1.8em; height: 1.8em; color: inherit; }
+.loading-scene-lines { display: grid; gap: .23em; width: 1.17em; }
+.loading-scene-lines i { display: block; height: max(1px,.13em); background: currentColor; opacity: .75; transform-origin: left; animation: scene-write 2s ease-in-out infinite; }
+.loading-scene-lines i:nth-child(2) { width: 65%; animation-delay: .12s; }
+.loading-scene-lines i:nth-child(3) { width: 83%; animation-delay: .24s; }
+@keyframes scene-settle { 0%,100% {transform:translateY(1px) rotate(-3deg)} 45%,75% {transform:none} }
+@keyframes scene-write { 0%,100% {transform:scaleX(.32)} 45%,75% {transform:scaleX(1)} }
+@media (prefers-reduced-motion: reduce) {
+  .loading-scene, .loading-scene-lines i { animation: none; }
+}
