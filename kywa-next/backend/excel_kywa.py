@@ -33,6 +33,11 @@ def create_excel(records,store,org):
     headers.insert(12,'개선 전 사진 2')
     widths=WIDTHS[:12]+[24]+WIDTHS[12:]
     kept=[i for i in range(len(headers)) if not (i==1 and not org.department_enabled) and not (i==21 and (org.submitter_name.mode=="disabled" or not org.submitter_name.show_in_reports))]
+    if org.id == 'ayf':
+        from .inspection import LABEL
+        headers.append(LABEL)
+        widths.append(19)
+        kept.insert(1,len(headers)-1)
     column_map={i+1:j+1 for j,i in enumerate(kept)}
     ws.append([headers[i] for i in kept])
     for cell in ws[1]:
@@ -50,6 +55,9 @@ def create_excel(records,store,org):
         values=sheet_row(r)[1:18]+[after.get('text',''),day,r['status'],display_name(r.get('submitter_name'))]
         for c in (5,6,7,12,13,14): values[c]=number(values[c])
         values.insert(12,'')
+        if org.id == 'ayf':
+            from .inspection import label
+            values.append(label(r))
         height=100
         for old_index in kept:
             col=old_index+1
@@ -58,7 +66,7 @@ def create_excel(records,store,org):
             if isinstance(value,str) and value.startswith(('=','+','-','@')): value="'"+value
             cell=ws.cell(idx,column_map[col],value)
             cell.font=Font(name='맑은 고딕',size=10)
-            cell.alignment=Alignment(wrap_text=True,vertical='center',horizontal='center' if col in (1,2,4,6,7,8,9,14,15,16,17,20,21,22) else 'left')
+            cell.alignment=Alignment(wrap_text=True,vertical='center',horizontal='center' if col in (1,2,4,6,7,8,9,14,15,16,17,20,21,22,23) else 'left')
             if col in (6,7,8,14,15,16): cell.number_format='0'
             if col==20: cell.number_format='yyyy. mm. dd'
             if col==11:

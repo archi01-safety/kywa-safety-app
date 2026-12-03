@@ -29,12 +29,13 @@ type Bootstrap = { auth_session?: AuthSession | null; organization: Organization
 type Risk = { tone?: number; urgent?: boolean; p: number; s: number; score: number; grade: string };
 type Before = Risk & { category: string; location: string; scenario: string; solution: string; law: string; law_references?: LawReference[] };
 type After = Risk & { text: string; actor: string; created_at: string; photo_url?: string };
-type Assessment = { submitter_name?: string; reassessment_policy: Policy | null; id: string; facility: string; department: string; created_at: string; before: Before; after: After | null; photo_url: string; photo_urls?: string[]; plan?: {text:string;due_date:string}; policy: string; status: string; revision: number; current_risk: Risk | null };
+type Assessment = { inspection_type?: string; submitter_name?: string; reassessment_policy: Policy | null; id: string; facility: string; department: string; created_at: string; before: Before; after: After | null; photo_url: string; photo_urls?: string[]; plan?: {text:string;due_date:string}; policy: string; status: string; revision: number; current_risk: Risk | null };
 type Photo = { id: string; url: string; confirmed: boolean; processed?: boolean } | null;
 type Draft = { draft_id: string; guide_keywords: string[]; items: (Before & { selected: boolean })[] };
 type Reassessment = Risk & { draft_id: string; revision: number; rationale: string };
 type ActionDraft = { text: string; photo: Photo; result: Reassessment | null; revision: number; needsReview?: boolean;planText?:string;dueDate?:string;pending?:{draft_id:string;questions:FactQuestion[]}|null };
-type Filters = { facility: string; department: string; status: string; start: string; end: string };
+const inspectionTypes = ["상시 안전점검", "안전보건모니터링"] as const;
+type Filters = { inspection_type?: string; facility: string; department: string; status: string; start: string; end: string };
 type History = { id: string; at: string; actor: string; kind: string; text: string; after?: After };
 const emptyFilters: Filters = { facility: "", department: "", status: "", start: "", end: "" };
 
@@ -46,6 +47,8 @@ function Empty({ children }: { children: React.ReactNode }) { return <div classN
 export default function Home() {
   const [boot, setBoot] = useState<Bootstrap | null>(null);
   const org = boot?.organization;
+  const isAyf = org?.id === "ayf";
+  const [inspectionType, setInspectionType] = useState<string>(inspectionTypes[0]);
   const enhanced = (org?.experience_version || 0) >= 2 || org?.id === "kywa";
   const kywa = useRef(false); kywa.current = enhanced;
   const [authExpired, setAuthExpired] = useState(false);
@@ -107,7 +110,7 @@ export default function Home() {
   const requests = useRef(new Map<string, string>());
   const csrf = useRef("");
   const overviewCache = useRef(new Map<number, OverviewSnapshot>());
-  const listCache = useRef(new Map<string, {items: Assessment[]; issues: SheetIssue[]; at: number; revision: number}>());
+  const listCache = useRef(new Map<string, {items: Assessment[]; issues: SheetIssue[]; selection_version?: string; at: number; revision: number}>());
   const scope = JSON.stringify([boot?.csrf, boot?.user?.email, boot?.user?.role, boot?.user?.facilities]);
   const listKey = JSON.stringify([scope, filters]);
   useEffect(() => {
@@ -155,7 +158,7 @@ export default function Home() {
     if (/제출|전송|저장|상태를 변경/.test(busy)) return;
     epoch.current++; running.current = false; retry.current = undefined;
     setBusy(""); setQueryBusy(""); setPendingFacts(null); closeProgress(); setSubmitterName(""); setNameComposing(false);
-    setDescription(""); setPhoto(null); setDraft(null); setSelectedId(""); setFilters(emptyFilters);
+    setDescription(""); setInspectionType(inspectionTypes[0]); setPhoto(null); setDraft(null); setSelectedId(""); setFilters(emptyFilters);
     setHomeVersion(v => v + 1);
     listCache.current.clear(); overviewCache.current.clear(); setLoadedKey(""); setRecords([]); setSheetIssues([]);
     requests.current.clear(); actionDrafts.current.clear(); setFacility(boot?.facilities[0] || "중앙"); setDepartment(boot?.departments[0] || "");
@@ -207,13 +210,13 @@ export default function Home() {
     if(!boot?.user){listCache.current.clear();setRecords([]);setSheetIssues([]);setLoadedKey("");setQueryBusy("");return;}
     if(tab==="inspect"){setQueryBusy("");return;}
     const previous=listCache.current.get(listKey);
-    if(previous&&previous.revision===revision&&Date.now()-previous.at<30000){setQueryBusy("");return;}
+    if(!isAyf&&previous&&previous.revision===revision&&Date.now()-previous.at<30000){setQueryBusy("");return;}
     setListError("");
     const timer=setTimeout(()=>{
       loadingTimer=setTimeout(()=>{if(sequence===querySequence.current)setQueryBusy("평가 목록을 불러오는 중입니다");},150);
       api(`/assessments?${new URLSearchParams(filters)}`,undefined,controller.signal).then(r=>r.json()).then(data=>{
         if(controller.signal.aborted||sequence!==querySequence.current)return;
-        const entry={items:data.items,issues:data.issues||[],at:Date.now(),revision};
+        const entry={selection_version:data.selection_version,items:data.items,issues:data.issues||[],at:Date.now(),revision};
         if(listCache.current.size>=16)listCache.current.delete(listCache.current.keys().next().value!);
         listCache.current.set(listKey,entry);setLoadedKey(listKey);setRecords(entry.items);setSheetIssues(entry.issues);
       }).catch(e=>{
@@ -223,7 +226,7 @@ export default function Home() {
       }).finally(()=>{if(loadingTimer)clearTimeout(loadingTimer);if(sequence===querySequence.current)setQueryBusy("");});
     },150);
     return()=>{clearTimeout(timer);if(loadingTimer)clearTimeout(loadingTimer);controller.abort();};
-  }, [api,listKey,boot?.user?.email,filters,revision,tab]);
+  }, [api,listKey,boot?.user?.email,filters,revision,tab,isAyf]);
   const navigate = (next: string) => { if (next === tab) return; setTab(next); setError(""); history.replaceState(null, "", appPath(`/#${next}`)); };
   const selectAssessment = (id: string) => {
     setSelectedId(id);
@@ -285,14 +288,18 @@ export default function Home() {
     if (!draft) return;
     if (boot?.mode === "setup") throw new Error("저장소 연결 전까지 제출할 수 없습니다.");
     if (nameBlocked) throw new Error(nameComposing ? "한글 입력을 완료해 주세요." : maskedName.error);
-    const body = { ...(org?.submitter_name.mode !== "disabled" ? {submitter_name: maskedName.value} : {}), draft_id: draft.draft_id, items: draft.items.flatMap((item, index) => item.selected ? [{ index, location: item.location, scenario: item.scenario, solution: item.solution }] : []) };
+    const body = { ...(isAyf ? {inspection_type: inspectionType} : {}), ...(org?.submitter_name.mode !== "disabled" ? {submitter_name: maskedName.value} : {}), draft_id: draft.draft_id, items: draft.items.flatMap((item, index) => item.selected ? [{ index, location: item.location, scenario: item.scenario, solution: item.solution }] : []) };
     const result = await (await api("/assessments", { ...body, request_id: requestId("submit", body) })).json();
-    setDraft(null); setSubmitterName(""); setNameComposing(false); requests.current.clear(); setDescription(""); setPhoto(null); setRevision(v => v + 1); setNotice(`${result.ids.length}건을 제출했습니다. 담당자가 개선조치를 이어서 진행할 수 있습니다.`);
+    setDraft(null); setSubmitterName(""); setNameComposing(false); requests.current.clear(); setDescription(""); setInspectionType(inspectionTypes[0]); setPhoto(null); setRevision(v => v + 1); setNotice(`${result.ids.length}건을 제출했습니다. 담당자가 개선조치를 이어서 진행할 수 있습니다.`);
   });
   const download = (format: string) => run(`${format.toUpperCase()} 보고서를 만들고 있습니다`, async () => {
     let res: Response;
     if (enhanced) {
-      const job = await (await api("/report-jobs", {...filters, format})).json();
+      const version = isAyf ? listCache.current.get(listKey)?.selection_version : undefined;
+      const job = await api("/report-jobs", {...filters, format, selection_version: version}).then(r => r.json()).catch(e => {
+        if (isAyf && e instanceof RequestError && e.status === 409) setRevision(v => v + 1);
+        throw e;
+      });
       while (true) {
         const state = await (await api(`/report-jobs/${job.id}`)).json();
         setBusy(state.stage || "보고서를 만들고 있습니다");
@@ -339,6 +346,9 @@ export default function Home() {
             <div className="inspection-grid">
               <section className="panel input-panel"><div className="panel-heading"><span className="section-number">01</span><h2>현장 정보</h2><span className="muted small">사진 또는 설명 입력</span></div>
                 <fieldset disabled={!!busy}><div className="field-row"><label>시설<select value={facility} onChange={e => { setFacility(e.target.value); setDraft(null); }}>{boot.facilities.map(f => <option key={f}>{f}</option>)}</select></label>{org?.department_enabled !== false && <label>담당 부서<select value={department} onChange={e => { setDepartment(e.target.value); setDraft(null); }}>{boot.departments.map(d => <option key={d}>{d}</option>)}</select></label>}</div>
+                  {isAyf && <fieldset className="ayf-inspection"><legend>점검 구분 <span>필수</span></legend>
+                    <div>{inspectionTypes.map(type => <label key={type}><input type="radio" name="inspection-type" value={type} required checked={inspectionType === type} onChange={() => setInspectionType(type)} />{type}</label>)}</div>
+                  </fieldset>}
                   <SubmitterNameInput enhanced={enhanced} key={revision} config={boot.organization.submitter_name} value={submitterName} composing={nameComposing} onChange={setSubmitterName} onComposition={setNameComposing} />
                   <label>현장 사진 <span className="optional">선택</span></label><PhotoPicker value={photos} limit={2} disabled={!!busy} onUpload={uploadPhotos} onRotate={(index,turn)=>rotate(photos[index],turn,p=>{if(!p)return;setPhotos(current=>current.map((v,i)=>i===index?p:v));setDraft(null);setPendingFacts(null);requests.current.clear();})} onChange={next=>{if(next.map(p=>p.id).join()!==photos.map(p=>p.id).join()){setDraft(null);setPendingFacts(null);}setPhotos(next);}} />
                   <label className="description-label" htmlFor="description">어떤 위험이 있나요?<span className="optional">사진만으로 분석할 수도 있어요</span></label><textarea id="description" rows={5} value={description} maxLength={6000} placeholder={enhanced ? "<예  시>\n1. 본관 2층 테라스 난간 흔들림\n2. 정문 보도블록 파손으로 넘어질 위험\n(자세히 작성할수록 정확한 결과가 나옵니다.)" : "예: 본관 2층 테라스의 난간 고정부가 흔들립니다. 청소년이 기대면 추락할 위험이 있습니다."} onChange={e => { setDescription(e.target.value); setDraft(null); }} /><div className="char-count">{description.length.toLocaleString()} / 6,000</div>
@@ -353,12 +363,12 @@ export default function Home() {
             <PublicOverview key={`overview-${homeVersion}`} api={api} revision={revision} snapshots={overviewCache.current} onLoading={loading=>setQueryBusy(current=>loading?"안전 현황 그래프를 불러오는 중입니다":current==="안전 현황 그래프를 불러오는 중입니다"?"":current)} />
           </> : !boot.user ? <LoginPanel boot={boot} busy={!!busy} onPin={loginPin} onDemo={login} /> : tab === "reports" && boot.user.role !== "admin" ? <section className="panel"><Empty>결과보고서는 관리자 계정으로 이용할 수 있습니다.</Empty></section> : <>
             <div className="stats-grid"><Stat loading={recordsPending} title="전체 위험성평가" value={records.length} unit="건" icon={<LayoutDashboard size={20} />} note="조회 조건에 해당하는 평가" /><Stat loading={recordsPending} title="개선이 필요한 항목" value={pendingCount} unit="건" icon={<ClipboardCheck size={20} />} note="접수 및 조치 진행 중" /><Stat loading={recordsPending} title="우선 확인할 위험" value={urgentCount} unit="건" icon={<TriangleAlert size={20} />} note="미완료 · 적용 기준상 우선 확인 등급" accent /><Stat loading={recordsPending} title="개선조치 완료율" value={records.length ? Math.round(completeCount / records.length * 100) : 0} unit="%" icon={<CheckCircle2 size={20} />} note={`총 ${completeCount}건의 개선을 완료했어요`} /></div>
-            <section className="panel filter-panel"><div className="filter-heading"><Search size={17} /><strong>조회 조건</strong><button className="text-button" onClick={() => { setFilters(emptyFilters); setSelectedId(""); }}><RotateCcw size={13} />초기화</button></div><div className="filters"><label>시설<select value={filters.facility} onChange={e => setFilters({ ...filters, facility: e.target.value })}><option value="">전체 시설</option>{boot.facilities.filter(f => boot.user!.role === "admin" || boot.user!.facilities.includes(f)).map(f => <option key={f}>{f}</option>)}</select></label>{org?.department_enabled !== false && <label>부서<select value={filters.department} onChange={e => setFilters({ ...filters, department: e.target.value })}><option value="">전체 부서</option>{boot.departments.map(d => <option key={d}>{d}</option>)}</select></label>}<label>처리상태<select value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}><option value="">전체 상태</option>{["접수", "조치예정", "조치 중", "완료"].map(s => <option key={s} value={s}>{s==="완료"?"조치완료":s==="조치 중"?"조치중":s}</option>)}</select></label><label>시작일<input aria-label="조회 시작일" type="date" value={filters.start} onChange={e => setFilters({ ...filters, start: e.target.value })} /></label><label>종료일<input aria-label="조회 종료일" type="date" value={filters.end} onChange={e => setFilters({ ...filters, end: e.target.value })} /></label></div></section>
+            <section className="panel filter-panel"><div className="filter-heading"><Search size={17} /><strong>조회 조건</strong><button className="text-button" onClick={() => { setFilters(emptyFilters); setSelectedId(""); }}><RotateCcw size={13} />초기화</button></div><div className="filters"><label>시설<select value={filters.facility} onChange={e => setFilters({ ...filters, facility: e.target.value })}><option value="">전체 시설</option>{boot.facilities.filter(f => boot.user!.role === "admin" || boot.user!.facilities.includes(f)).map(f => <option key={f}>{f}</option>)}</select></label>{org?.department_enabled !== false && <label>부서<select value={filters.department} onChange={e => setFilters({ ...filters, department: e.target.value })}><option value="">전체 부서</option>{boot.departments.map(d => <option key={d}>{d}</option>)}</select></label>}{isAyf && <label>점검 구분<select value={filters.inspection_type || ""} onChange={e => setFilters({...filters, inspection_type:e.target.value})}><option value="">전체</option>{[...inspectionTypes, "미분류"].map(t => <option key={t}>{t}</option>)}</select></label>}<label>처리상태<select value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}><option value="">전체 상태</option>{["접수", "조치예정", "조치 중", "완료"].map(s => <option key={s} value={s}>{s==="완료"?"조치완료":s==="조치 중"?"조치중":s}</option>)}</select></label><label>시작일<input aria-label="조회 시작일" type="date" value={filters.start} onChange={e => setFilters({ ...filters, start: e.target.value })} /></label><label>종료일<input aria-label="조회 종료일" type="date" value={filters.end} onChange={e => setFilters({ ...filters, end: e.target.value })} /></label></div></section>
             {enhanced && <SheetIssues institution={brand.shortName} items={sheetIssues} admin={boot.user.role === "admin"} busy={!!busy} onConfirm={confirmPolicy} onRefresh={() => setRevision(v => v+1)} />}
             {listError && <p className="draft-conflict" role="alert">{listError}<button className="text-button" onClick={()=>setRevision(v=>v+1)}>목록 다시 불러오기</button></p>}
-            {tab === "actions" ? <div className="actions-grid" ref={workspace}><section className="panel record-list" aria-label="위험요인 목록"><div className="panel-heading"><h2>위험요인 목록 <span className="count">{records.length}</span></h2><button aria-label="목록 새로고침" className="icon-button" onClick={() => setRevision(v => v + 1)}><RotateCcw size={16} /></button></div><div className="record-list-body" role="region" aria-label="위험요인 목록 스크롤 영역" tabIndex={0}>{records.length ? records.map(r => <button key={r.id} className={`record-item ${selectedId === r.id ? "selected" : ""}`} aria-pressed={selectedId === r.id} onClick={() => selectAssessment(r.id)}><div><span className="facility-tag">{r.facility}</span><Badge value={r.status} /><span className="record-date">{dateText(r.created_at)}</span></div><h3>{r.before.location}</h3><p>{r.before.scenario}</p>{org?.submitter_name.mode !== "disabled" && <p className="record-submitter">{org?.submitter_name.label}: {r.submitter_name || ""}</p>}<div className="record-meta"><span>{r.before.category}</span><Score value={r.after || r.before} /></div></button>) : <Empty>{recordsPending?"평가 목록을 불러오는 중입니다":"조회 조건에 맞는 평가가 없습니다."}</Empty>}</div></section><section ref={detailPanel} className="panel detail-panel" aria-label="선택한 평가의 원본 및 개선조치">{selected ? <ActionDetail initialDraft={actionDrafts.current.get(selected.id)} onDraftChange={d => actionDrafts.current.set(selected.id,d)} key={`${selected.id}:${selected.revision}`} enhanced={enhanced} protect={protect} rotate={rotate} record={selected} nameLabel={boot.organization.submitter_name.label} busy={busy} api={api} run={run} upload={upload} requestId={requestId} onSaved={() => { actionDrafts.current.delete(selected.id); setRevision(v => v + 1); setNotice("개선조치 기록을 저장했습니다."); }} /> : <Empty>목록에서 평가를 선택하면<br />개선조치와 이력을 확인할 수 있습니다.</Empty>}</section></div> : <>
+            {tab === "actions" ? <div className="actions-grid" ref={workspace}><section className="panel record-list" aria-label="위험요인 목록"><div className="panel-heading"><h2>위험요인 목록 <span className="count">{records.length}</span></h2><button aria-label="목록 새로고침" className="icon-button" onClick={() => setRevision(v => v + 1)}><RotateCcw size={16} /></button></div><div className="record-list-body" role="region" aria-label="위험요인 목록 스크롤 영역" tabIndex={0}>{records.length ? records.map(r => <button key={r.id} className={`record-item ${selectedId === r.id ? "selected" : ""}`} aria-pressed={selectedId === r.id} onClick={() => selectAssessment(r.id)}><div><span className="facility-tag">{r.facility}</span>{isAyf && <span>{r.inspection_type || "미분류"}</span>}<Badge value={r.status} /><span className="record-date">{dateText(r.created_at)}</span></div><h3>{r.before.location}</h3><p>{r.before.scenario}</p>{org?.submitter_name.mode !== "disabled" && <p className="record-submitter">{org?.submitter_name.label}: {r.submitter_name || ""}</p>}<div className="record-meta"><span>{r.before.category}</span><Score value={r.after || r.before} /></div></button>) : <Empty>{recordsPending?"평가 목록을 불러오는 중입니다":"조회 조건에 맞는 평가가 없습니다."}</Empty>}</div></section><section ref={detailPanel} className="panel detail-panel" aria-label="선택한 평가의 원본 및 개선조치">{selected ? <ActionDetail initialDraft={actionDrafts.current.get(selected.id)} onDraftChange={d => actionDrafts.current.set(selected.id,d)} key={`${selected.id}:${selected.revision}`} enhanced={enhanced} protect={protect} rotate={rotate} record={selected} nameLabel={boot.organization.submitter_name.label} busy={busy} api={api} run={run} upload={upload} requestId={requestId} onSaved={() => { actionDrafts.current.delete(selected.id); setRevision(v => v + 1); setNotice("개선조치 기록을 저장했습니다."); }} /> : <Empty>목록에서 평가를 선택하면<br />개선조치와 이력을 확인할 수 있습니다.</Empty>}</section></div> : <>
               <div className="report-grid"><section className="panel distribution"><div className="panel-heading"><h2>최초 위험등급 분포</h2><span className="muted small">당시 평가 기준</span></div>{grades.map((g, i) => { const count = records.filter(r => r.before.grade === g).length; return <div className="bar-row" key={g}><span>{g}</span><div className="bar-track"><i className={`bar-${boot.organization.policy.grades[i].tone}`} style={{ width: `${records.length ? count / records.length * 100 : 0}%` }} /></div><strong>{count}<small>건</small></strong></div>; })}<p className="small muted">과거 평가의 등급은 그대로 보존됩니다.{records.some(r => !grades.includes(r.before.grade)) && ` 기타 기존 등급 ${records.filter(r => !grades.includes(r.before.grade)).length}건`}</p></section><section className={`panel export-panel ${enhanced && records.length ? "next-action" : ""}`}><span className="export-icon"><FileText size={28} /></span><h2>평가 결과를 보고서로</h2><p>현재 조회 조건의 평가와 개선 전후 사진,<br />조치내용을 하나의 보고서에 담습니다.</p><div className="download-options"><button disabled={!!busy || !records.length || sheetIssues.length > 0} onClick={() => download("xlsx")}><span className="file-format excel">X</span><span><strong>Excel 다운로드</strong><small>평가 목록과 집계 · .xlsx</small></span><ArrowDownToLine size={18} /></button><button disabled={!!busy || !records.length || sheetIssues.length > 0} onClick={() => download("pdf")}><span className="file-format pdf">P</span><span><strong>PDF 다운로드</strong><small>개선 전후 사진 포함 · .pdf</small></span><ArrowDownToLine size={18} /></button><button disabled={!enhanced || !!busy || !records.length || sheetIssues.length > 0} onClick={() => download("hwpx")}><span className="file-format">H</span><span><strong>한글 보고서</strong><small>{enhanced ? "편집 가능한 결과보고서 · .hwpx" : "HWPX 양식 연동 준비 중"}</small></span>{enhanced ? <ArrowDownToLine size={18} /> : <span className="coming-soon">예정</span>}</button></div><p className="small muted">한 번에 최대 {boot.report_max_rows}건까지 출력할 수 있습니다.</p></section></div>
-              <section className="panel table-panel"><div className="panel-heading"><h2>위험성평가 내역 <span className="count">{records.length}</span></h2><span className="muted small">조회 결과 기준</span></div><div className="table-scroll"><table><thead><tr><th>시설 / 장소</th><th>위험요인</th>{org?.submitter_name.mode !== "disabled" && <th>{org?.submitter_name.label}</th>}<th>최초 평가</th><th>개선 후</th><th>상태</th><th>평가일</th></tr></thead><tbody>{records.map(r => <tr key={r.id}><td><strong>{r.facility} · {r.before.location}</strong><small>{r.department}</small></td><td>{r.before.category}</td>{org?.submitter_name.mode !== "disabled" && <td className="report-submitter">{r.submitter_name || ""}</td>}<td><Badge value={r.before.grade} tone={r.before.tone} /><small>{r.before.score}점</small></td><td>{r.after ? <><Badge value={r.after.grade} tone={r.after.tone} /><small>{r.after.score}점</small></> : <span className="muted">대기</span>}</td><td><Badge value={r.status} /></td><td>{dateText(r.created_at)}</td></tr>)}</tbody></table>{!records.length && <Empty>조회 조건에 맞는 평가가 없습니다.</Empty>}</div></section>
+              <section className="panel table-panel"><div className="panel-heading"><h2>위험성평가 내역 <span className="count">{records.length}</span></h2><span className="muted small">조회 결과 기준</span></div><div className="table-scroll"><table><thead><tr><th>시설 / 장소</th><th>위험요인</th>{org?.submitter_name.mode !== "disabled" && <th>{org?.submitter_name.label}</th>}<th>최초 평가</th><th>개선 후</th><th>상태</th><th>평가일</th></tr></thead><tbody>{records.map(r => <tr key={r.id}><td><strong>{r.facility} · {r.before.location}</strong><small>{isAyf ? r.inspection_type || "미분류" : r.department}</small></td><td>{r.before.category}</td>{org?.submitter_name.mode !== "disabled" && <td className="report-submitter">{r.submitter_name || ""}</td>}<td><Badge value={r.before.grade} tone={r.before.tone} /><small>{r.before.score}점</small></td><td>{r.after ? <><Badge value={r.after.grade} tone={r.after.tone} /><small>{r.after.score}점</small></> : <span className="muted">대기</span>}</td><td><Badge value={r.status} /></td><td>{dateText(r.created_at)}</td></tr>)}</tbody></table>{!records.length && <Empty>조회 조건에 맞는 평가가 없습니다.</Empty>}</div></section>
             </>}
           </>}
           <SiteFooter brand={brand} />
@@ -449,7 +459,7 @@ function ActionDetail({ initialDraft, onDraftChange, enhanced, protect, rotate, 
   const reopen = () => run("평가 상태를 변경하고 있습니다", async () => { const body = { revision: r.revision, status: "조치 중" }; await api(`/assessments/${r.id}/state`, { ...body, request_id: requestId(r.id, body) }); onSaved(); });
   return <div className="action-detail">
     <header className="selected-context">
-      <div className="selected-context-title"><span className="eyebrow">선택한 위험요인</span><h2 title={`${r.facility} · ${r.before.location}`}>{r.facility} · {r.before.location}</h2><p className="muted small">{r.department ? `${r.department} · ` : ""}{dateText(r.created_at)}</p><button className="text-button reference-jump" onClick={showOriginal}>원본 보기<ArrowUpRight size={13}/></button></div>
+      <div className="selected-context-title"><span className="eyebrow">선택한 위험요인</span><h2 title={`${r.facility} · ${r.before.location}`}>{r.facility} · {r.before.location}</h2><p className="muted small">{r.inspection_type && (r.inspection_type + " · ")}{r.department ? `${r.department} · ` : ""}{dateText(r.created_at)}</p><button className="text-button reference-jump" onClick={showOriginal}>원본 보기<ArrowUpRight size={13}/></button></div>
       <div className="selected-context-risk"><Badge value={r.status} /><span className="small muted">최초 평가</span><Score value={r.before} /></div>
     </header>
     <div className="action-detail-body">

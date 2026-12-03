@@ -39,6 +39,9 @@ from .photo_records import before_ids
 log = logging.getLogger('kywa')
 
 
+from . import inspection
+
+
 class BodySizeLimit:
     """Enforce the limit on received bytes as well as the declared Content-Length."""
     def __init__(self, app, max_bytes=11*1024*1024):
@@ -244,6 +247,8 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             if isinstance(value,list): return [strip_internal(v) for v in value]
             return value
         r = strip_internal(r)
+        if org.id == 'ayf':
+            r['inspection_type'] = inspection.label(r)
         for key in list(r):
             if key.startswith('_sheet_'): r.pop(key)
         for key in ('submit_hash', 'operation_id', 'submit_owner', 'legacy_values', '_sheet_row', '_sheet_hash', '_sheet_revision'):
@@ -280,7 +285,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             return repo.listing_snapshot()
         return repo.snapshot() if hasattr(repo, 'snapshot') else (repo.records(), [])
 
-    def filtered(request, facility='', department='', status='', start='', end='', strict=False):
+    def filtered(request, facility='', department='', status='', start='', end='', strict=False, inspection_type=''):
         account = user(request)
         try:
             if start: date.fromisoformat(start)
@@ -288,9 +293,11 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             if start and end and start > end: raise ValueError()
         except ValueError:
             raise HTTPException(422, '조회 기간을 확인하세요.')
+        if inspection_type and (org.id != 'ayf' or inspection_type not in (*inspection.TYPES, inspection.UNCLASSIFIED)):
+            raise HTTPException(422, '조회할 점검 구분을 확인하세요.')
         def match(r):
             day = r['created_at'][:10]
-            return (can_view(account, r) and (not facility or r['facility'] == facility)
+            return (can_view(account, r) and (not inspection_type or inspection.label(r) == inspection_type) and (not facility or r['facility'] == facility)
                     and (not department or r['department'] == department) and (not status or r['status'] == status)
                     and (not start or day >= start) and (not end or day <= end))
         if strict:
@@ -298,6 +305,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         else:
             records, issues = listing_snapshot()
         selected_issues=[i for i in issues if can_view(account,i)
+            and (not inspection_type or i.get('inspection_type') not in inspection.TYPES or inspection_type == i['inspection_type'])
             and (not facility or not i.get('facility') or i['facility']==facility)
             and (not department or not i.get('department') or i['department']==department)
             and (not status or not i.get('status') or i['status']==status)
@@ -309,6 +317,16 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             lines=', '.join(str(i['row']) for i in selected_issues)
             raise SyncError('report_invalid_rows',f'시트 {lines}행을 먼저 확인하세요. 문제가 있는 평가를 제외한 보고서는 생성하지 않습니다.')
         return [r for r in records if match(r)]
+
+    def selection_version(records):
+        return digest(sorted((r['id'], r['revision'], inspection.label(r)) for r in records))
+
+    def report_selection(request, data):
+        filters = data.model_dump(exclude={'format','selection_version'})
+        records = filtered(request, strict=True, **filters)
+        if data.selection_version and data.selection_version != selection_version(records):
+            raise HTTPException(409, '조회 이후 평가가 변경되었습니다. 갱신된 목록을 확인하고 다시 출력하세요.')
+        return filters, records
 
     def guard_ai(request):
         if not limits.allow('ai-total', 60, 3600) or not limits.allow('ai:' + session(request), 10, 600):
@@ -652,7 +670,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     def submit(request: Request, data: SubmitRequest):
         mutation(request)
         submitter_name = org.name_value(data.submitter_name)
-        body_hash = digest(data.model_dump())
+        body_hash = digest(data.model_dump(exclude=set() if data.inspection_type else {'inspection_type'}))
         with submission_metrics(org.enhanced), repo.lock, (repo.operation() if hasattr(repo,'operation') and org.enhanced else nullcontext()):
             storage_ready()
             with phase('receipt'):
@@ -664,6 +682,10 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
                     from .sheet_sync import SyncError
                     raise SyncError('row_deleted','제출 후 관리자가 삭제한 평가입니다. 새 평가가 필요하면 다시 분석해 주세요.')
                 return {'ids': [r['id'] for r in previous], 'replayed': True}
+            if org.id == 'ayf' and data.inspection_type not in inspection.TYPES:
+                raise HTTPException(422, '점검 구분을 선택해 주세요. 이전 화면을 사용 중이면 새로고침해 주세요.')
+            if org.id != 'ayf' and data.inspection_type:
+                raise HTTPException(422, '이 기관에서 사용하지 않는 점검 구분입니다.')
             draft = drafts.get(draft_owner(request), data.draft_id)
             if draft.get('superseded') or draft.get('invalidated'):
                 raise HTTPException(409,'사진이나 현장 조건이 변경되었습니다. 최신 분석 결과를 사용하세요.')
@@ -684,7 +706,8 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
                 before.update(item.model_dump(exclude={'index'}))
                 records.append(dict(id=str(uuid.uuid5(uuid.UUID(data.request_id), str(item.index))),
                     created_at=photo['created_at'], facility=draft['facility'], department=draft['department'], before=before,
-                    photo_id=photo['id'], after=None, organization_id=org.id, submitter_name=submitter_name,
+                    photo_id=photo['id'], after=None, organization_id=org.id,
+                    **({'inspection_type': data.inspection_type} if org.id == 'ayf' else {}), submitter_name=submitter_name,
                     policy_snapshot=draft['policy_snapshot'], prompt_version=org.prompt_version, policy=POLICY, status='접수', revision=1,
                     operation_id=data.request_id, submit_hash=body_hash, submit_owner=digest(session(request))))
             if org.enhanced:
@@ -697,10 +720,11 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             return {'ids': [r['id'] for r in records], 'replayed': False}
 
     @app.get('/api/assessments')
-    def listing(request: Request, facility: str = '', department: str = '', status: str = '', start: str = '', end: str = ''):
-        records = filtered(request, facility, department, status, start, end)
+    def listing(request: Request, facility: str = '', department: str = '', status: str = '', start: str = '', end: str = '', inspection_type: str = ''):
+        records = filtered(request, facility, department, status, start, end, inspection_type=inspection_type)
         records.sort(key=lambda r: r['created_at'], reverse=True)
-        return {'items': [public_record(r) for r in records], 'issues':getattr(request.state,'sheet_issues',[])}
+        return {**({'selection_version': selection_version(records)} if org.id == 'ayf' else {}),
+                'items': [public_record(r) for r in records], 'issues':getattr(request.state,'sheet_issues',[])}
 
     @app.post('/api/assessments/{record_id}/policy')
     def confirm_policy(request: Request, record_id: str, data: PolicyConfirmRequest):
@@ -867,7 +891,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         user(request, admin=True)
         if data.format == 'hwpx':
             raise HTTPException(422, '한글 보고서는 보고서 생성 작업으로 요청해 주세요.')
-        records = filtered(request, strict=True, **data.model_dump(exclude={'format'}))
+        filters, records = report_selection(request, data)
         if not records:
             raise HTTPException(422, '선택한 조건에 데이터가 없습니다.')
         if len(records) > cfg.report_max_rows:
@@ -877,10 +901,17 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         try:
             from .law_links import verified_records
             export_records=verified_records(records,law_links) if org.enhanced else records
-            output = reports.excel(export_records, drive, org) if data.format == 'xlsx' else reports.pdf(export_records, drive, org)
+            if org.id == 'ayf' and data.format == 'pdf':
+                from . import report_model, report_layout, report_semantic
+                model = report_model.compose(export_records, ai, org=org)
+                inspection.annotate_report(model, export_records, data.inspection_type)
+                pages = report_layout.build(model, export_records, report_semantic.Photos(export_records, drive))
+                output = report_layout.pdf(pages)
+            else:
+                output = reports.excel(export_records, drive, org) if data.format == 'xlsx' else reports.pdf(export_records, drive, org)
             if org.enhanced:
                 from .report_jobs import signature
-                if signature(records)!=signature(filtered(request,strict=True,**data.model_dump(exclude={'format'}))):
+                if signature(records)!=signature(filtered(request,strict=True,**filters)):
                     raise HTTPException(409,'보고서 생성 중 평가가 변경되었습니다. 다시 생성해 주세요.')
             mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' if data.format == 'xlsx' else 'application/pdf'
             filename = report_filename(data.facility,data.format,now(),org.short_name) if org.enhanced else f'{org.id}_위험성평가_{now()[:10]}.{data.format}'
@@ -893,8 +924,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         mutation(request)
         user(request, admin=True)
         if not org.enhanced: raise HTTPException(404)
-        filters=data.model_dump(exclude={'format'})
-        records=filtered(request,strict=True,**filters)
+        filters, records = report_selection(request, data)
         if not records or len(records)>cfg.report_max_rows:
             raise HTTPException(422,f'선택한 조건에서 1~{cfg.report_max_rows}건을 조회한 뒤 생성하세요.')
         records.sort(key=lambda r:(r['created_at'],r['id']))

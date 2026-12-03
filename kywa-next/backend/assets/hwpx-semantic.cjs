@@ -18137,6 +18137,7 @@ async function generate(input) {
   let body = m.facts.title.split("\n").map((t) => p(t, { pt: 18, bold: true, align: "CENTER", after: 3 })).join("");
   body += heading("1. \uC704\uD5D8\uC131\uD3C9\uAC00 \uAC1C\uC694");
   body += p("\uD3C9\uAC00 \uAE30\uAC04  " + f.period, { after: 2 }) + p("\uD3C9\uAC00 \uB300\uC0C1  " + (f.facility_label || f.facilities.join(", ")), { after: 4 });
+  if (f.inspection_summary) body += p(f.inspection_summary, { pt: 9, after: 2 });
   body += textTable([["\uCD1D \uD3C9\uAC00", "\uAC1C\uC120 \uC644\uB8CC", "\uBBF8\uC644\uB8CC"], [`${f.total}\uAC74`, `${f.complete}\uAC74`, `${f.incomplete}\uAC74`]], 24, 11);
   body += heading("2. \uCD5C\uCD08 \uC704\uD5D8\uB4F1\uAE09\uBCC4 \uD604\uD669");
   const gradeOrder = f.grade_order || ["\uB9E4\uC6B0 \uB192\uC74C", "\uB192\uC74C", "\uC57D\uAC04 \uB192\uC74C", "\uBCF4\uD1B5", "\uB0AE\uC74C", "\uB9E4\uC6B0 \uB0AE\uC74C"];
@@ -18154,7 +18155,7 @@ async function generate(input) {
     const d = m.details[i], b = d.before, a = d.after, s = d.summary;
     if (i % 2 === 0) body += p("\uBD99\uC784  \uC704\uD5D8\uC131\uD3C9\uAC00 \uC138\uBD80 \uACB0\uACFC", { break: true, pt: 14, bold: true, after: 8, keep: true });
     body += p(`${String(i + 1).padStart(2, "0")}  ${b.location}`, { pt: 11, bold: true, before: i % 2 ? 12 : 0, after: 3, keep: true });
-    body += p([d.facility, d.department, b.category, d.status].filter(Boolean).join(" \xB7 "), { pt: 9.5, after: 3, keep: true });
+    body += p([d.facility, d.department, b.category, d.status, d.inspection_marks].filter(Boolean).join(" \xB7 "), { pt: 9.5, after: 3, keep: true });
     body += textTable([["\uCD5C\uCD08", `\uBE48\uB3C4 ${b.p}`, `\uAC15\uB3C4 ${b.s}`, `${b.score}\uC810`, b.grade], a ? ["\uAC1C\uC120 \uD6C4", `\uBE48\uB3C4 ${a.p}`, `\uAC15\uB3C4 ${a.s}`, `${a.score}\uC810`, a.grade] : ["\uAC1C\uC120 \uD6C4", "\uBBF8\uAE30\uB85D", "", "", ""]], 18, 9.5);
     for (const [label, key] of [["\uC704\uD5D8\uC0C1\uD669", "scenario"], ["\uAC10\uC18C\uB300\uCC45", "solution"], !a && d.plan?.text ? ["\uC870\uCE58\uACC4\uD68D", "plan"] : ["\uC2E4\uC81C \uC870\uCE58", "action"]]) body += p(`${label}  ${s[key] || "\uAE30\uB85D \uC5C6\uC74C"}`, { pt: 9.5, before: 2, line: 125 });
     if (d.law_references?.length) {

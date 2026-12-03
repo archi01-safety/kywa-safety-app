@@ -198,6 +198,7 @@ def test_each_institution_default_path_submits_only_its_public_matrix(tmp_path,m
     assert (item['score'],item['grade'])==(expected['score'],expected['grade'])
     body=submit_body(result.json())
     if cfg.organization.submitter_name.mode=='disabled':body.pop('submitter_name')
+    if org_id == 'ayf': body['inspection_type']='상시 안전점검'
     response=c.post('/api/assessments',json=body);assert response.status_code==200,response.text
     row=next(r for r in repo.records() if r['id']==response.json()['ids'][0])
     assert row['before']['_internal_risk']['version'].startswith(org_id+'-facts-')

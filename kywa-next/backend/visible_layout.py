@@ -15,7 +15,10 @@ class VisibleLayout:
     def __init__(self, header, org):
         layout = Layout(header, org)
         expected = set(VISIBLE_KEYS)
-        if not org.department_enabled and org.submitter_name.mode == "disabled" and len(header) in (17, 18):
+        self.inspection_type = org.id == 'ayf' and header[-1:] == ['점검 구분'] and len(header) == 19 and 'before_photo2' in layout.columns
+        if self.inspection_type:
+            expected.add('inspection_type')
+        if not org.department_enabled and org.submitter_name.mode == "disabled" and (len(header) in (17, 18) or self.inspection_type):
             expected -= {"department", "submitter_name"}
         self.multiple_photos = 'before_photo2' in layout.columns
         if self.multiple_photos:
@@ -24,6 +27,8 @@ class VisibleLayout:
             raise SheetSchemaError('기관 평가표의 열 구성과 기관 설정을 확인하세요.')
         self.header = list(header)
         keys = VISIBLE_KEYS + (['before_photo2'] if self.multiple_photos else [])
+        if self.inspection_type:
+            keys.append("inspection_type")
         self.positions = [layout.columns.get(k) for k in keys]
 
     def canonical(self, row, empty=''):

@@ -78,6 +78,9 @@ class ReportJobs:
                         pages=cached['pages']
                     else:
                         model=compose(records,self.ai,stage,self.org)
+                        if self.org.id == 'ayf':
+                            from .inspection import annotate_report
+                            annotate_report(model, records, job['filters'].get('inspection_type'))
                         stage('집계와 사진을 보고서 서식에 배치 중')
                         photos=report_semantic.Photos(records,self.drive)
                         pages=report_layout.build(model,records,photos)

@@ -5,6 +5,7 @@ import re
 import uuid
 
 from .domain import HEADERS, digest, sheet_row
+from .inspection import LABEL as INSPECTION_LABEL
 
 KEYS = ['created_at','facility','department','location','category','scenario','p','s','score','grade',
         'solution','law','photo','after_p','after_s','after_score','after_grade','after_photo',
@@ -12,6 +13,7 @@ KEYS = ['created_at','facility','department','location','category','scenario','p
 LABELS = dict(zip(KEYS, HEADERS+['제출자 성명']))
 KEYS = KEYS + ['before_photo2']
 LABELS['before_photo2'] = '개선 전 사진 2'
+LABELS['inspection_type'] = INSPECTION_LABEL
 ALIASES = {
     'created_at':['제출일시','제출일','등록일시'], 'facility':['시설','기관명'],
     'department':['담당부서','부서','부서명','사업장','담당 팀명','팀명'], 'category':['유해위험요인(분류)','분류'],
@@ -41,7 +43,7 @@ class Layout:
         self.header, self.org = list(header), org
         self.columns = {}
         for index,label in enumerate(header):
-            found = [key for key in KEYS if normalized(label) in
+            found = [key for key in (KEYS + ['inspection_type'] if org.id == 'ayf' else KEYS) if normalized(label) in
                      {normalized(x) for x in [LABELS[key]]+ALIASES.get(key,[])}]
             if found:
                 key = found[0]

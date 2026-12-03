@@ -115,6 +115,8 @@ def build(model,records,store):
     text(p,'평가 기간  '+facts['period'],36,155,523,10)
     facility_label = facts.get('facility_label') or (facts['facilities'][0] if len(facts['facilities'])==1 else str(len(facts['facilities']))+'개 시설 · '+', '.join(sorted({r['facility'] for r in records})))
     text(p,'평가 대상  '+facility_label,36,175,523,10,14,max_lines=2)
+    if facts.get('inspection_summary'):
+        text(p,facts['inspection_summary'],36,198,523,9)
     table(p,[['총 평가','개선 완료','미완료'],[f"{facts['total']}건",f"{facts['complete']}건",f"{facts['incomplete']}건"]],36,213,523,27,12)
     text(p,'2. 최초 위험등급별 현황',36,284,523,13,bold=True)
     grade_order=facts.get('grade_order',GRADES)
@@ -137,7 +139,7 @@ def build(model,records,store):
             rule(p,36,56,523,ACCENT,1.3)
         top=72+(index%2)*361; b=detail['before']; a=detail['after']; s=detail['summary']
         y=text(p,f"{index+1:02d}  {b['location']}",42,top,511,12,16,bold=True,max_lines=2)
-        y=text(p," · ".join(filter(None,[detail["facility"],detail.get("department",""),b["category"],detail["status"]])),42,y+3,511,9.5,13,color=MUTED,max_lines=2)
+        y=text(p," · ".join(filter(None,[detail["facility"],detail.get("department",""),b["category"],detail["status"],detail.get("inspection_marks","")])),42,y+3,511,9.5,13,color=MUTED,max_lines=2)
         before=f"최초  빈도 {b['p']} × 강도 {b['s']} = {b['score']}점 · {b['grade']}"
         after=f"개선 후  빈도 {a['p']} × 강도 {a['s']} = {a['score']}점 · {a['grade']}" if a else '개선 후  미기록'
         y=table(p,[[before],[after]],42,y+4,511,19,9.5)+6

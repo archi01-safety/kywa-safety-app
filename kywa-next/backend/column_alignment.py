@@ -8,7 +8,7 @@ SHORT_CANONICAL=frozenset(i for i,key in enumerate(VISIBLE_KEYS) if key in SHORT
 
 
 def row_alignment(index):
-    return 'CENTER' if index in SHORT_CANONICAL else 'LEFT'
+    return 'CENTER' if index in SHORT_CANONICAL or index == 20 else 'LEFT'
 
 
 def centered_template(formats):

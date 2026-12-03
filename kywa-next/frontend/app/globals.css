@@ -133,3 +133,10 @@ input,textarea,select{background:var(--surface-muted);border-color:var(--line-st
 .loading-photo{position:relative;min-height:110px}.loading-photo .record-photo{display:block;width:100%;max-height:280px;object-fit:contain}.loading-photo .photo-pending{max-height:0;opacity:0}.photo-status{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 12px;min-height:110px;background:var(--surface-muted);color:var(--muted);font-size:12px;line-height:1.7;text-align:center;border-radius:10px}.detail-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.detail-photos>.loading-photo:only-child{grid-column:1/-1}.law-references{display:flex;flex-direction:column;gap:8px;line-height:1.65}.law-references a{font-size:12px;color:var(--accent);word-break:break-word}.law-references a small{display:block;color:var(--muted);font-size:10px}.fact-questions{padding:22px;margin-top:20px;display:flex;flex-direction:column;gap:16px}.fact-questions h3{margin:0}.fact-questions label,.action-plan label{display:flex;flex-direction:column;gap:8px;font-size:13px}.action-plan{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:10px;display:flex;flex-direction:column;gap:14px}.progress-dialog>p{white-space:pre-line}.badge.planned{background:#6a75b126;color:var(--ink)}
 @media(max-width:520px){.photo-thumbnails{grid-template-columns:1fr}.photo-dropbox{padding:12px}.detail-photos{grid-template-columns:1fr}.fact-questions{padding:16px}}
 @media(prefers-reduced-motion:reduce){.photo-dropbox{transition:none}}
+
+.input-panel fieldset.ayf-inspection { display:block; padding:0; border:0; margin:12px 0 18px; }
+.ayf-inspection legend { font-weight:600; margin-bottom:6px; }
+.ayf-inspection legend span { font-size:.8em; font-weight:400; opacity:.8; }
+.ayf-inspection > div { display:flex; flex-wrap:wrap; gap:4px 20px; }
+.input-panel .ayf-inspection label { display:inline-flex; align-items:center; gap:7px; margin:0; min-height:36px; cursor:pointer; }
+.input-panel .ayf-inspection input { width:17px; height:17px; min-height:0; margin:0; accent-color:var(--accent); }
