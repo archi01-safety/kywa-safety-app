@@ -1,8 +1,8 @@
 {
   "organization": "khidi",
-  "renderUrl": "https://khidi-safety.onrender.com/#inspect",
+  "renderUrl": "https://khidi-safety-oregon.onrender.com/#inspect",
   "storySeconds": 20.734,
-  "publicBytes": 59287,
+  "publicBytes": 59315,
   "files": [
     {
       "path": "_headers",
@@ -11,8 +11,8 @@
     },
     {
       "path": "_redirects",
-      "bytes": 63,
-      "sha256": "30c5702169f97f961baf2fde18f70db743a6636fbfb7e50eb370d1cc831b3ea6"
+      "bytes": 70,
+      "sha256": "3923f38c5680db76820207474725090914a42072bfc8275bb2eb50223ca943f8"
     },
     {
       "path": "app.mjs",
@@ -36,8 +36,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 14472,
-      "sha256": "56ad2256b39019ac6665e93201a34e23a0d86f75b80041901c39d93424d4fa28"
+      "bytes": 14493,
+      "sha256": "0984fab0a04d2755c90eb285f1ca4c7288d262c109f0b8a13bb088bc817d4bee"
     },
     {
       "path": "style.css",
@@ -45,9 +45,9 @@
       "sha256": "d755a7faac5579257f4273ce0fdd9b0dcbf6296e9e7fd9db84e4dc5a0da768ce"
     }
   ],
-  "sourceCommit": "c2e5b6f312964e92d0f2297df64fa8bc0433a426",
+  "sourceCommit": "667bb811156cf09dc442bec8d4051fb05c1bb50c",
   "archive": "khidi-entry-static.zip",
-  "archiveBytes": 20310,
-  "archiveSha256": "1cd9f7988220d0c04ff9b7f36f902c92a3e21d209a173292a8702481b7abeeb0",
+  "archiveBytes": 20323,
+  "archiveSha256": "822239ddd22ad74d656983d9c806d7f4aeb85f42c44627a9ea2f233007ba5611",
   "publishDirectory": "site"
 }
