@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "organization": "ayf",
+  "version": "v1.4.1",
+  "tag": "ayf/v1.4.1",
+  "source_commit": "9d5f5b7e1d90a447e3b8a987fc186a8549f6df3f",
+  "state": "deployed",
+  "site": "https://ayf-safety.onrender.com",
+  "organization_config_sha256": "ad8b197419ce3988a96144411d5e0483b2913df1e487a17a4417d88bc9be1c12",
+  "policy_version": "AYF-2026-v1",
+  "prompt_version": "AYF-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "ayf-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "586cc2d7a39ce04948e19b9f957601ffbe8e12f538f5905f0f037187bb80b2b0",
+  "sheet_schema": "ayf-visible19-inspection-v1",
+  "data_rollback": "Redeploy ayf/v1.4.0 for a layout-only rollback. Both releases use the same AYF 19-column sheet.",
+  "deployment": {
+    "id": "dep-dc8f0u6c6qcc73eqsnbg",
+    "service_id": "srv-dc8f0tec6qcc73eqskn0",
+    "region": "oregon",
+    "commit": "e8ce40c82a072dab2806e02f46b7ad4903a4c455",
+    "status": "Live",
+    "checked_at": "2026-12-03T04:34:23Z",
+    "live_at": "2026-12-03T13:32:46+09:00",
+    "live_records": 8,
+    "pdf_pages": 5,
+    "matched_record_photos": 8
+  },
+  "verification": {
+    "frontend_build": true,
+    "typecheck": true,
+    "layout_viewport_widths": [
+      390,
+      960,
+      1000,
+      1001,
+      1440,
+      1920,
+      2520
+    ],
+    "desktop_mobile_submission_and_filter_flows": 2,
+    "render_docker_build_and_live": true,
+    "sheet_schema_unchanged": true
+  },
+  "retired_parallel_deployment": {
+    "region": "oregon",
+    "site": "https://ayf-safety-oregon.onrender.com",
+    "deployment_id": "dep-dc8dkdq9lscs73fto7ig",
+    "commit": "cfcf1ee33a79d78043fb64b9ea0dd32bf63ba186",
+    "advertised_entry_switched": true,
+    "entry_site": "https://ayf-safety.netlify.app/",
+    "entry_release": "ayf-entry/v0.2.0",
+    "live_pdf_verified_at": "2026-12-03T11:59:49+09:00",
+    "live_records": 8,
+    "pdf_pages": 5,
+    "matched_record_photos": 8,
+    "status": "deleted",
+    "removal_verified_at": "2026-12-03T06:57:34.768867+00:00"
+  },
+  "netlify_entry": {
+    "site": "https://ayf-safety.netlify.app/",
+    "render_url": "https://ayf-safety.onrender.com/#inspect",
+    "health_url": "https://ayf-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b1109cfac3be44aed0d8042",
+    "version": "ayf-entry/v0.3.0",
+    "checked_at": "2026-12-03T06:33:31.157620+00:00",
+    "real_pdf_records": 8,
+    "pdf_pages": 5,
+    "matched_photos": 8
+  }
+}

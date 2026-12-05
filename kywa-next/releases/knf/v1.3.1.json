@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "organization": "knf",
+  "version": "v1.3.1",
+  "tag": "knf/v1.3.1",
+  "source_commit": "ebdb74bbe094795e72a7ea3ab2f617abad8210bd",
+  "state": "deployed",
+  "site": "https://knf-safety.onrender.com",
+  "organization_config_sha256": "df1e053ea73ad3f2f5d77b38dca2b3331c7c95b60ca4beb5d6674c2e6647abe5",
+  "policy_version": "KNF-2026-v1",
+  "prompt_version": "KNF-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "knf-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "3b8a5d78dc1c083d148d2738f6b4a8c373bac46308d7904fa18c13589594a30e",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "previous_version": "v1.3.0",
+  "changes": [
+    "task-specific loading cards",
+    "reduced-motion support"
+  ],
+  "deployment": {
+    "id": "dep-dc8hq22jnfac73ducdu0",
+    "service_id": "srv-dc8ftdafngtc738u3e2g",
+    "region": "oregon",
+    "commit": "ebdb74bbe094795e72a7ea3ab2f617abad8210bd",
+    "branch": "feature/legal-risk-rotation-v1.3",
+    "status": "Live",
+    "checked_at": "2026-12-03T07:46:08.668801+00:00"
+  },
+  "verification": {
+    "frontend_unit_tests": 20,
+    "frontend_build": true,
+    "loading_stages": 28,
+    "production_browser": {
+      "id": "knf",
+      "small": true,
+      "netlify": true,
+      "render": true,
+      "bootstrap": true
+    },
+    "sheet_schema_unchanged": true
+  },
+  "netlify_entry": {
+    "site": "https://knf-safety.netlify.app/",
+    "render_url": "https://knf-safety.onrender.com/#inspect",
+    "health_url": "https://knf-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d2e034eb37a270d829b",
+    "version": "knf-entry/v0.3.1"
+  },
+  "rollback": "Redeploy previous_sha from the same Render service; restore previous Netlify production deployment independently. No sheet conversion."
+}

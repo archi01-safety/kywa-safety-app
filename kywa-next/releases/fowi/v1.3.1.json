@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "organization": "fowi",
+  "version": "v1.3.1",
+  "tag": "fowi/v1.3.1",
+  "source_commit": "ebdb74bbe094795e72a7ea3ab2f617abad8210bd",
+  "state": "deployed",
+  "site": "https://fowi-safety.onrender.com",
+  "organization_config_sha256": "b7f4f5846b462e7180e5392846011277614376126367aab69400a258b8fd1410",
+  "policy_version": "FOWI-2026-v1",
+  "prompt_version": "FOWI-PROMPT-20261116-v3",
+  "prompt_source_sha256": "421ca50e20a5075d698c05a9109e8f76c54a882d0d12c1af3c95d587c43df80c",
+  "detailed_risk_profile": "fowi-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "9f87c62b0b0501be24bbf13ac025029e063094c639d1bc26c629700ef982f185",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "previous_version": "v1.3.0",
+  "changes": [
+    "task-specific loading cards",
+    "reduced-motion support"
+  ],
+  "deployment": {
+    "id": "dep-dc8hpt29lscs738akecg",
+    "service_id": "srv-dc8fiaq9lscs7384b62g",
+    "region": "oregon",
+    "commit": "ebdb74bbe094795e72a7ea3ab2f617abad8210bd",
+    "branch": "feature/legal-risk-rotation-v1.3",
+    "status": "Live",
+    "checked_at": "2026-12-03T07:46:08.668801+00:00"
+  },
+  "verification": {
+    "frontend_unit_tests": 20,
+    "frontend_build": true,
+    "loading_stages": 28,
+    "production_browser": {
+      "id": "fowi",
+      "small": false,
+      "netlify": true,
+      "render": true,
+      "bootstrap": true
+    },
+    "sheet_schema_unchanged": true
+  },
+  "netlify_entry": {
+    "site": "https://fowi-safety.netlify.app/",
+    "render_url": "https://fowi-safety.onrender.com/#inspect",
+    "health_url": "https://fowi-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d1bcf6533f84a46f9bc",
+    "version": "fowi-entry/v0.3.1"
+  },
+  "rollback": "Redeploy previous_sha from the same Render service; restore previous Netlify production deployment independently. No sheet conversion."
+}
