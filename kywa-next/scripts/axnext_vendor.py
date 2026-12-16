@@ -17,7 +17,7 @@ VERSIONS = {
     "pydantic-settings": "2.15.0", "python-dotenv": "1.2.4", "typing-inspection": "0.4.4",
     "google-api-python-client": "2.200.0", "google-auth": "2.59.0", "google-api-core": "2.39.0",
     "httplib2": "0.32.0", "uritemplate": "4.2.0", "pyparsing": "3.3.3",
-    "cryptography": "50.0.1", "cffi": "2.1.1", "pyasn1": "0.6.5",
+    "cryptography": "51.0.1", "cffi": "2.1.1", "pyasn1": "0.6.5",
     "pyasn1-modules": "0.4.2", "packaging": "26.3", "pillow-heif": "1.9.0",
 }
 FONT_ROOT = "https://raw.githubusercontent.com/google/fonts/1c96438dec81b2b5078557d91315e31fb29b9462/ofl/nanumgothic/"
@@ -117,6 +117,14 @@ def dependencies(cache):
                     if target in entries:
                         raise ValueError(f"Duplicate package file: {target}")
                     entries[target] = package.read(path)
+    # Check the actual Linux extension supplied to AX, independently of host Python's ssl.
+    version = VERSIONS["cryptography"]
+    metadata = entries[f"vendor/cryptography-{version}.dist-info/METADATA"]
+    binary = entries["vendor/cryptography/hazmat/bindings/_rust.abi3.so"]
+    if (f"Version: {version}".encode() not in metadata.splitlines()
+            or binary[:5] != b"\x7fELF\x02" or binary[18:20] != b"\x3e\x00"
+            or b"OpenSSL 4.1.1 " not in binary):
+        raise ValueError("Unexpected AX cryptography/OpenSSL build")
     for name,(dest,sha) in FONTS.items():
         entries[dest] = checked(cache, name, FONT_ROOT + name, sha)
     return entries
