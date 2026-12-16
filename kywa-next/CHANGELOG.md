@@ -1,5 +1,10 @@
 # 변경 이력
 
+## 2026-12-16 · 개편 AX 보안 패치
+
+- AX 전용 cryptography를 51.0.1로 고정하고 Linux x86_64 바이너리와 내장 OpenSSL 버전을 빌드 시 확인한다. Render, 타 기관과 이전 플랫폼용 잠금 파일은 유지했다.
+- 회귀검사 503건과 업무 PC에서의 Google·AI·KOSHA·법제처 연결 검사 통과. [AX 검증 기록](AX-VERIFICATION.ko.md)에서 배포 여부를 별도로 확인한다.
+
 ## 2026-12-04 · AX 운영 검증
 
 AX의 사진 첨부 평가를 Google 시트와 Drive에서 대조하고 시험 자료를 정리했다. 같은 법령의 AX·Render 조회 결과와 법제처 목록 조회 실패를 [검증 기록](AX-VERIFICATION.ko.md)에 남겼다.

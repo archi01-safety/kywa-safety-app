@@ -1,5 +1,9 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-16 · AX 암호화 라이브러리
+
+`kywa-safety` 전용 빌드 4e96fd3에서 cryptography 51.0.1과 내장 OpenSSL 4.1.1을 확인했다. v001 백업은 Git 밖 `secret/ax-release/backup-v001/`, 신규 등록용 ZIP은 `secret/ax-release/v002/`에 있다. 기존 상위 폴더의 v001 ZIP과 혼동하지 않는다. [실연동 검증](AX-VERIFICATION.ko.md)과 [등록 절차](AX-DEPLOYMENT.ko.md)를 참조한다.
+
 ## 2026-12-04 · AX 운영 저장 확인
 
 AX에서 합성 사진을 첨부한 평가 한 건을 실제 제출해 Google 시트 행과 Drive JPEG의 연결을 확인했다. 시험 행 삭제와 사진 휴지통 이동 후 AX 대시보드가 기존 135건으로 돌아왔다. 법령 제3조는 Render에서 공식 원문, AX에서 검색 링크로 확인됐다. AX 도메인을 추가 신청한 뒤 연결·승인을 확인했다. 새 AX 분석 결과의 제3조 링크를 직접 눌러 국가법령정보센터의 해당 조문 본문을 확인했다. 승인 전후 비교는 [AX 검증 기록](AX-VERIFICATION.ko.md)에 정리했다.

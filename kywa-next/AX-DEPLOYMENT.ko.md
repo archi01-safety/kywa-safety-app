@@ -1,8 +1,14 @@
 # AX 플랫폼 등록·업데이트 안내
 
+## 2026-12-16 · AX 전용 업데이트
+
+이번 소스 등록 파일은 `secret/ax-release/v002/kywa-safety-axnext-private.zip`이다. v001 백업은 `secret/ax-release/backup-v001/`에 보관한다. 두 파일은 운영 키를 포함하며 Git에 두지 않는다. 아래 12월 2일 경로는 최초 등록 시점의 기록이다.
+
+AX용 버전은 `scripts/axnext_vendor.py`와 `deploy/axnext/runtime-lock.json`에서 함께 관리한다. 패치 때마다 해당 wheel SHA-256과 AX용 내장 OpenSSL 검사를 갱신하고, 변경 대상 밖의 파일은 직전 운영 ZIP과 대조한다. 업로드 후 검역 해시를 [검증 기록](AX-VERIFICATION.ko.md)과 비교한다. 배포 장애 시 새 라이브러리를 유지한 복구 빌드를 우선한다. v001로 되돌리면 이전 OpenSSL도 복원되므로 보안 담당자에게 알리고 재패치가 필요하다.
+
 ## 2026-12-02 개편 AX 운영 절차
 
-현재 게시한 내부 앱은 [KYWA AI 위험성평가 시스템(test ver.)](https://ax.kywa.or.kr/apps/kywa-safety/)이다. AX 관리 화면에 기록된 버전은 v001이다.
+12월 2일 게시한 내부 앱은 [KYWA AI 위험성평가 시스템(test ver.)](https://ax.kywa.or.kr/apps/kywa-safety/)이다. AX 관리 화면에 기록된 버전은 v001이다.
 
 | 등록 항목 | 값 |
 |---|---|
