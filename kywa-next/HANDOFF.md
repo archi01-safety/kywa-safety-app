@@ -2,7 +2,7 @@
 
 ## 2026-12-16 · AX 암호화 라이브러리
 
-`kywa-safety` 전용 빌드 4e96fd3에서 cryptography 51.0.1과 내장 OpenSSL 4.1.1을 확인했다. v001 백업은 Git 밖 `secret/ax-release/backup-v001/`, 신규 등록용 ZIP은 `secret/ax-release/v002/`에 있다. 기존 상위 폴더의 v001 ZIP과 혼동하지 않는다. [실연동 검증](AX-VERIFICATION.ko.md)과 [등록 절차](AX-DEPLOYMENT.ko.md)를 참조한다.
+`kywa-safety` v002가 2026-12-16 11시 37분 56초 KST에 배포됐다. AX의 현재 운영 표시와 검역 해시를 대조했고, 실제 대시보드·가상 분석·기술지침·법령 원문을 확인했다. 전용 빌드 4e96fd3에서 cryptography 51.0.1과 내장 OpenSSL 4.1.1을 확인했다. v001 백업은 Git 밖 `secret/ax-release/backup-v001/`, 신규 등록용 ZIP은 `secret/ax-release/v002/`에 있다. 기존 상위 폴더의 v001 ZIP과 혼동하지 않는다. [실연동 검증](AX-VERIFICATION.ko.md)과 [등록 절차](AX-DEPLOYMENT.ko.md)를 참조한다.
 
 ## 2026-12-04 · AX 운영 저장 확인
 
