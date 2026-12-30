@@ -39,7 +39,7 @@ test("draft isolation, drawer, original, plan replay, tabs and responsive widths
   await note.fill("계단 보수 및 난간 고정");
   await page.locator('.work-input input[type=file]').first().setInputFiles({name:"test.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1cAAAAASUVORK5CYII=","base64")});
   await expect(page.locator(".work-input .photo-tile")).toHaveCount(1);
-  const list=page.locator(".work-tools .button");
+  const list=button("다른 평가 찾기");
   await list.click();
   await expect(page.locator(".surface-list:modal .writing")).toHaveCount(1);
   await page.keyboard.press("Escape");

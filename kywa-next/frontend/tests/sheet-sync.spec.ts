@@ -34,7 +34,7 @@ test('sheet revision refresh retains action draft and requests renewed assessmen
   await page.goto('/#actions');await page.getByRole('button',{name:'관리자로 체험하기',exact:true}).click();
   await expect(page.getByRole('dialog')).toBeHidden();await page.locator('.record-item').filter({hasText:'접수'}).first().click();
   await page.getByLabel('실제 조치내용',{exact:true}).fill('작성 중인 조치 초안 보존');
-  changed=true;await page.getByRole('button',{name:/위험요인 목록/}).click();await page.getByRole('button',{name:'목록 새로고침',exact:true}).click();
+  changed=true;await page.getByRole('button',{name:'다른 평가 찾기',exact:true}).click();await page.getByRole('button',{name:'목록 새로고침',exact:true}).click();
   await expect(page.locator('.surface-list .record-item').first()).toContainText('시트에서 수정된');
   await page.keyboard.press('Escape');
   await expect(page.getByLabel('실제 조치내용',{exact:true})).toHaveValue('작성 중인 조치 초안 보존');

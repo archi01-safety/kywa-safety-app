@@ -4,13 +4,20 @@ import {CheckCircle2, X, TriangleAlert, BookOpen} from "lucide-react";
 import {LoadingScene,sceneFor} from "./loading-scene";
 import {Criteria,type Policy} from "./policy";
 
-export function Feedback({busy,error,retry,dismiss}:{busy:string;error:string;retry?:()=>void;dismiss?:()=>void}) {
-  if(!busy && !error)return null;
+export function Feedback({busy,error,retry,dismiss,immediate,compact,scene}:{scene?:ReturnType<typeof sceneFor>;immediate?:boolean;compact?:boolean;busy:string;error:string;retry?:()=>void;dismiss?:()=>void}) {
+  const [visible,show]=useState(!!immediate);
+  const [slow,delay]=useState(false);
+  useEffect(()=>{
+    const start=setTimeout(()=>show(true),300);
+    const late=setTimeout(()=>delay(true),12000);
+    return ()=>{clearTimeout(start);clearTimeout(late)};
+  },[]);
+  if(!error&&(!busy||!visible))return null;
   return <div className={error?"work-feedback problem":"work-feedback"} role={error?"alert":"status"}>
-    {error?<TriangleAlert size={18}/>:<LoadingScene scene={sceneFor(busy)} compact/>}
-    <span>{error||busy}</span>
+    {error?<TriangleAlert size={18}/>:compact?<span className="quiet-dots" aria-hidden="true"><i/><i/><i/></span>:<LoadingScene scene={scene??sceneFor(busy)} compact/>}
+    <span className="feedback-label">{error||busy}{slow&&!error&&<small>평소보다 오래 걸리고 있습니다. 완료될 때까지 이 탭을 유지해 주세요.</small>}</span>
     {error&&retry&&<button type="button" className="text-button" onClick={retry}>다시 시도</button>}
-    {error&&dismiss&&<button className="icon-button" aria-label="안내 닫기" onClick={dismiss}><X size={17}/></button>}
+    {error&&dismiss&&<button className="icon-button" title="안내 닫기" aria-label="안내 닫기" onClick={dismiss}><X size={17}/></button>}
   </div>;
 }
 
@@ -48,7 +55,7 @@ export function Surface({title,kind,children,close,open=true,inline=false}:{
     <div className="surface-body">
       {!inline&&<header onTouchStart={e=>start.current=e.touches[0].clientY}
         onTouchEnd={e=>{if(kind==="sheet"&&start.current!==null&&e.changedTouches[0].clientY-start.current>65)close();start.current=null;}}>
-        <h2>{title}</h2><button aria-label={title+" 닫기"} className="icon-button" onClick={close}><X size={19}/></button>
+        <h2>{title}</h2><button title="닫기" aria-label={title+" 닫기"} className="icon-button" onClick={close}><X size={19}/></button>
       </header>}
       {children}
     </div>

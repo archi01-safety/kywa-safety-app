@@ -1,6 +1,7 @@
 "use client";
 import { LoadingScene, sceneFor } from "./loading-scene";
 import {Surface,Feedback,Toast,CriteriaButton,EditorTabs,panes,type Pane} from "./focus-tools";
+import {ComparePhotos, defaults, displayRecords, PhotoCount, photosOf, ReportSelection, SearchTools, useListPosition, ViewSwitch, type Selection, type View} from "./assessment-browser";
 import {ListFilter,ChevronLeft} from "lucide-react";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -32,11 +33,11 @@ type Bootstrap = { auth_session?: AuthSession | null; organization: Organization
 type Risk = { tone?: number; urgent?: boolean; p: number; s: number; score: number; grade: string };
 type Before = Risk & { category: string; location: string; scenario: string; solution: string; law: string; law_references?: LawReference[] };
 type After = Risk & { text: string; actor: string; created_at: string; photo_url?: string };
-type Assessment = { submitter_name?: string; reassessment_policy: Policy | null; id: string; facility: string; department: string; created_at: string; before: Before; after: After | null; photo_url: string; photo_urls?: string[]; plan?: {text:string;due_date:string}; policy: string; status: string; revision: number; current_risk: Risk | null };
+export type Assessment = { submitter_name?: string; reassessment_policy: Policy | null; id: string; facility: string; department: string; created_at: string; before: Before; after: After | null; photo_url: string; photo_urls?: string[]; plan?: {text:string;due_date:string}; policy: string; status: string; revision: number; current_risk: Risk | null };
 type Photo = { id: string; url: string; confirmed: boolean; processed?: boolean } | null;
 type Draft = { draft_id: string; guide_keywords: string[]; items: (Before & { selected: boolean })[] };
 type Reassessment = Risk & { draft_id: string; revision: number; rationale: string };
-type ActionDraft = { pane?:Pane; text: string; photo: Photo; result: Reassessment | null; revision: number; needsReview?: boolean;planText?:string;dueDate?:string;pending?:{draft_id:string;questions:FactQuestion[]}|null };
+type ActionDraft = { answers?:Record<string,string>; pane?:Pane; text: string; photo: Photo; result: Reassessment | null; revision: number; needsReview?: boolean;planText?:string;dueDate?:string;pending?:{draft_id:string;questions:FactQuestion[]}|null };
 type Filters = { facility: string; department: string; status: string; start: string; end: string };
 type History = { id: string; at: string; actor: string; kind: string; text: string; after?: After };
 const emptyFilters: Filters = { facility: "", department: "", status: "", start: "", end: "" };
@@ -59,14 +60,24 @@ export default function Home() {
   const [drawer,setDrawer]=useState(false);
   const [guard,setGuard]=useState<"home"|"logout"|null>(null);
   const [job,setJob]=useState("");
+  const [stage,setStage]=useState<ReturnType<typeof sceneFor>|undefined>();
   const [missing,setMissing]=useState("");
-  const listScroll=useRef(0);
+  const [view,setView]=useState<View>("cards");
+  const [selection,setSelection]=useState<Selection>(defaults);
+  const [reportSelection,setReportSelection]=useState<Selection|null>(null);
+  const [gallery,setGallery]=useState("");
+  const [quick,setQuick]=useState("");
+  const findButton=useRef<HTMLButtonElement>(null);
+  const [refreshing,setRefreshing]=useState(false);
+  useEffect(()=>{if(focus)try{if(localStorage.getItem("kywa.list.view")==="rows")setView("rows")}catch{}},[focus]);
+  const changeView=(v:View)=>{setView(v);try{localStorage.setItem("kywa.list.view",v)}catch{}};
+  const resetSearch=()=>{setSelection(defaults);setReportSelection(null);setGallery("");setQuick("")};
   const [dirtyIds,setDirtyIds]=useState<string[]>([]);
   const changed=(id:string,d?:ActionDraft)=>{
     if(d)actionDrafts.current.set(id,d);else actionDrafts.current.delete(id);
     setDirtyIds(ids=>ids.includes(id)===!!d?ids:d?[...ids,id]:ids.filter(k=>k!==id));
   };
-  const forget=()=>{actionDrafts.current.clear();setDirtyIds([]);setSelectedId("");setDrawer(false);setMissing("");listScroll.current=0;};
+  const forget=()=>{actionDrafts.current.clear();setDirtyIds([]);setSelectedId("");setDrawer(false);setMissing("");resetSearch();};
 
   const premium = org?.id === 'kywa' && org.branding.design === 'premium';
   const brand = !org ? defaultBrand : {...defaultBrand, ...org.branding, name: org.name, shortName: org.short_name, telephone: org.branding.phone.replace(/[^0-9+]/g, '')};
@@ -119,7 +130,8 @@ export default function Home() {
     setSheetIssues([]);
   }, [scope]);
   const [loadedKey, setLoadedKey] = useState("");
-  const records = boot?.user ? (loadedKey === listKey ? loadedRecords : listCache.current.get(listKey)?.items ?? []) : [];
+  const baseRecords = boot?.user ? (loadedKey === listKey ? loadedRecords : listCache.current.get(listKey)?.items ?? []) : [];
+  const records=focus?displayRecords(baseRecords,tab==="reports"?reportSelection:selection):baseRecords;
   const recordsPending=!!boot?.user&&tab!=="inspect"&&loadedKey!==listKey&&!listCache.current.has(listKey)&&!listError;
   const sheetIssues = boot?.user ? (loadedKey === listKey ? loadedIssues : listCache.current.get(listKey)?.issues ?? []) : [];
   const running = useRef(false);
@@ -153,9 +165,11 @@ export default function Home() {
     if (running.current) return;
     const generation = epoch.current;
     retry.current = () => { void run(label, work); };
-    running.current = true; setJob(label); setBusy(label); setError(""); setNotice("");
+    running.current = true; setJob(label); setStage(sceneFor(label));setBusy(label); setError(""); setNotice("");
     try { await work(); if (generation === epoch.current && !noticeRef.current) setNotice(/재평가/.test(label) ? "재평가를 완료했습니다. 결과를 검토한 뒤 조치내용을 저장하세요." : /로그아웃/.test(label) ? "로그아웃했습니다." : /로그인|비밀번호/.test(label) ? "로그인했습니다. 담당 업무를 이어서 진행해 주세요." : "작업을 완료했습니다."); } catch (e) { if (generation !== epoch.current || aborted(e)) return; if(e instanceof RequestError && [401,403,409,422].includes(e.status)) retry.current=undefined;
-      if(e instanceof RequestError && e.status===409 && tab==="actions") setRevision(v=>v+1);
+      if(e instanceof RequestError && e.status===409 && tab!=="inspect"){
+        listCache.current.clear();if(tab==="reports")setLoadedKey("");setRevision(v=>v+1);
+      }
       setError((focus&&persistentWrite.current?"저장 결과를 확인하지 못했습니다. 같은 요청으로 다시 시도해 주세요.\n":"")+(e instanceof Error ? e.message : "연결을 확인하고 다시 시도해 주세요.")); }
     finally { if (generation === epoch.current) { running.current = false; setBusy(""); } }
   };
@@ -190,9 +204,9 @@ export default function Home() {
   };
   const protect = async (value: NonNullable<Photo>, resume = "처리한 사진과 현장 내용을 분석하고 있습니다", position="사진") => {
     if (!enhanced || value.processed) return value;
-    setBusy(position+" 속 얼굴을 찾아 블러 처리하고 있습니다");
+    setStage("blur");setBusy(position+" 속 얼굴을 찾아 블러 처리하고 있습니다");
     const result = await (await api(`/photos/${value.id}/deidentify`, {})).json();
-    setBusy(resume);
+    setStage(sceneFor(resume));setBusy(resume);
     return { ...result, confirmed: true } as NonNullable<Photo>;
   };
   const requestId = (scope: string, body: object) => { const key = scope + JSON.stringify(body); if (!requests.current.has(key)) requests.current.set(key, crypto.randomUUID()); return requests.current.get(key)!; };
@@ -228,6 +242,7 @@ export default function Home() {
   useEffect(() => { if (!enhanced) return; const channel = new BroadcastChannel(authChannel); channel.onmessage = () => { void bootstrap(); }; return () => channel.close(); }, [enhanced, bootstrap]);
   useEffect(() => {
     const controller=new AbortController(),sequence=++querySequence.current;
+    setRefreshing(false);
     let loadingTimer:ReturnType<typeof setTimeout>|undefined;
     if(!boot?.user){setListError("");listCache.current.clear();setRecords([]);setSheetIssues([]);setLoadedKey("");setQueryBusy("");return;}
     if(tab==="inspect"){setQueryBusy("");return;}
@@ -235,6 +250,7 @@ export default function Home() {
     setQueryBusy("");setListError("");
     if(previous&&previous.revision===revision&&Date.now()-previous.at<30000){setQueryBusy("");return;}
     setListError("");
+    setRefreshing(true);
     const timer=setTimeout(()=>{
       loadingTimer=setTimeout(()=>{if(sequence===querySequence.current)setQueryBusy("평가 목록을 불러오는 중입니다");},150);
       api(`/assessments?${new URLSearchParams(filters)}`,undefined,controller.signal).then(r=>r.json()).then(data=>{
@@ -247,12 +263,13 @@ export default function Home() {
         if(e instanceof RequestError&&e.status===401)return;
         setListError(e.message);
         if(!focus&&!running.current){retry.current=()=>{setError("");setRevision(v=>v+1);};setError(e.message);}
-      }).finally(()=>{if(loadingTimer)clearTimeout(loadingTimer);if(sequence===querySequence.current)setQueryBusy("");});
+      }).finally(()=>{if(loadingTimer)clearTimeout(loadingTimer);if(sequence===querySequence.current){setQueryBusy("");setRefreshing(false)}});
     },150);
     return()=>{clearTimeout(timer);if(loadingTimer)clearTimeout(loadingTimer);controller.abort();};
   }, [api,listKey,boot?.user?.email,filters,revision,tab]);
-  const navigate = (next: string) => { if (next === tab || (focus&&(busy||persistentWrite.current))) return; setDrawer(false);setMissing("");retry.current=undefined; setTab(next); setError(""); history.replaceState(null, "", appPath(`/#${next}`)); };
+  const navigate = (next: string, transfer:Selection|null=null) => { if (next === tab || (focus&&(busy||persistentWrite.current))) return; setReportSelection(transfer);setGallery("");setDrawer(false);setMissing("");retry.current=undefined; setTab(next); setError(""); history.replaceState(null, "", appPath(`/#${next}`)); };
   const selectAssessment = (id: string) => {
+    if(focus){position.remember(id);if(actionDrafts.current.has(id))setNotice("작성 중이던 내용을 복원했습니다.")}
     setSelectedId(id);
     if(focus){setDrawer(false);setMissing("");clearFailure();
       requestAnimationFrame(()=>{workspace.current?.scrollIntoView({block:"start"});workspace.current?.focus({preventScroll:true});});
@@ -281,7 +298,7 @@ export default function Home() {
     let index=0;
     return run("사진을 준비하고 있습니다",async()=>{
     for(;index<files.length;index++){
-      setBusy(`사진 ${(replaceIndex??(photos.length+index))+1}을 준비하고 있습니다`);
+      setStage("upload");setBusy(`사진 ${(replaceIndex??(photos.length+index))+1}을 준비하고 있습니다`);
       const form=new FormData();form.set("photo",files[index]);
       const value=await api("/photos/prepare",form).then(res=>res.json()).catch(e=>{
         throw new Error("사진 "+((replaceIndex??(photos.length+index))+1)+" · "+e.message);
@@ -314,7 +331,7 @@ export default function Home() {
     const f = new FormData(); f.set("facility", facility); if (org?.department_enabled !== false) f.set("department", department); f.set("description", description); const prepared:PreparedPhoto[]=[];
     for(let i=0;i<photos.length;i++){setBusy(`사진 ${i+1}/${photos.length}의 얼굴을 확인하고 있습니다`);const picture=await protect(photos[i],undefined,`사진 ${i+1}/${photos.length}`);prepared.push(picture);f.append("photo_ids",picture.id);}
     setPhotos(prepared);
-    setBusy("AI가 현장 위험요인을 분석하고 있습니다");
+    setStage("analyze");setBusy("AI가 현장 위험요인을 분석하고 있습니다");
     receiveAnalysis(await (await api("/analyses", f)).json());
   });
   const submit = () => run("선택한 평가를 제출하고 있습니다", async () => {
@@ -329,16 +346,18 @@ export default function Home() {
     const start=epoch.current;
     let res: Response;
     if (enhanced) {
-      const job = await (await api("/report-jobs", {...filters, format})).json();
+      const job = await (await api("/report-jobs", {...filters,format,...(focus?{
+        ...reportSelection,expected:records.map(({id,revision})=>({id,revision}))
+      }:{})})).json();
       while (true) {
         if(epoch.current!==start)return;
         const state = await (await api(`/report-jobs/${job.id}`)).json();
-        setBusy(state.stage || "보고서를 만들고 있습니다");
+        setStage(sceneFor(state.stage||"보고서를 만들고 있습니다"));setBusy(state.stage || "보고서를 만들고 있습니다");
         if (state.state === "failed") throw new Error(state.stage);
         if (state.state === "complete") break;
         await new Promise(resolve => setTimeout(resolve, 800));
       }
-      setBusy("파일을 내려받고 있습니다");
+      setStage("download");setBusy("파일을 내려받고 있습니다");
       res = await api(`/report-jobs/${job.id}/download`);
     } else res = await api("/reports", { ...filters, format });
     const filename = enhanced ? downloadName(res.headers.get("Content-Disposition")) : `${org?.short_name || "Safety"}_위험성평가_${new Date().toLocaleDateString("sv-SE")}.${format}`;
@@ -351,7 +370,21 @@ export default function Home() {
   const urgentCount = records.filter(r => r.status !== "완료" && (r.after || r.before).urgent).length;
   const pendingCount = records.length - completeCount;
 
-  useEffect(()=>{listScroll.current=0;},[listKey]);
+  const position=useListPosition(view,drawer,records,!!boot?.user&&tab==="actions"&&(!selected||drawer),JSON.stringify([listKey,selection]));
+  const backToList=()=>{
+    position.restore();setSelectedId("");setDrawer(false);setMissing("");clearFailure();
+  };
+  useEffect(()=>{
+    if(focus&&boot?.user&&tab==="actions"&&selectedId&&!selected&&!recordsPending&&!listError&&!refreshing){
+      position.restore();setSelectedId("");setDrawer(false);
+      setMissing("현재 목록에서 이 평가를 찾을 수 없습니다. 조회 조건이나 변경 내역을 확인해 주세요.");
+    }
+  },[focus,boot?.user,tab,selectedId,selected,recordsPending,listError,refreshing]);
+  const photoRecord=records.find(r=>r.id===gallery);
+  const reportUnavailable=focus&&(recordsPending||!!listError);
+  const exportBlocked=!!busy||!!listError||!records.length||sheetIssues.length>0||
+    (focus&&(refreshing||records.length>(boot?.report_max_rows??100)));
+  const drawerItems=drawer?displayRecords(records,{...selection,keyword:quick}):records;
   useEffect(()=>{if(!boot?.user){setDrawer(false);setGuard(null);}},[!!boot?.user]);
   const active=records.findIndex(r=>r.id===selectedId);
   const held=focus && persistentWrite.current && !busy;
@@ -361,42 +394,59 @@ export default function Home() {
     listCache.current.clear();
     const excluded=filters.status && filters.status!==item.status;
     setRecords(prev=>excluded?prev.filter(r=>r.id!==item.id):prev.map(r=>r.id===item.id?item:r));
-    if(excluded){setSelectedId("");setMissing("저장 후 처리상태가 바뀌어 현재 조회 조건에서 제외되었습니다.");}
+    if(excluded){position.restore();setSelectedId("");setMissing("저장 후 처리상태가 바뀌어 현재 조회 조건에서 제외되었습니다.");}
     setRevision(v=>v+1);setNotice(label);
   };
-  const info=focus&&(busy||error)?<Feedback busy={busy} error={error} retry={retry.current} dismiss={held?undefined:clearFailure}/>:null;
+  const info=focus&&(busy||error)?<Feedback scene={stage} busy={busy} error={error} retry={retry.current} dismiss={held?undefined:clearFailure}/>:null;
   const globalInfo=!boot||!boot.user&&tab!=="inspect"||/로그|비밀번호|기준을 적용/.test(job)||!job;
   const sending=/평가를 제출/.test(job);
-  const listInfo=focus&&(recordsPending||queryBusy)&&!listError?<Feedback busy="평가 목록을 불러오는 중입니다" error="" dismiss={clearFailure}/>:null;
+  const listInfo=focus&&queryBusy&&!listError?<Feedback immediate compact={!recordsPending} busy={recordsPending?"평가 목록을 불러오는 중입니다":"평가 목록 갱신 중"} error="" dismiss={clearFailure}/>:null;
   const listFailure=<>            {listError && <p className="draft-conflict" role="alert">{listError}<button className="text-button" onClick={()=>setRevision(v=>v+1)}>목록 다시 불러오기</button></p>}</>;
   const controls=boot?.user&&tab!=="inspect"?<>{/* Use the same filters for the list and report. */}
-            <fieldset disabled={lock} className="panel filter-panel"><div className="filter-heading"><Search size={17} /><strong>조회 조건</strong><button className="text-button" onClick={() => { setFilters(emptyFilters); if(!focus)setSelectedId(""); }}><RotateCcw size={13} />초기화</button></div><div className="filters"><label>시설<select value={filters.facility} onChange={e => setFilters({ ...filters, facility: e.target.value })}><option value="">전체 시설</option>{boot.facilities.filter(f => boot.user!.role === "admin" || boot.user!.facilities.includes(f)).map(f => <option key={f}>{f}</option>)}</select></label>{org?.department_enabled !== false && <label>부서<select value={filters.department} onChange={e => setFilters({ ...filters, department: e.target.value })}><option value="">전체 부서</option>{boot.departments.map(d => <option key={d}>{d}</option>)}</select></label>}<label>처리상태<select value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}><option value="">전체 상태</option>{["접수", "조치예정", "조치 중", "완료"].map(s => <option key={s} value={s}>{s==="완료"?"조치완료":s==="조치 중"?"조치중":s}</option>)}</select></label><label>시작일<input aria-label="조회 시작일" type="date" value={filters.start} onChange={e => setFilters({ ...filters, start: e.target.value })} /></label><label>종료일<input aria-label="조회 종료일" type="date" value={filters.end} onChange={e => setFilters({ ...filters, end: e.target.value })} /></label></div></fieldset>
+            <fieldset disabled={lock} className="panel filter-panel"><div className="filter-heading"><Search size={17} /><strong>조회 조건</strong><button className="text-button" onClick={() => { setFilters(emptyFilters); if(!focus)setSelectedId("");else if(tab==="reports")setReportSelection(null);else setSelection(defaults);clearFailure(); }}><RotateCcw size={13} />초기화</button></div><div className="filters"><label>시설<select value={filters.facility} onChange={e => setFilters({ ...filters, facility: e.target.value })}><option value="">전체 시설</option>{boot.facilities.filter(f => boot.user!.role === "admin" || boot.user!.facilities.includes(f)).map(f => <option key={f}>{f}</option>)}</select></label>{org?.department_enabled !== false && <label>부서<select value={filters.department} onChange={e => setFilters({ ...filters, department: e.target.value })}><option value="">전체 부서</option>{boot.departments.map(d => <option key={d}>{d}</option>)}</select></label>}<label>처리상태<select value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}><option value="">전체 상태</option>{["접수", "조치예정", "조치 중", "완료"].map(s => <option key={s} value={s}>{s==="완료"?"조치완료":s==="조치 중"?"조치중":s}</option>)}</select></label><label>시작일<input aria-label="조회 시작일" type="date" value={filters.start} onChange={e => setFilters({ ...filters, start: e.target.value })} /></label><label>종료일<input aria-label="조회 종료일" type="date" value={filters.end} onChange={e => setFilters({ ...filters, end: e.target.value })} /></label></div>
+              {focus&&tab==="actions"&&<SearchTools selection={selection} change={setSelection} count={records.length}
+                disabled={refreshing||!!listError} report={boot.user.role==="admin"?()=>navigate("reports",selection):undefined}/>}
+              {focus&&tab==="reports"&&reportSelection&&<ReportSelection selection={reportSelection} clear={()=>{clearFailure();setReportSelection(null)}}/>}
+            </fieldset>
             {enhanced && <SheetIssues institution={brand.shortName} items={sheetIssues} admin={boot.user.role === "admin"} busy={!!busy} onConfirm={confirmPolicy} onRefresh={() => setRevision(v => v+1)} />}
     {listFailure}
   </>:null;
+  const rows=focus&&(view==="rows"||drawer);
   const recordList=tab!=="actions"||!boot?.user?null:(
     <section className={focus?"panel record-list focus-list":"panel record-list"} aria-label="위험요인 목록">
       <div className="panel-heading">
-        <h2>위험요인 목록 <span className="count">{records.length}</span></h2>
-        <button aria-label="목록 새로고침" className="icon-button" disabled={lock} onClick={()=>setRevision(v=>v+1)}><RotateCcw size={16}/></button>
+        <h2>위험요인 목록 <span className="count">{reportUnavailable?"—":drawerItems.length}</span></h2>
+        {focus&&!drawer&&<ViewSwitch view={view} change={changeView}/>}
+        <button aria-label="목록 새로고침" title="목록 새로고침" className="icon-button" disabled={lock} onClick={()=>setRevision(v=>v+1)}><RotateCcw size={16}/></button>
       </div>
       {listInfo}
-      <div className="record-list-body" role="region" aria-label="위험요인 목록 스크롤 영역" tabIndex={0}
-        onScroll={e=>{if(focus)listScroll.current=e.currentTarget.scrollTop;}}
-        ref={node=>{if(focus&&node&&node.scrollHeight>node.clientHeight)node.scrollTop=listScroll.current;}}>
-        {records.map(r=>
-          <button key={r.id} className={`record-item ${selectedId===r.id?"selected":""}`} aria-pressed={selectedId===r.id}
+      {drawer&&<input className="drawer-query" type="text" aria-label="현재 목록에서 찾기" placeholder="현재 목록에서 장소·위험상황 찾기" value={quick} onChange={e=>setQuick(e.target.value)}/>}
+      <div className={"record-list-body"+(rows?" as-rows":"")} role="region" aria-label="위험요인 목록 스크롤 영역" tabIndex={0}
+        onScroll={e=>position.scroll(e.currentTarget.scrollTop)} ref={position.box}>
+        {drawerItems.map(r=>{
+          const row=<button key={r.id} data-record={r.id} className={`record-item ${selectedId===r.id?"selected":""}`} aria-pressed={selectedId===r.id}
             disabled={focus&&lock} onClick={()=>selectAssessment(r.id)}>
-            <div><span className="facility-tag">{r.facility}</span><Badge value={r.status}/>
+            {rows?<div className="row-content">
+              <strong title={r.before.location}>{r.before.location}</strong>
+              <span className="row-status"><Badge value={r.status}/>{dirtyIds.includes(r.id)&&<small className="writing">작성 중</small>}</span>
+              <span className="row-site">{r.facility}<small>{r.department}</small></span>
+              <span className="row-summary">{r.before.scenario}</span>
+              <span className="row-score"><span>최초 {r.before.score}점</span><span>개선 후 {r.after?r.after.score+"점":"—"}</span><b>{(r.after||r.before).score}점</b></span>
+              <span className="record-date">{dateText(r.created_at)}</span>
+            </div>:<><div><span className="facility-tag">{r.facility}</span><Badge value={r.status}/>
               {dirtyIds.includes(r.id)&&<small className="writing">작성 중</small>}
               <span className="record-date">{dateText(r.created_at)}</span>
             </div>
             <h3>{r.before.location}</h3><p>{r.before.scenario}</p>
-            {org?.submitter_name.mode!=="disabled"&&<p className="record-submitter">{org?.submitter_name.label}: {r.submitter_name||""}</p>}
-            <div className="record-meta"><span>{r.before.category}</span><Score value={r.after||r.before}/></div>
-          </button>
-        )}
-        {!records.length&&!(focus&&(recordsPending||listError))&&<Empty>{recordsPending?"평가 목록을 불러오는 중입니다":"조회 조건에 맞는 평가가 없습니다."}</Empty>}
+            {org?.submitter_name.mode!=="disabled"&&(!focus||!!r.submitter_name)&&<p className="record-submitter">{org?.submitter_name.label}: {r.submitter_name||""}</p>}
+            <div className="record-meta"><span>{r.before.category}</span><Score value={r.after||r.before}/></div></>}
+          </button>;
+          return focus?<div key={r.id} className={"entry-cell"+(position.recent===r.id?" recent":"")}>{row}
+            <PhotoCount record={r} disabled={lock} open={()=>setGallery(r.id)}/>
+          </div>:row;
+        })}
+        {drawer&&photoRecord&&<ComparePhotos record={photoRecord} close={()=>setGallery("")}/>}
+        {!drawerItems.length&&!(focus&&(recordsPending||listError))&&<Empty>{recordsPending?"평가 목록을 불러오는 중입니다":"조회 조건에 맞는 평가가 없습니다."}</Empty>}
       </div>
     </section>
   );
@@ -454,27 +504,36 @@ export default function Home() {
             {focus&&tab==="actions"?<div className="focus-work" tabIndex={-1} ref={workspace}>
               {missing&&<p role="status" className="draft-conflict">{missing}</p>}
               {selected&&<div className="work-tools">
-                <button type="button" className="button secondary" disabled={lock} onClick={()=>{clearFailure();setDrawer(true);}}><ListFilter size={17}/>위험요인 목록 <span>{records.length}</span></button>
-                <div><button className="icon-button" aria-label="이전 평가" disabled={lock||active<=0} onClick={()=>selectAssessment(records[active-1].id)}><ChevronLeft size={18}/></button>
+                <button type="button" className="button secondary" disabled={lock} onClick={backToList}><ChevronLeft size={17}/>위험요인 목록</button>
+                <button type="button" ref={findButton} className="button secondary quick-open" disabled={lock} onClick={()=>{clearFailure();setQuick("");setDrawer(true);}}><ListFilter size={17}/>다른 평가 찾기</button>
+                <div><button className="icon-button" title="이전 평가" aria-label="이전 평가" disabled={lock||active<=0} onClick={()=>selectAssessment(records[active-1].id)}><ChevronLeft size={18}/></button>
                 <span>{active+1} / {records.length}</span>
-                <button className="icon-button" aria-label="다음 평가" disabled={lock||active>=records.length-1} onClick={()=>selectAssessment(records[active+1].id)}><ChevronRight size={18}/></button></div>
+                <button className="icon-button" title="다음 평가" aria-label="다음 평가" disabled={lock||active>=records.length-1} onClick={()=>selectAssessment(records[active+1].id)}><ChevronRight size={18}/></button></div>
               </div>}
-              <Surface title="평가 찾기" kind="list" inline={!selected&&!drawer} open={drawer} close={()=>setDrawer(false)}>
-                {controls}
-                {recordList}
+              <Surface title="평가 찾기" kind="list" inline={!selected&&!drawer} open={drawer} close={()=>{
+                setDrawer(false);requestAnimationFrame(()=>findButton.current?.focus({preventScroll:true}));
+              }}>
+                {(!selected||drawer)&&<>{drawer?listFailure:controls}{recordList}</>}
               </Surface>
+              {!drawer&&photoRecord&&<ComparePhotos record={photoRecord} close={()=>setGallery("")}/>}
               {selected&&!drawer&&<>{listInfo}{listFailure}</>}
               {selected&&<section className="panel focus-detail" aria-label="선택한 평가의 원본 및 개선조치">
                 <ActionDetail initialDraft={actionDrafts.current.get(selected.id)} onDraftChange={d=>changed(selected.id,d)} key={`${selected.id}:${selected.revision}`} enhanced={enhanced} protect={protect} rotate={rotate} record={selected} nameLabel={boot.organization.submitter_name.label} busy={held?"저장 확인 필요":busy} api={api} run={run} upload={upload} requestId={requestId} focus info={!globalInfo?info:null} afterSave={saved} afterDiscard={changed} onSaved={()=>{}} onClear={clearFailure} />
               </section>}
               {!selected&&!globalInfo&&info}
             </div>:<>
-            <div className="stats-grid"><Stat loading={recordsPending} title="전체 위험성평가" value={records.length} unit="건" icon={<LayoutDashboard size={20} />} note="조회 조건에 해당하는 평가" /><Stat loading={recordsPending} title="개선이 필요한 항목" value={pendingCount} unit="건" icon={<ClipboardCheck size={20} />} note="접수 및 조치 진행 중" /><Stat loading={recordsPending} title="우선 확인할 위험" value={urgentCount} unit="건" icon={<TriangleAlert size={20} />} note="미완료 · 적용 기준상 우선 확인 등급" accent /><Stat loading={recordsPending} title="개선조치 완료율" value={records.length ? Math.round(completeCount / records.length * 100) : 0} unit="%" icon={<CheckCircle2 size={20} />} note={`총 ${completeCount}건의 개선을 완료했어요`} /></div>
+            <div className="stats-grid"><Stat loading={recordsPending||reportUnavailable} title="전체 위험성평가" value={records.length} unit="건" icon={<LayoutDashboard size={20} />} note="조회 조건에 해당하는 평가" /><Stat loading={recordsPending||reportUnavailable} title="개선이 필요한 항목" value={pendingCount} unit="건" icon={<ClipboardCheck size={20} />} note="접수 및 조치 진행 중" /><Stat loading={recordsPending||reportUnavailable} title="우선 확인할 위험" value={urgentCount} unit="건" icon={<TriangleAlert size={20} />} note="미완료 · 적용 기준상 우선 확인 등급" accent /><Stat loading={recordsPending||reportUnavailable} title="개선조치 완료율" value={records.length ? Math.round(completeCount / records.length * 100) : 0} unit="%" icon={<CheckCircle2 size={20} />} note={`총 ${completeCount}건의 개선을 완료했어요`} /></div>
             {controls}
             {focus&&listInfo}
             {tab === "actions" ? <div className="actions-grid" ref={workspace}>{recordList}<section ref={detailPanel} className="panel detail-panel" aria-label="선택한 평가의 원본 및 개선조치">{selected ? <ActionDetail initialDraft={actionDrafts.current.get(selected.id)} onDraftChange={d => actionDrafts.current.set(selected.id,d)} key={`${selected.id}:${selected.revision}`} enhanced={enhanced} protect={protect} rotate={rotate} record={selected} nameLabel={boot.organization.submitter_name.label} busy={busy} api={api} run={run} upload={upload} requestId={requestId} onSaved={() => { actionDrafts.current.delete(selected.id); setRevision(v => v + 1); setNotice("개선조치 기록을 저장했습니다."); }} /> : <Empty>목록에서 평가를 선택하면<br />개선조치와 이력을 확인할 수 있습니다.</Empty>}</section></div> : <>
-              <div className="report-grid"><section className="panel distribution"><div className="panel-heading"><h2>최초 위험등급 분포</h2><span className="muted small">당시 평가 기준</span></div>{grades.map((g, i) => { const count = records.filter(r => r.before.grade === g).length; return <div className="bar-row" key={g}><span>{g}</span><div className="bar-track"><i className={`bar-${boot.organization.policy.grades[i].tone}`} style={{ width: `${records.length ? count / records.length * 100 : 0}%` }} /></div><strong>{count}<small>건</small></strong></div>; })}<p className="small muted">과거 평가의 등급은 그대로 보존됩니다.{records.some(r => !grades.includes(r.before.grade)) && ` 기타 기존 등급 ${records.filter(r => !grades.includes(r.before.grade)).length}건`}</p></section><section className={`panel export-panel ${enhanced && records.length ? "next-action" : ""}`}><span className="export-icon"><FileText size={28} /></span><h2>평가 결과를 보고서로</h2><p>현재 조회 조건의 평가와 개선 전후 사진,<br />조치내용을 하나의 보고서에 담습니다.</p><div className="download-options"><button disabled={!!busy || !!listError || !records.length || sheetIssues.length > 0} onClick={() => download("xlsx")}><span className="file-format excel">X</span><span><strong>Excel 다운로드</strong><small>평가 목록과 집계 · .xlsx</small></span><ArrowDownToLine size={18} /></button><button disabled={!!busy || !!listError || !records.length || sheetIssues.length > 0} onClick={() => download("pdf")}><span className="file-format pdf">P</span><span><strong>PDF 다운로드</strong><small>개선 전후 사진 포함 · .pdf</small></span><ArrowDownToLine size={18} /></button><button disabled={!enhanced || !!busy || !!listError || !records.length || sheetIssues.length > 0} onClick={() => download("hwpx")}><span className="file-format">H</span><span><strong>한글 보고서</strong><small>{enhanced ? "편집 가능한 결과보고서 · .hwpx" : "HWPX 양식 연동 준비 중"}</small></span>{enhanced ? <ArrowDownToLine size={18} /> : <span className="coming-soon">예정</span>}</button></div>{!globalInfo&&info}<p className="small muted">한 번에 최대 {boot.report_max_rows}건까지 출력할 수 있습니다.</p></section></div>
+              {reportUnavailable?<>{!globalInfo&&info}</>:<>
+              <div className="report-grid"><section className="panel distribution"><div className="panel-heading"><h2>최초 위험등급 분포</h2><span className="muted small">당시 평가 기준</span></div>{grades.map((g, i) => { const count = records.filter(r => r.before.grade === g).length; return <div className="bar-row" key={g}><span>{g}</span><div className="bar-track"><i className={`bar-${boot.organization.policy.grades[i].tone}`} style={{ width: `${records.length ? count / records.length * 100 : 0}%` }} /></div><strong>{count}<small>건</small></strong></div>; })}<p className="small muted">과거 평가의 등급은 그대로 보존됩니다.{records.some(r => !grades.includes(r.before.grade)) && ` 기타 기존 등급 ${records.filter(r => !grades.includes(r.before.grade)).length}건`}</p></section><section className={`panel export-panel ${enhanced && records.length ? "next-action" : ""}`}><span className="export-icon"><FileText size={28} /></span><h2>평가 결과를 보고서로</h2><p>현재 조회 조건의 평가와 개선 전후 사진,<br />조치내용을 하나의 보고서에 담습니다.</p>{focus&&<div className="export-scope"><strong>{filters.facility||"전체 시설"} · {records.length}건</strong>
+              <span>{filters.start||"처음"} ~ {filters.end||"현재"}</span>
+              {reportSelection&&<span>{reportSelection.keyword||"전체 검색"} · 검색 결과</span>}
+              {records.length>boot.report_max_rows&&<span role="alert">최대 {boot.report_max_rows}건까지 가능합니다. 조회 범위를 줄여 주세요.</span>}
+              </div>}<div className="download-options"><button disabled={exportBlocked} onClick={() => download("xlsx")}><span className="file-format excel">X</span><span><strong>Excel 다운로드</strong><small>평가 목록과 집계 · .xlsx</small></span><ArrowDownToLine size={18} /></button><button disabled={exportBlocked} onClick={() => download("pdf")}><span className="file-format pdf">P</span><span><strong>PDF 다운로드</strong><small>개선 전후 사진 포함 · .pdf</small></span><ArrowDownToLine size={18} /></button><button disabled={!enhanced || exportBlocked} onClick={() => download("hwpx")}><span className="file-format">H</span><span><strong>한글 보고서</strong><small>{enhanced ? "편집 가능한 결과보고서 · .hwpx" : "HWPX 양식 연동 준비 중"}</small></span>{enhanced ? <ArrowDownToLine size={18} /> : <span className="coming-soon">예정</span>}</button></div>{!globalInfo&&info}<p className="small muted">한 번에 최대 {boot.report_max_rows}건까지 출력할 수 있습니다.</p></section></div>
               <section className="panel table-panel"><div className="panel-heading"><h2>위험성평가 내역 <span className="count">{records.length}</span></h2><span className="muted small">조회 결과 기준</span></div><div className="table-scroll"><table><thead><tr><th>시설 / 장소</th><th>위험요인</th>{org?.submitter_name.mode !== "disabled" && <th>{org?.submitter_name.label}</th>}<th>최초 평가</th><th>개선 후</th><th>상태</th><th>평가일</th></tr></thead><tbody>{records.map(r => <tr key={r.id}><td><strong>{r.facility} · {r.before.location}</strong><small>{r.department}</small></td><td>{r.before.category}</td>{org?.submitter_name.mode !== "disabled" && <td className="report-submitter">{r.submitter_name || ""}</td>}<td><Badge value={r.before.grade} tone={r.before.tone} /><small>{r.before.score}점</small></td><td>{r.after ? <><Badge value={r.after.grade} tone={r.after.tone} /><small>{r.after.score}점</small></> : <span className="muted">대기</span>}</td><td><Badge value={r.status} /></td><td>{dateText(r.created_at)}</td></tr>)}</tbody></table>{!records.length && <Empty>조회 조건에 맞는 평가가 없습니다.</Empty>}</div></section>
+              </>}
             </>}
             </>}
           </>}
@@ -531,7 +590,7 @@ function PhotoInput({value,disabled,onUpload,onChange,onRotate}:{enhanced?:boole
   return <PhotoPicker value={value?[value]:[]} limit={1} disabled={disabled} onRotate={onRotate?(_index,turn)=>onRotate(turn):undefined} onUpload={async files=>{await onUpload(files[0]);}} onChange={photos=>onChange(photos[0]||null)}/>;
 }
 
-function Stat({ title, value, unit, icon, note, accent, loading }: { title: string; value: number; unit: string; icon: React.ReactNode; note: string; accent?: boolean;loading?:boolean }) { return <section className={`stat ${accent ? "accent" : ""}`}><div><span>{title}</span>{icon}</div><strong>{loading?"—":value.toLocaleString()}<small>{unit}</small></strong><p>{note}</p></section>; }
+function Stat({ title, value, unit, icon, note, accent, loading }: { title: string; value: number; unit: string; icon: React.ReactNode; note: string; accent?: boolean;loading?:boolean }) { return <section className={`stat ${accent ? "accent" : ""}`}><div><span>{title}</span>{icon}</div><strong>{loading?"—":value.toLocaleString()}<small>{unit}</small></strong><p>{loading?"조회 결과 확인 중":note}</p></section>; }
 
 type Api = (path: string, body?: object | FormData,signal?:AbortSignal) => Promise<Response>;
 type Runner = (label: string, work: () => Promise<void>) => Promise<void>;
@@ -556,14 +615,17 @@ function ActionDetail({ focus, info, afterSave, afterDiscard, onClear, initialDr
   const [result, setResult] = useState<Reassessment | null>(initialDraft?.revision === r.revision ? initialDraft.result : null);
   const [draftChanged, setDraftChanged] = useState(!!initialDraft && (!!initialDraft.needsReview || initialDraft.revision !== r.revision));
   const [pane,setPane]=useState<Pane>(initialDraft?.pane??"개선조치");
+  const [comparing,setComparing]=useState(false);
+  const [answers,setAnswers]=useState<Record<string,string>>(initialDraft?.revision===r.revision?initialDraft.answers??{}:{});
+  const unapplied=!!pending&&Object.values(answers).some(Boolean);
   const [sheet,setSheet]=useState(false);
   const editor=useRef<HTMLDivElement>(null);
   const planDirty=planText!==(r.plan?.text??"")||dueDate!==(r.plan?.due_date??"");
   const actionDirty=!!(text||photo||result);
   useEffect(()=>{
-    if(!focus||planDirty||actionDirty)onDraftChange({text,photo,result,revision:r.revision,needsReview:draftChanged,planText:planDirty?planText:undefined,dueDate:planDirty?dueDate:undefined,pending,pane});
+    if(!focus||planDirty||actionDirty)onDraftChange({answers,text,photo,result,revision:r.revision,needsReview:draftChanged,planText:planDirty?planText:undefined,dueDate:planDirty?dueDate:undefined,pending,pane});
     else afterDiscard?.(r.id);
-  },[text,photo,result,r.revision,draftChanged,planText,dueDate,pending,pane]);
+  },[text,photo,result,r.revision,draftChanged,planText,dueDate,pending,pane,answers]);
   useEffect(()=>{
     const wide=window.matchMedia("(min-width:1100px) and (min-height:650px)");
     const resize=()=>{if(wide.matches)setSheet(false);};
@@ -597,14 +659,16 @@ function ActionDetail({ focus, info, afterSave, afterDiscard, onClear, initialDr
     afterSave(item,remaining,part==="plan"?"조치계획을 저장했습니다."+(result?" 변경된 평가로 다시 재평가해 주세요.":""):
       part==="state"?"평가를 다시 열었습니다.":item.status==="완료"?"개선조치를 완료했습니다.":"개선조치 기록을 저장했습니다.");
   };
-  const reassess = () => run("개선조치의 위험도를 재평가하고 있습니다", async () => { const f = new FormData(); f.set("text", text); if (photo) { const prepared = await protect(photo, "개선조치의 위험도를 재평가하고 있습니다"); setPhoto(prepared); f.set("photo_id", prepared.id); } const data=await (await api(`/assessments/${r.id}/reassess`, f)).json();setPending(data.questions?.length?data:null);setResult(data); setDraftChanged(false); });
+  const reassess = () => run("개선조치의 위험도를 재평가하고 있습니다", async () => { const f = new FormData(); f.set("text", text); if (photo) { const prepared = await protect(photo, "개선조치의 위험도를 재평가하고 있습니다"); setPhoto(prepared); f.set("photo_id", prepared.id); } const data=await (await api(`/assessments/${r.id}/reassess`, f)).json();setAnswers({});setPending(data.questions?.length?data:null);setResult(data); setDraftChanged(false); });
   const savePlan=()=>run("조치계획을 저장하고 있습니다",async()=>{const body={revision:r.revision,text:planText,due_date:dueDate};await finish(await api(`/assessments/${r.id}/plan`,{...body,request_id:requestId(`plan:${r.id}`,body)}),"plan");});
-  const confirmAfter=(answers:FactAnswer[])=>run("확인한 조건으로 재평가를 정리하고 있습니다",async()=>{if(!pending)return;const data=await(await api(`/analyses/${pending.draft_id}/confirm`,{answers})).json();setPending(data.questions?.length?data:null);setResult(data);});
+  const confirmAfter=(answers:FactAnswer[])=>run("확인한 조건으로 재평가를 정리하고 있습니다",async()=>{if(!pending)return;const data=await(await api(`/analyses/${pending.draft_id}/confirm`,{answers})).json();setAnswers({});setPending(data.questions?.length?data:null);setResult(data);});
   const save = (complete: boolean) => run("개선조치 기록을 저장하고 있습니다", async () => { if (!result) return; const body = { draft_id: result.draft_id, revision: result.revision, p: result.p, s: result.s, complete }; await finish(await api(`/assessments/${r.id}/actions`, { ...body, request_id: requestId(r.id, body) }),"action"); });
   const reopen = () => run("평가 상태를 변경하고 있습니다", async () => { const body = { revision: r.revision, status: "조치 중" }; await finish(await api(`/assessments/${r.id}/state`, { ...body, request_id: requestId(r.id, body) }),"state"); });
   const source=focus&&(
       <section  className="reference-pane" aria-label="원본 위험성평가" tabIndex={0}>
-        <h3>원본 위험성평가</h3><p className="muted small">{r.before.category} · 빈도 {r.before.p} / 강도 {r.before.s}</p>{r.submitter_name !== undefined && <p className="detail-submitter">{nameLabel}: {r.submitter_name}</p>}
+        <h3>원본 위험성평가</h3>
+        {photosOf(r).length>1&&<button className="text-button" onClick={()=>setComparing(true)}>사진 확대 비교</button>}
+        {comparing&&<ComparePhotos record={r} close={()=>setComparing(false)}/>}<p className="muted small">{r.before.category} · 빈도 {r.before.p} / 강도 {r.before.s}</p>{!!r.submitter_name && <p className="detail-submitter">{nameLabel}: {r.submitter_name}</p>}
         <dl className="record-description"><dt>위험상황</dt><dd>{r.before.scenario}</dd><dt>감소대책</dt><dd>{r.before.solution}</dd></dl><div className="detail-photos">{(r.photo_urls?.length?r.photo_urls:[r.photo_url]).map((url,index)=><LoadingPhoto zoom key={url||index} url={url} alt={`개선 전 현장 사진 ${index+1}`}/>)}</div><details><summary>관련근거</summary><p>{r.policy} · 빈도 {r.before.p} / 강도 {r.before.s}</p>{r.policy === "LEGACY-UNKNOWN" && policy && <p>기존 점수·등급은 당시 기록 그대로입니다. 이후 재평가에는 {policy.version} 기준을 적용합니다.</p>}<LawReferences text={r.before.law} initial={r.before.law_references}/></details>
     {r.after && <div className="saved-action"><div><strong>최근 개선조치</strong><Score value={r.after} /></div><p>{r.after.text || "기존 기록에 조치내용 없음"}</p><LoadingPhoto zoom url={r.after.photo_url} alt="개선 후 현장 사진"/><small>{r.after.actor || "기존 기록"} · {dateText(r.after.created_at || "")}</small></div>}
       </section>
@@ -625,6 +689,7 @@ function ActionDetail({ focus, info, afterSave, afterDiscard, onClear, initialDr
       <div className="work-source">{!sheet&&source}</div>
       {sheet&&<Surface kind="sheet" title="원본 보기" close={()=>setSheet(false)}>{source}</Surface>}
       <section className="work-editor" aria-label="개선조치 작성 영역">
+        {(actionDirty||planDirty)&&<small className="draft-hint">이 탭에 임시 보관 중 · 새로고침하면 삭제됩니다</small>}
         <EditorTabs pane={pane} dirty={[planDirty,actionDirty]} locked={!!busy} select={v=>{
           setPane(v);onClear?.();if(editor.current)editor.current.scrollTop=0;
         }}/>
@@ -644,16 +709,17 @@ function ActionDetail({ focus, info, afterSave, afterDiscard, onClear, initialDr
             <fieldset disabled={!!busy} className="action-form">
               <h3><ClipboardCheck size={18} />개선조치 기록</h3><label>실제 조치내용<textarea aria-label="실제 조치내용" rows={4} maxLength={6000} value={text} placeholder="어떤 개선을 했는지 구체적으로 작성해 주세요." onChange={e => { setText(e.target.value); setResult(null);setPending(null); }} /></label><label>개선 후 사진 <span className="optional">선택</span></label><PhotoInput enhanced={enhanced} value={photo} disabled={!!busy} onRotate={photo?turn=>rotate(photo,turn,p=>{setPhoto(p);setResult(null);setPending(null);}):undefined} onUpload={f => upload(f, p => { setPhoto(p); setResult(null);setPending(null); })} onChange={p => { onClear?.();setPhoto(p); if (p?.id !== photo?.id) {setResult(null);setPending(null);} }} />
               {result&&<button className="button secondary full reassess-button" disabled={!!busy || !text.trim() || !enhanced && !!photo && !photo.confirmed} onClick={reassess}><Sparkles size={17} />다시 재평가하기</button>}
-              {pending&&<FactQuestions key={pending.draft_id} questions={pending.questions} disabled={!!busy} onConfirm={confirmAfter}/>}<>{result && <div className={`reassessment ${enhanced ? "next-action" : ""}`}><h3>재평가 결과 검토</h3><p>{result.rationale}</p><div className="field-row"><label>빈도<select value={result.p} onChange={e => { const p = +e.target.value; setResult({ ...result, ...calculated(policy, p, result.s) }); }}>{policy.p_levels.map(v => <option key={v.value} value={v.value}>{v.value} · {v.description}</option>)}</select></label><label>강도<select value={result.s} onChange={e => { const s = +e.target.value; setResult({ ...result, ...calculated(policy, result.p, s) }); }}>{policy.s_levels.map(v => <option key={v.value} value={v.value}>{v.value} · {v.description}</option>)}</select></label><Score value={result} /></div><p className="small muted">현장 확인에 따라 값을 조정한 뒤 저장하세요. 완료 처리는 담당자의 확인을 의미합니다.</p></div>}</>
+              {pending&&<FactQuestions key={pending.draft_id} questions={pending.questions} values={answers} onEdit={setAnswers} disabled={!!busy} onConfirm={confirmAfter}/>}<>{result && <div className={`reassessment ${enhanced ? "next-action" : ""}`}><h3>재평가 결과 검토</h3><p>{result.rationale}</p><div className="field-row"><label>빈도<select value={result.p} onChange={e => { const p = +e.target.value; setResult({ ...result, ...calculated(policy, p, result.s) }); }}>{policy.p_levels.map(v => <option key={v.value} value={v.value}>{v.value} · {v.description}</option>)}</select></label><label>강도<select value={result.s} onChange={e => { const s = +e.target.value; setResult({ ...result, ...calculated(policy, result.p, s) }); }}>{policy.s_levels.map(v => <option key={v.value} value={v.value}>{v.value} · {v.description}</option>)}</select></label><Score value={result} /></div><p className="small muted">현장 확인에 따라 값을 조정한 뒤 저장하세요. 완료 처리는 담당자의 확인을 의미합니다.</p></div>}</>
             </fieldset>
           </>}
         </div>
         {(pane!=="조치이력"&&r.status!=="완료"||info)&&<div className="work-save">
           {info}
+          {unapplied&&pane==="개선조치"&&<p role="status" className="draft-hint">선택한 조건을 반영하거나 선택을 해제한 후 저장하세요.</p>}
           {pane!=="조치이력"&&r.status!=="완료"&&(pane==="조치계획"?
             <button className="button secondary full" disabled={!!busy||!planDirty||!planText.trim()||draftChanged} onClick={savePlan}>조치예정으로 저장</button>:policy&&(!result?
             <button className="button secondary full reassess-button" disabled={!!busy || !text.trim() || !enhanced && !!photo && !photo.confirmed} onClick={reassess}><Sparkles size={17} />AI 재평가하기</button>:
-            <div className="button-row"><button className="button secondary" disabled={!!busy || enhanced && !!photo && !photo.confirmed} onClick={() => save(false)}>조치 중으로 저장</button><button className="button primary" disabled={!!busy || enhanced && !!photo && !photo.confirmed} onClick={() => save(true)}><Check size={16} />확인 후 완료</button></div>))}
+            <div className="button-row"><button className="button secondary" disabled={!!busy || unapplied || enhanced && !!photo && !photo.confirmed} onClick={() => save(false)}>조치 중으로 저장</button><button className="button primary" disabled={!!busy || unapplied || enhanced && !!photo && !photo.confirmed} onClick={() => save(true)}><Check size={16} />확인 후 완료</button></div>))}
         </div>}
       </section>
     </div>

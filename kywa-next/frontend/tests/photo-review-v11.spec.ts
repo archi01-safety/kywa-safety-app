@@ -55,7 +55,8 @@ test('slow query shows a loading message and a 503 has its own cause and number'
   let release!:()=>void;const gate=new Promise<void>(r=>release=r);
   await page.route('**/api/assessments?*',async route=>{await gate;await route.fulfill({status:503,json:{detail:'Google 저장소가 일시적으로 응답하지 않습니다. 잠시 후 다시 시도해 주세요.',code:'google_unavailable',request_id:'test-request-v11',retryable:false}});});
   await page.getByRole('button',{name:'목록 새로고침',exact:true}).click();
-  await expect(page.locator('.work-feedback')).toContainText('평가 목록을 불러오는 중입니다');
+  await expect(page.locator('.work-feedback')).toContainText('평가 목록 갱신 중');
+  await expect(page.locator('.quiet-dots')).toBeVisible();
   release();
   await expect(page.locator('.draft-conflict')).toContainText('Google 저장소가 일시적으로 응답하지 않습니다');
   await expect(page.locator('.draft-conflict')).toContainText('test-request-v11');

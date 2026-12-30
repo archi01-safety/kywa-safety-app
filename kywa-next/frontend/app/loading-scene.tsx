@@ -8,8 +8,8 @@ import {
 const scenes = {
   initial: PanelTop, login: BadgeCheck, extend: Hourglass, logout: DoorClosed,
   upload: Images, rotate: Crop, blur: ScanLine, photo: PhotoFrame,
-  analyze: ClipboardList, criteria: Grid2X2, submit: Inbox, list: FolderSearch,
-  overview: ChartColumnIncreasing, plan: CalendarDays, reassess: Columns2,
+  analyze: ScanLine, criteria: Grid2X2, submit: Inbox, list: FolderSearch,
+  overview: ChartColumnIncreasing, plan: CalendarDays, reassess: ClipboardList,
   adjust: SlidersHorizontal, action: ClipboardPenLine, state: Tags,
   queue: FolderOpen, law: Bookmark, summary: FilePenLine, compare: Columns2,
   layout: PanelsTopLeft, excel: Sheet, pdf: BookOpen, hwpx: NotebookText,
@@ -38,6 +38,8 @@ const messages: Record<string, Scene> = {
 };
 
 export function sceneFor(message: string): Scene {
+  if (/^사진 .*속 얼굴/.test(message)) return "blur";
+  if (/^사진 [0-9]+을 준비/.test(message)) return "upload";
   if (/^사진 \d+\/\d+을 준비/.test(message)) return "upload";
   if (/^사진 \d+\/\d+의 얼굴/.test(message)) return "blur";
   return messages[message] ?? "other";
