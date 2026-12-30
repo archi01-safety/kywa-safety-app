@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "organization": "kywa",
+  "version": "v1.6.1",
+  "tag": "kywa/v1.6.1",
+  "source_commit": "5876155f4c29a7642dd1a170d32876a5e2c99a55",
+  "state": "deployed",
+  "site": "https://kywa-safety.onrender.com",
+  "organization_config_sha256": "1377f26bb362e765a57289ea1ea32fa632f24499d4dbd8ef5dce5a98dcb268d1",
+  "policy_version": "KYWA-2026-6LEVEL-v1",
+  "prompt_version": "KYWA-PROMPT-20261116-v3",
+  "prompt_source_sha256": "829efb7dc164929367f4bbb15b2e257274dd9bf1d65e13db2ba3857ba78f8a52",
+  "detailed_risk_profile": "kywa-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "962a44768f04cd3c63e6afa2b01e06ca7800e31ee740c0449ba46a9daf710aad",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "deployment": {
+    "date_kst": "2026-12-30",
+    "service": "srv-dc8fe4navr4c73bj96k0",
+    "id": "dep-dcqce9lg1s2s73ftpgeg",
+    "status": "Live",
+    "region": "Oregon",
+    "method": "specific commit",
+    "auto_deploy": false,
+    "branch": "release/kywa-workspace-v1.5.0",
+    "previous": "dep-dcqc888473hc73ak32j0",
+    "previous_sha": "c35e59bda561570318d4eb7a46a73180c2d60d46"
+  },
+  "verification": {
+    "frontend_unit_passed": 20,
+    "typecheck": true,
+    "production_build": true,
+    "browser": {
+      "passed": 12,
+      "repeat_each": 2,
+      "engine": "Chromium",
+      "suite": "kywa-list.spec.ts",
+      "widths": [
+        320,
+        360,
+        390,
+        768,
+        1024,
+        1440,
+        1920,
+        2560
+      ],
+      "test_data": "synthetic",
+      "trace": "off",
+      "notes": "An initial 2560px card view aria-pressed check failed once. Two full runs passed on the same build."
+    },
+    "production": [
+      "health",
+      "KYWA bootstrap",
+      "served score badge CSS"
+    ],
+    "not_tested": [
+      "physical phone",
+      "live admin data entry",
+      "production report generation"
+    ]
+  }
+}

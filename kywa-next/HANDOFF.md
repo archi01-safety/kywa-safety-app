@@ -1,5 +1,11 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-30 · KYWA Render v1.6.1
+
+- [개선조치·재평가](https://kywa-safety.onrender.com/#actions)의 목록형 및 ‘다른 평가 찾기’에서 카드형과 같은 등급 색상을 사용한다. 넓은 목록은 최초 점수와 개선 후 점수를 비교하고, 좁은 목록은 현재 점수에 ‘최초’ 또는 ‘개선 후’를 표시한다. 등급명은 마우스를 올리거나 화면 읽기 프로그램으로 확인할 수 있다.
+- [KYWA Render 배포](https://dashboard.render.com/web/srv-dc8fe4navr4c73bj96k0/deploys/dep-dcqce9lg1s2s73ftpgeg)에서 `kywa/v1.6.1`의 `5876155f4c29a7642dd1a170d32876a5e2c99a55`가 Live로 전환됐다. GitHub 작업 브랜치는 `release/kywa-workspace-v1.5.0`을 유지한다. 필요시 KYWA만 v1.6.0의 `c35e59bda561570318d4eb7a46a73180c2d60d46`으로 지정 배포한다. 데이터 복원은 필요 없다.
+- [검증 기록](releases/kywa/v1.6.1.json)과 로컬 합성 자료 화면 `local-data/kywa-v1.6.1/`을 참조한다. 최초 2560px 카드형 선택 상태 확인이 한 차례 실패했고 동일 빌드에서 두 차례 전체 목록 검사를 통과했다. 운영 주소에서 상태, 기관 설정과 신규 배지 스타일 제공을 확인했다. 평가 기준·데이터·다른 기관·AX·Netlify는 변경하지 않았다.
+
 ## 2026-12-30 · KYWA Render v1.6.0
 
 - [KYWA 개선조치·재평가](https://kywa-safety.onrender.com/#actions)에서 ‘위험요인 목록’은 보던 카드나 행으로 돌아간다. ‘다른 평가 찾기’는 상세 화면을 유지하며 다른 건을 찾는다. 보기 방식만 브라우저에 기억한다. 임시 조치와 사진은 같은 탭에서만 유지하므로 새로고침·홈 초기화·로그아웃·탭 종료 전 저장한다.
