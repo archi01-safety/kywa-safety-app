@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "organization": "kywa",
+  "version": "v1.6.0",
+  "tag": "kywa/v1.6.0",
+  "source_commit": "c35e59bda561570318d4eb7a46a73180c2d60d46",
+  "state": "deployed",
+  "site": "https://kywa-safety.onrender.com",
+  "organization_config_sha256": "1377f26bb362e765a57289ea1ea32fa632f24499d4dbd8ef5dce5a98dcb268d1",
+  "policy_version": "KYWA-2026-6LEVEL-v1",
+  "prompt_version": "KYWA-PROMPT-20261116-v3",
+  "prompt_source_sha256": "829efb7dc164929367f4bbb15b2e257274dd9bf1d65e13db2ba3857ba78f8a52",
+  "detailed_risk_profile": "kywa-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "962a44768f04cd3c63e6afa2b01e06ca7800e31ee740c0449ba46a9daf710aad",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "deployment": {
+    "date_kst": "2026-12-30",
+    "service": "srv-dc8fe4navr4c73bj96k0",
+    "id": "dep-dcqc888473hc73ak32j0",
+    "status": "Live",
+    "region": "Oregon",
+    "method": "specific commit",
+    "auto_deploy": false,
+    "branch": "release/kywa-workspace-v1.5.0",
+    "previous": "dep-dcqb3so473hc73agdg3g",
+    "previous_sha": "dd1682b0ff5595d39922b55c0a3dbfeaade53db1"
+  },
+  "verification": {
+    "backend_passed": 485,
+    "frontend_unit_passed": 20,
+    "typecheck": true,
+    "production_build": true,
+    "browser": {
+      "passed": 53,
+      "skipped": 8,
+      "engine": "Chromium",
+      "widths": [
+        360,
+        390,
+        768,
+        1024,
+        1440,
+        1920,
+        2560
+      ],
+      "test_data": "synthetic",
+      "trace": "off"
+    },
+    "demo_downloads": [
+      "XLSX cells and pictures",
+      "PDF pages, text and pictures",
+      "HWPX ZIP, paragraphs and pictures",
+      "12 facility records and 8 keyword matches",
+      "409 for stale selection"
+    ],
+    "production_api": [
+      "health",
+      "admin session",
+      "overview",
+      "list",
+      "filtered list",
+      "history",
+      "original photo",
+      "logout"
+    ],
+    "not_tested": [
+      "physical phone keyboard",
+      "native Hangul editor",
+      "physical print",
+      "production writes",
+      "production report generation"
+    ]
+  },
+  "checklist": "v1.6.0.ko.md"
+}
