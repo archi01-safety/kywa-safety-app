@@ -45,6 +45,13 @@ const emptyFilters: Filters = { facility: "", department: "", status: "", start:
 function dateText(value: string) { const d = new Date(value); return Number.isNaN(+d) ? value : d.toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" }); }
 function Badge({ value, tone = -1 }: { value: string; tone?: number }) { return <span className={`badge tone-${tone} ${value === "완료" ? "done" : value === "조치 중" ? "progress" : value==="조치예정"?"planned":""}`}>{value === "완료" && <Check size={12} />}{value==="완료"?"조치완료":value==="조치 중"?"조치중":value}</span>; }
 function Score({ value }: { value: Risk }) { return <span className="score"><strong>{value.score}</strong><span>점</span><Badge value={value.grade} tone={value.tone} /></span>; }
+function RowScore({ label, value }: { label: string; value: Risk }) {
+  return <span className="row-score-step" title={label+" "+value.score+"점 · "+value.grade}>
+    <span>{label}</span>
+    <Badge value={value.score+"점"} tone={value.tone} />
+    <span className="sr-only">{value.grade}</span>
+  </span>;
+}
 function Empty({ children }: { children: React.ReactNode }) { return <div className="empty"><ClipboardCheck size={32} /><p>{children}</p></div>; }
 
 export default function Home() {
@@ -431,7 +438,10 @@ export default function Home() {
               <span className="row-status"><Badge value={r.status}/>{dirtyIds.includes(r.id)&&<small className="writing">작성 중</small>}</span>
               <span className="row-site">{r.facility}<small>{r.department}</small></span>
               <span className="row-summary">{r.before.scenario}</span>
-              <span className="row-score"><span>최초 {r.before.score}점</span><span>개선 후 {r.after?r.after.score+"점":"—"}</span><b>{(r.after||r.before).score}점</b></span>
+              <span className="row-score">
+                <RowScore label="최초" value={r.before}/>
+                {r.after && <><ArrowRight size={14} aria-hidden="true"/><RowScore label="개선 후" value={r.after}/></>}
+              </span>
               <span className="record-date">{dateText(r.created_at)}</span>
             </div>:<><div><span className="facility-tag">{r.facility}</span><Badge value={r.status}/>
               {dirtyIds.includes(r.id)&&<small className="writing">작성 중</small>}
