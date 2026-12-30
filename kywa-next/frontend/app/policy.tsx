@@ -17,8 +17,8 @@ export function calculated(policy: Policy, p: number, s: number) {
   const grade = policy.grades.find(g => g.name === cell.grade)!;
   return {...cell, tone: grade.tone, urgent: grade.urgent};
 }
-export function Criteria({policy}: {policy: Policy}) {
-  return <details className="policy-details"><summary>적용 평가 기준 · {policy.version}</summary>
+export function Criteria({policy,expanded}: {policy: Policy; expanded?:boolean}) {
+  return <details open={expanded} className="policy-details"><summary>적용 평가 기준 · {policy.version}</summary>
     <p>{policy.method === "product" ? "점수 = 빈도 × 강도" : "기관별 위험도 매트릭스 적용"}</p>
     <p>빈도: {policy.p_levels.map(x => `${x.value} ${x.description}`).join(" / ")}</p>
     <p>강도: {policy.s_levels.map(x => `${x.value} ${x.description}`).join(" / ")}</p>

@@ -40,7 +40,7 @@ test('design scope, responsive screens and color-only partner geometry', async (
   await expect(page.locator('.evaluation-row')).toHaveCount(1);
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.locator('.submit-bar .primary').click();
-  await expect(page.locator('.progress-dialog [role="status"]')).toContainText('1건을 제출했습니다');
+  await expect(page.locator('.work-toast [role="status"], .progress-dialog [role="status"]')).toContainText('1건을 제출했습니다');
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.getByRole('button',{name:'개선조치 · 재평가',exact:true}).click();
   await page.getByRole('button',{name:'관리자로 체험하기',exact:true}).click();

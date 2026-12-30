@@ -4,6 +4,7 @@ import './globals.css';
 import './themes.css';
 import './premium.css';
 import './workspace.css';
+import './focus.css';
 export const metadata: Metadata = { title: "안전관리 | AI 위험성평가", description: "현장의 발견을 안전한 변화로. 위험성평가 시스템." };
 const initializeTheme = `try{var t=localStorage.getItem(${JSON.stringify(themeStorageKey)});document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}`;
 export default function RootLayout({ children }: { children: React.ReactNode }) {

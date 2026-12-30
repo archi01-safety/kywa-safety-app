@@ -36,11 +36,12 @@ test('same photo box accepts a second drop, order, limit and plan without reasse
   await expect(page.locator('.detail-photos img')).toHaveCount(2);
   await expect(page.getByText('개선 후 사진은 최대 1장 등록할 수 있습니다.',{exact:false})).toBeVisible();
   let reassessments=0;page.on('request',request=>{if(request.url().endsWith('/reassess'))reassessments++;});
+  await page.getByRole('tab',{name:'조치계획'}).click();
   await page.getByLabel('조치계획 내용',{exact:true}).fill('다음 점검일까지 배선을 정리할 예정입니다.');
   await page.getByLabel('조치 예정일',{exact:true}).fill('2026-12-01');
   await page.getByRole('button',{name:'조치예정으로 저장',exact:true}).click();
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.locator('.detail-heading')).toContainText('조치예정');
+  await expect(page.locator('.work-summary')).toContainText('조치예정');
   expect(reassessments).toBe(0);
   await page.screenshot({path:info.outputPath('photo-plan.png'),fullPage:true});
 });
@@ -54,9 +55,9 @@ test('slow query shows a loading message and a 503 has its own cause and number'
   let release!:()=>void;const gate=new Promise<void>(r=>release=r);
   await page.route('**/api/assessments?*',async route=>{await gate;await route.fulfill({status:503,json:{detail:'Google 저장소가 일시적으로 응답하지 않습니다. 잠시 후 다시 시도해 주세요.',code:'google_unavailable',request_id:'test-request-v11',retryable:false}});});
   await page.getByRole('button',{name:'목록 새로고침',exact:true}).click();
-  await expect(page.getByRole('dialog')).toContainText('평가 목록을 불러오는 중입니다');
+  await expect(page.locator('.work-feedback')).toContainText('평가 목록을 불러오는 중입니다');
   release();
-  await expect(page.getByRole('dialog')).toContainText('Google 저장소가 일시적으로 응답하지 않습니다');
-  await expect(page.getByRole('dialog')).toContainText('test-request-v11');
-  await expect(page.getByRole('dialog')).not.toContainText('입력 내용을 확인해 주세요. (503)');
+  await expect(page.locator('.draft-conflict')).toContainText('Google 저장소가 일시적으로 응답하지 않습니다');
+  await expect(page.locator('.draft-conflict')).toContainText('test-request-v11');
+  await expect(page.locator('.draft-conflict')).not.toContainText('입력 내용을 확인해 주세요. (503)');
 });

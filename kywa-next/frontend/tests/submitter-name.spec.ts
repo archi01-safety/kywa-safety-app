@@ -48,7 +48,7 @@ test('name preview, required gating, IME, private requests and admin displays', 
   const location = `성명검사-${info.project.name}-${Date.now()}`;
   await page.locator('.evaluation-row').getByLabel('장소',{exact:true}).fill(location);
   await submit.click();
-  await expect(page.locator('.progress-dialog [role="status"]')).toContainText('1건을 제출했습니다');
+  await expect(page.locator('.work-toast [role="status"], .progress-dialog [role="status"]')).toContainText('1건을 제출했습니다');
   await expect(input).toHaveValue('');
   await expect(input).toHaveAttribute('aria-invalid','false');
   const analysisRequests = requests.filter(r => new URL(r.url).pathname === '/api/analyses');
