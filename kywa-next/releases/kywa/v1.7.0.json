@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "organization": "kywa",
+  "version": "v1.7.0",
+  "tag": "kywa/v1.7.0",
+  "source_commit": "742f3df8197138eafbf50bb8d0691ed1f33d5123",
+  "state": "deployed",
+  "site": "https://kywa-safety.onrender.com",
+  "organization_config_sha256": "1377f26bb362e765a57289ea1ea32fa632f24499d4dbd8ef5dce5a98dcb268d1",
+  "policy_version": "KYWA-2026-6LEVEL-v1",
+  "prompt_version": "KYWA-PROMPT-20261116-v3",
+  "prompt_source_sha256": "829efb7dc164929367f4bbb15b2e257274dd9bf1d65e13db2ba3857ba78f8a52",
+  "detailed_risk_profile": "kywa-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "962a44768f04cd3c63e6afa2b01e06ca7800e31ee740c0449ba46a9daf710aad",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "No schema changes. Retain all photos, assessments, journal entries and history.",
+  "deployment": {
+    "service_id": "srv-dc8fe4navr4c73bj96k0",
+    "id": "dep-dcqtn32jnfac738l60og",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "742f3df8197138eafbf50bb8d0691ed1f33d5123",
+    "source_branch": "perf/ayf-concurrent-v1.7",
+    "checked_at": "2026-12-31T13:37:33+09:00",
+    "previous": "dep-dcqqhubrjlhs7395p970",
+    "previous_sha": "cd67ab69536b33f6fd41841de95f835dc3959b20"
+  },
+  "verification": {
+    "backend_passed": 503,
+    "production": "Live revision, real photo analysis on synthetic image, health, administrator login, policy, settings, dashboard and list, filters/history when populated, logout. No evaluation submitted in production.",
+    "browser": "Desktop and mobile viewport tests with isolated data.",
+    "load_test": "See CONCURRENT-PRACTICE.ko.md for AYF synthetic rehearsal and limitations."
+  },
+  "previous_version": "v1.6.2",
+  "rollback": "Redeploy deployment.previous_sha only on this service. Preserve existing settings and Google data, let users finish active jobs first.",
+  "changes": [
+    "Bounded FIFO for initial assessments and reassessments, photo preparation and recovery, draft budgets and cancellation.",
+    "Reduce Sheets memory and lock contention, pace writes and preserve account/session checks."
+  ]
+}

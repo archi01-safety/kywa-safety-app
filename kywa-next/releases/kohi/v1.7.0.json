@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "organization": "kohi",
+  "version": "v1.7.0",
+  "tag": "kohi/v1.7.0",
+  "source_commit": "742f3df8197138eafbf50bb8d0691ed1f33d5123",
+  "state": "deployed",
+  "site": "https://kohi-safety.onrender.com",
+  "organization_config_sha256": "9f44d2e15d63ceb07486e54b74a856e49afc370226964aafcb40204efc522a7c",
+  "policy_version": "KOHI-2026-v1",
+  "prompt_version": "KOHI-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "kohi-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "c3f879cd5a1997150bd597e1ef66ac394d258431962f9f24e462d9173577c68b",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "No schema changes. Retain all photos, assessments, journal entries and history.",
+  "previous_version": "v1.6.1",
+  "changes": [
+    "Bounded FIFO for initial assessments and reassessments, photo preparation and recovery, draft budgets and cancellation.",
+    "Reduce Sheets memory and lock contention, pace writes and preserve account/session checks."
+  ],
+  "deployment": {
+    "service_id": "srv-dc8g086q1p3s7381d780",
+    "id": "dep-dcqtt4ajnfac738lp4tg",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "742f3df8197138eafbf50bb8d0691ed1f33d5123",
+    "source_branch": "perf/ayf-concurrent-v1.7",
+    "checked_at": "2026-12-31T13:50:22+09:00",
+    "previous": "dep-dcqqk6dg1s2s7395nop0",
+    "previous_sha": "ab54c65698e102604a306ff1fe333d6ec7639002"
+  },
+  "verification": {
+    "backend_passed": 503,
+    "production": "Live revision, real photo analysis on synthetic image, health, administrator login, policy, settings, dashboard and list, filters/history when populated, logout. No evaluation submitted in production.",
+    "browser": "Desktop and mobile viewport tests with isolated data.",
+    "load_test": "See CONCURRENT-PRACTICE.ko.md for AYF synthetic rehearsal and limitations."
+  },
+  "netlify_entry": {
+    "site": "https://kohi-safety.netlify.app/",
+    "render_url": "https://kohi-safety.onrender.com/#inspect",
+    "health_url": "https://kohi-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d2f4484ef73addc0d12",
+    "version": "kohi-entry/v0.3.1"
+  },
+  "rollback": "Redeploy deployment.previous_sha only on this service. Preserve existing settings and Google data, let users finish active jobs first."
+}

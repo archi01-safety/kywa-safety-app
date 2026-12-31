@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "organization": "fowi",
+  "version": "v1.7.0",
+  "tag": "fowi/v1.7.0",
+  "source_commit": "742f3df8197138eafbf50bb8d0691ed1f33d5123",
+  "state": "deployed",
+  "site": "https://fowi-safety.onrender.com",
+  "organization_config_sha256": "b7f4f5846b462e7180e5392846011277614376126367aab69400a258b8fd1410",
+  "policy_version": "FOWI-2026-v1",
+  "prompt_version": "FOWI-PROMPT-20261116-v3",
+  "prompt_source_sha256": "421ca50e20a5075d698c05a9109e8f76c54a882d0d12c1af3c95d587c43df80c",
+  "detailed_risk_profile": "fowi-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "9f87c62b0b0501be24bbf13ac025029e063094c639d1bc26c629700ef982f185",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "No schema changes. Retain all photos, assessments, journal entries and history.",
+  "previous_version": "v1.6.1",
+  "changes": [
+    "Bounded FIFO for initial assessments and reassessments, photo preparation and recovery, draft budgets and cancellation.",
+    "Reduce Sheets memory and lock contention, pace writes and preserve account/session checks."
+  ],
+  "deployment": {
+    "service_id": "srv-dc8fiaq9lscs7384b62g",
+    "id": "dep-dcqto7ijnfac738l9rtg",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "742f3df8197138eafbf50bb8d0691ed1f33d5123",
+    "source_branch": "perf/ayf-concurrent-v1.7",
+    "checked_at": "2026-12-31T13:40:23+09:00",
+    "previous": "dep-dcqqjbg473hc73bt9gi0",
+    "previous_sha": "ab54c65698e102604a306ff1fe333d6ec7639002"
+  },
+  "verification": {
+    "backend_passed": 503,
+    "production": "Live revision, real photo analysis on synthetic image, health, administrator login, policy, settings, dashboard and list, filters/history when populated, logout. No evaluation submitted in production.",
+    "browser": "Desktop and mobile viewport tests with isolated data.",
+    "load_test": "See CONCURRENT-PRACTICE.ko.md for AYF synthetic rehearsal and limitations."
+  },
+  "netlify_entry": {
+    "site": "https://fowi-safety.netlify.app/",
+    "render_url": "https://fowi-safety.onrender.com/#inspect",
+    "health_url": "https://fowi-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d1bcf6533f84a46f9bc",
+    "version": "fowi-entry/v0.3.1"
+  },
+  "rollback": "Redeploy deployment.previous_sha only on this service. Preserve existing settings and Google data, let users finish active jobs first."
+}

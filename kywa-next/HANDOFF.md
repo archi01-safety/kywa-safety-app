@@ -1,5 +1,23 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-31 · 동시 실습 개선 v1.7.0
+
+- 사진 등록이 겹쳐도 잠시 기다리고, 최초 분석과 재평가는 접수 순서대로 두 건씩 진행한다. 작업별 대기·진행·취소와 같은 탭에서 새로고침 후 작업 복귀를 지원한다.
+- 시트 라이브러리의 대형 예시 생성과 불필요한 서식 조회를 줄였다. 새 로그인 기록과 평가 저장을 분리하고, 시트 호출이 집중되면 쓰기 잠금을 잡기 전에 기다린다.
+- [동시 실습 절차와 측정 조건](CONCURRENT-PRACTICE.ko.md) · [소스](https://github.com/archi01-safety/kywa-safety-app/commit/742f3df8197138eafbf50bb8d0691ed1f33d5123) · perf/ayf-concurrent-v1.7
+- 운영 데이터·평가 기준·주소와 환경변수는 유지한다. Netlify, AX와 Actions는 변경하지 않았다. 기관별 Render 수동 배포 시 기존 작업을 마친 후 기록한 커밋을 사용한다. 복구는 같은 기관의 직전 커밋만 재배포한다. 메모리의 미제출 작업은 다시 분석할 수 있다.
+
+| 기관 | 릴리스 | Render | 복구 |
+|---|---|---|---|
+| [AYF](https://ayf-safety.onrender.com) | [v1.7.0](releases/ayf/v1.7.0.json) | [Live](https://dashboard.render.com/web/srv-dc8f0tec6qcc73eqskn0/deploys/dep-dcqtlv1ksfps73a9p84g) | v1.6.1 · ab54c656 |
+| [KYWA](https://kywa-safety.onrender.com) | [v1.7.0](releases/kywa/v1.7.0.json) | [Live](https://dashboard.render.com/web/srv-dc8fe4navr4c73bj96k0/deploys/dep-dcqtn32jnfac738l60og) | v1.6.2 · cd67ab69 |
+| [FOWI](https://fowi-safety.onrender.com) | [v1.7.0](releases/fowi/v1.7.0.json) | [Live](https://dashboard.render.com/web/srv-dc8fiaq9lscs7384b62g/deploys/dep-dcqto7ijnfac738l9rtg) | v1.6.1 · ab54c656 |
+| [KHIDI](https://khidi-safety.onrender.com) | [v1.7.0](releases/khidi/v1.7.0.json) | [Live](https://dashboard.render.com/web/srv-dc8fm6qfngtc738tfuv0/deploys/dep-dcqtpif40ujc73c3sla0) | v1.6.1 · ab54c656 |
+| [KNPS](https://knps-safety.onrender.com) | [v1.7.0](releases/knps/v1.7.0.json) | [Live](https://dashboard.render.com/web/srv-dc8fq77avr4c73bkb5tg/deploys/dep-dcqtqn942hec73cs657g) | v1.6.1 · ab54c656 |
+| [KNF](https://knf-safety.onrender.com) | [v1.7.0](releases/knf/v1.7.0.json) | [Live](https://dashboard.render.com/web/srv-dc8ftdafngtc738u3e2g/deploys/dep-dcqts0p42hec73csa120) | v1.6.1 · ab54c656 |
+| [KOHI](https://kohi-safety.onrender.com) | [v1.7.0](releases/kohi/v1.7.0.json) | [Live](https://dashboard.render.com/web/srv-dc8g086q1p3s7381d780/deploys/dep-dcqtt4ajnfac738lp4tg) | v1.6.1 · ab54c656 |
+| [CAYF](https://cayf-safety.onrender.com) | [v1.7.0](releases/cayf/v1.7.0.json) | [Live](https://dashboard.render.com/web/srv-dc8g35ifngtc738ulbog/deploys/dep-dcqtu79ksfps73aalk1g) | v1.6.1 · ab54c656 |
+
 ## 2026-12-31 · 협력기관 7곳 v1.6.1 및 KYWA v1.6.2
 
 - 협력기관 7곳에 KYWA의 개선조치·재평가 화면을 적용했다. 카드와 목록을 전환하고, 상세에서 목록으로 돌아오거나 작성 중인 초안을 복원할 수 있다. 작업별 진행 표시와 기관별 등급에 따른 점수 배지를 적용했다. 검색 결과는 사용자가 원할 때 보고서로 전달한다.

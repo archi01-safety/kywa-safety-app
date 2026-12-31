@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "organization": "cayf",
+  "version": "v1.7.0",
+  "tag": "cayf/v1.7.0",
+  "source_commit": "742f3df8197138eafbf50bb8d0691ed1f33d5123",
+  "state": "deployed",
+  "site": "https://cayf-safety.onrender.com",
+  "organization_config_sha256": "0d883a3582aba7a8e0fa697ab2eefab89c86aed2e5bcfccf222c37d3a3302850",
+  "policy_version": "CAYF-2026-v1",
+  "prompt_version": "CAYF-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "cayf-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "1ba10b256c0c41b7ab79cc1e8e5e316afcb4600b2ac0f45a1d73874ce1d09cfc",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "No schema changes. Retain all photos, assessments, journal entries and history.",
+  "previous_version": "v1.6.1",
+  "changes": [
+    "Bounded FIFO for initial assessments and reassessments, photo preparation and recovery, draft budgets and cancellation.",
+    "Reduce Sheets memory and lock contention, pace writes and preserve account/session checks."
+  ],
+  "deployment": {
+    "service_id": "srv-dc8g35ifngtc738ulbog",
+    "id": "dep-dcqtu79ksfps73aalk1g",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "742f3df8197138eafbf50bb8d0691ed1f33d5123",
+    "source_branch": "perf/ayf-concurrent-v1.7",
+    "checked_at": "2026-12-31T13:52:49+09:00",
+    "previous": "dep-dcqqk2gae00c738pon1g",
+    "previous_sha": "ab54c65698e102604a306ff1fe333d6ec7639002"
+  },
+  "verification": {
+    "backend_passed": 503,
+    "production": "Live revision, real photo analysis on synthetic image, health, administrator login, policy, settings, dashboard and list, filters/history when populated, logout. No evaluation submitted in production.",
+    "browser": "Desktop and mobile viewport tests with isolated data.",
+    "load_test": "See CONCURRENT-PRACTICE.ko.md for AYF synthetic rehearsal and limitations."
+  },
+  "netlify_entry": {
+    "site": "https://cayf-safety.netlify.app/",
+    "render_url": "https://cayf-safety.onrender.com/#inspect",
+    "health_url": "https://cayf-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d2f0929c1d7eaf3c3e2",
+    "version": "cayf-entry/v0.3.1"
+  },
+  "rollback": "Redeploy deployment.previous_sha only on this service. Preserve existing settings and Google data, let users finish active jobs first."
+}
