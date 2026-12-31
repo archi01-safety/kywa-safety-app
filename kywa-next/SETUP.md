@@ -1,5 +1,29 @@
 # 새 PC에서 작업 이어가기
 
+## 2026-12-31 · KYWA Render 저장 복구 v1.8.0
+
+최신 KYWA Render 작업은 `perf/kywa-save-v1.8` 브랜치와 [인수인계서](HANDOFF.md)를 확인한다. 기존 Render 운영 설정을 유지하고 환경변수를 추가하지 않는다. [동시 저장 시험과 복구](SAVE-RECOVERY.ko.md)에 운영 적용 조건과 제약을 정리했다.
+
+로컬 개발 환경 준비 후 kywa-next에서 다음 검사를 수행한다. 브라우저 시험은 로컬 전용 모의 서버와 테스트 파일을 사용한다.
+
+```powershell
+python -m pytest -q -o addopts=''
+$env:KYWA_TEST_PYTHON = (Get-Command python).Source
+Push-Location frontend
+try {
+    npm.cmd run test:unit
+    npm.cmd run typecheck
+    npm.cmd run build
+    $env:SAVE_REHEARSAL = "1"
+    npx.cmd playwright test save-recovery.spec.ts workflow.spec.ts analysis-queue.spec.ts --trace off
+} finally {
+    Remove-Item Env:SAVE_REHEARSAL -ErrorAction SilentlyContinue
+    Pop-Location
+}
+```
+
+실제 Google 연동 부하 시험은 운영 저장소와 분리한 합성 데이터 전용 환경을 사용한다. 위 로컬 검사만 실행하면 외부 연동 성능은 측정되지 않는다.
+
 ## 2026-11-16 v1.3 재개 기준
 
 HANDOFF.md 맨 위와 LEGAL-RISK-ROTATION-V1.3.ko.md를 따른다. 검증된8개기관의 내부 세부 판정 기본값은 true이며 담당자 회신을 필수로 기다리지 않는다. 기존 .env에서 false로 고정한 경우 의도한 복구 설정인지 확인한다. 과거 점수는 일괄 재계산하지 않는다. backend/risk_profiles/의 JSON을 소스/AX패키지에 반드시 포함한다. 공개 탭 일반20열/AYF18열은 그대로다. 아래v1.2의 false 유지 안내는 당시 이력이다.
