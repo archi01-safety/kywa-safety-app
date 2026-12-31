@@ -1,8 +1,14 @@
 # 새 PC에서 작업 이어가기
 
+## 2026-12-31 · KYWA Render v1.9.0
+
+- 현재 KYWA 운영 기준은 `perf/kywa-analysis-v1.9` 브랜치의 태그 `kywa/v1.9.0`, 커밋 `95818cf`다. [배포 기록](releases/kywa/v1.9.0.json)의 `source_commit`을 확인한다. 커밋 `77cc964`는 상한 4개 비교용이다. Render 수동 배포 시 KYWA의 `Deploy a specific commit`으로 운영 커밋 전체를 지정한다.
+- 추가 설정과 시트 이관은 없다. 운영 주소와 KYWA 기관 설정이 모두 일치하는 경우에만 [동시 분석·집계 개선](CONCURRENT-PRACTICE.ko.md)을 사용한다. 서버를 여러 프로세스로 늘리지 않는다. 운영 확인은 `/healthz`, `/api/bootstrap`의 기관과 `analysis_ceiling=3`, 공개 집계의 총계·시설별·분류별 합계를 대조한다.
+- 이상이 있으면 새 접수와 진행 중 작업을 확인해 저장과 복구를 먼저 마친다. 이전 안정판은 `kywa/v1.8.0`의 `1f5e2e0a6eaf4ce57e45cde870fd7d678398c141`이다. KYWA에만 해당 소스를 다시 배포하고 동일한 환경변수와 세션 키, 새 제출·사진·조치 이력을 보존한다. 메모리에만 남은 분석은 배포 전에 마무리한다. 시험 전 시트를 운영표 위에 덮어쓰지 않는다.
+
 ## 2026-12-31 · KYWA Render 저장 복구 v1.8.0
 
-최신 KYWA Render 작업은 `perf/kywa-save-v1.8` 브랜치와 [인수인계서](HANDOFF.md)를 확인한다. 기존 Render 운영 설정을 유지하고 환경변수를 추가하지 않는다. [동시 저장 시험과 복구](SAVE-RECOVERY.ko.md)에 운영 적용 조건과 제약을 정리했다.
+v1.8.0 작업은 `perf/kywa-save-v1.8` 브랜치와 [인수인계서](HANDOFF.md)를 확인한다. 기존 Render 운영 설정을 유지하고 환경변수를 추가하지 않는다. [동시 저장 시험과 복구](SAVE-RECOVERY.ko.md)에 운영 적용 조건과 제약을 정리했다.
 
 로컬 개발 환경 준비 후 kywa-next에서 다음 검사를 수행한다. 브라우저 시험은 로컬 전용 모의 서버와 테스트 파일을 사용한다.
 

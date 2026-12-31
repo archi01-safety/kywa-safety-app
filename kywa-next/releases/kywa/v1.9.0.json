@@ -1,0 +1,214 @@
+{
+  "format": 1,
+  "organization": "kywa",
+  "version": "v1.9.0",
+  "tag": "kywa/v1.9.0",
+  "source_commit": "95818cf443ebbbec1aa6f59f12cb0c5f5892ce93",
+  "state": "deployed",
+  "site": "https://kywa-safety.onrender.com",
+  "organization_config_sha256": "1377f26bb362e765a57289ea1ea32fa632f24499d4dbd8ef5dce5a98dcb268d1",
+  "policy_version": "KYWA-2026-6LEVEL-v1",
+  "prompt_version": "KYWA-PROMPT-20261116-v3",
+  "prompt_source_sha256": "829efb7dc164929367f4bbb15b2e257274dd9bf1d65e13db2ba3857ba78f8a52",
+  "detailed_risk_profile": "kywa-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "962a44768f04cd3c63e6afa2b01e06ca7800e31ee740c0449ba46a9daf710aad",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "Keep 20 columns, receipt metadata, new rows, photos and history. No schema change.",
+  "deployment": {
+    "service_id": "srv-dc8fe4navr4c73bj96k0",
+    "id": "dep-dcr0e1rtqb8s738057pg",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "95818cf443ebbbec1aa6f59f12cb0c5f5892ce93",
+    "source_branch": "perf/kywa-analysis-v1.9",
+    "checked_at": "2026-12-31T16:42:02+09:00",
+    "previous": "dep-dcr0chqvcj2c739rvusg",
+    "previous_sha": "77cc9640c66a9d827795eb8b60b9cc9f7236a25a",
+    "prior_stable_sha": "1f5e2e0a6eaf4ce57e45cde870fd7d678398c141"
+  },
+  "verification": {
+    "backend_passed": 539,
+    "web_unit_passed": 20,
+    "web_typecheck": true,
+    "web_build": true,
+    "playwright_desktop_mobile_passed": 6,
+    "production": "KYWA Render free service. One warm run per ceiling. Ten independent HTTPS sessions per run with the same set of 20 synthetic JPEGs, live Gemini analysis, protected prepare, real Drive and Sheets writes, targeted cleanup.",
+    "load_test": "SAVE-RECOVERY.ko.md#kywa-v19",
+    "selected_ceiling": 3,
+    "rationale_ko": "세 설정 모두 10건이 첫 제출에 성공했다. 3개에서는 사진 등록부터 마지막 저장까지 78.642초로 2개보다 13.613초 빨랐다. 대시보드 최장 응답은 0.397초로 세 설정 중 가장 짧았다. 4개에서 전체 시간이 6.160초 더 줄었지만 저장 시간 중앙값이 20.569초에서 23.893초로 늘었다. 1초를 넘긴 저장 진행 조회가 3개에서는 55회 중 1회, 4개에서는 59회 중 9회였다. 분석과 저장 중의 응답성을 우선해 3개로 정했다. 다만 3개의 홈 HTML 응답은 한 번 2.818초가 걸려 세 설정 중 가장 길었다.",
+    "results": [
+      {
+        "ceiling": 2,
+        "observed_max": 2,
+        "source": "8ea144c6e2f1d17aadf4581ff78d6d21bd17460b",
+        "deployment": "dep-dcr095ks728c73ejvmvg",
+        "start_kst": "2026-12-31T16:32:14.433+09:00",
+        "end_kst": "2026-12-31T16:33:46.697+09:00",
+        "sessions": 10,
+        "submitted": 10,
+        "within_120s": 10,
+        "http_and_transport_errors": {},
+        "seconds": {
+          "last_submission_from_upload": 92.255,
+          "last_submission_from_analysis": 86.995,
+          "last_analysis_response_from_analysis": 65.258,
+          "maximum_queue_wait": 54.995,
+          "upload_all": 5.26,
+          "storage_maximum": 24.695,
+          "dashboard": {
+            "n": 16,
+            "med": 0.217,
+            "p95": 0.863,
+            "max": 0.863,
+            "over1": 0
+          },
+          "home": {
+            "n": 16,
+            "med": 0.158,
+            "p95": 1.118,
+            "max": 1.118,
+            "over1": 2
+          },
+          "bootstrap": {
+            "n": 16,
+            "med": 0.179,
+            "p95": 0.802,
+            "max": 0.802,
+            "over1": 0
+          }
+        },
+        "cleanup": {
+          "verified_preexisting_records": 132,
+          "before_after_identical": true,
+          "verified_synthetic_rows_removed": 10,
+          "synthetic_drive_photos_trashed": 20
+        },
+        "save_progress": {
+          "samples": 52,
+          "over_1s": 1
+        }
+      },
+      {
+        "ceiling": 3,
+        "observed_max": 3,
+        "source": "95818cf443ebbbec1aa6f59f12cb0c5f5892ce93",
+        "deployment": "dep-dcr0b16i0phs73c1jeqg",
+        "start_kst": "2026-12-31T16:35:49.164+09:00",
+        "end_kst": "2026-12-31T16:37:07.826+09:00",
+        "sessions": 10,
+        "submitted": 10,
+        "within_120s": 10,
+        "http_and_transport_errors": {},
+        "seconds": {
+          "last_submission_from_upload": 78.642,
+          "last_submission_from_analysis": 73.05,
+          "last_analysis_response_from_analysis": 56.975,
+          "maximum_queue_wait": 44.703,
+          "upload_all": 5.592,
+          "storage_maximum": 26.508,
+          "dashboard": {
+            "n": 14,
+            "med": 0.197,
+            "p95": 0.397,
+            "max": 0.397,
+            "over1": 0
+          },
+          "home": {
+            "n": 14,
+            "med": 0.21,
+            "p95": 2.818,
+            "max": 2.818,
+            "over1": 3
+          },
+          "bootstrap": {
+            "n": 14,
+            "med": 0.148,
+            "p95": 0.295,
+            "max": 0.295,
+            "over1": 0
+          }
+        },
+        "cleanup": {
+          "verified_preexisting_records": 132,
+          "before_after_identical": true,
+          "verified_synthetic_rows_removed": 10,
+          "synthetic_drive_photos_trashed": 20
+        },
+        "save_progress": {
+          "samples": 55,
+          "over_1s": 1
+        }
+      },
+      {
+        "ceiling": 4,
+        "observed_max": 4,
+        "source": "77cc9640c66a9d827795eb8b60b9cc9f7236a25a",
+        "deployment": "dep-dcr0chqvcj2c739rvusg",
+        "start_kst": "2026-12-31T16:38:51.439+09:00",
+        "end_kst": "2026-12-31T16:40:03.939+09:00",
+        "sessions": 10,
+        "submitted": 10,
+        "within_120s": 10,
+        "http_and_transport_errors": {},
+        "seconds": {
+          "last_submission_from_upload": 72.482,
+          "last_submission_from_analysis": 67.542,
+          "last_analysis_response_from_analysis": 45.553,
+          "maximum_queue_wait": 31.898,
+          "upload_all": 4.94,
+          "storage_maximum": 27.347,
+          "dashboard": {
+            "n": 13,
+            "med": 0.192,
+            "p95": 0.927,
+            "max": 0.927,
+            "over1": 0
+          },
+          "home": {
+            "n": 13,
+            "med": 0.174,
+            "p95": 1.686,
+            "max": 1.686,
+            "over1": 3
+          },
+          "bootstrap": {
+            "n": 13,
+            "med": 0.178,
+            "p95": 0.475,
+            "max": 0.475,
+            "over1": 0
+          }
+        },
+        "cleanup": {
+          "verified_preexisting_records": 132,
+          "before_after_identical": true,
+          "verified_synthetic_rows_removed": 10,
+          "synthetic_drive_photos_trashed": 20
+        },
+        "save_progress": {
+          "samples": 59,
+          "over_1s": 9
+        }
+      }
+    ],
+    "post_deploy": {
+      "site_health": 200,
+      "home": 200,
+      "bootstrap": 200,
+      "analysis_ceiling": 3,
+      "fresh_s": 4.282,
+      "ordinary_s": 0.165,
+      "verified_totals": true
+    }
+  },
+  "previous_version": "v1.8.0",
+  "rollback": "Wait for inflight jobs and pending saves. Redeploy prior_stable_sha only on KYWA Render. Preserve all secrets, the schema, photos and history. Do not restore a test backup over new submissions.",
+  "changes": [
+    "KYWA Render adaptive worker ceiling and pressure fallback.",
+    "Adaptive status polling and visibility resume.",
+    "Coalesced aggregate refresh and confirmed-save updates.",
+    "Paired face detection with strict validation before analysis.",
+    "Scoped Gemini client reuse and coalesced law reads."
+  ]
+}
