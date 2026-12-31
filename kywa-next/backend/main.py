@@ -63,7 +63,7 @@ class BodySizeLimit:
         await self.app(scope, limited_receive if scope['type'] == 'http' else receive, send)
 
 
-def create_app(settings=None, repo=None, drive=None, ai=None):
+def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=False):
     cfg = settings or Settings()
     cfg.validate_runtime()
     from .runtime import prepare_runtime
@@ -89,6 +89,15 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     # Only one writer may queue for the shared repository at a time. Readers
     # needing repair can then run between two batches of Drive uploads.
     writer_gate = threading.Lock()
+    # This release is pinned to the KYWA Render origin. AX and partners keep v1.7.
+    fast_saves = (org.id == "kywa" and org.enhanced and not cfg.app_base_path and not cfg.setup and
+                  (cfg.app_base_url.rstrip("/") == "https://kywa-safety.onrender.com" or
+                   (test_saves and cfg.app_env in ("demo","development"))))
+    if fast_saves:
+        from .save_recovery import Recovery, PrepareSave, prepare as prepare_packet, preview, check_draft, MAX_SIZE
+        from .kywa_saves import SaveQueue, Work
+        recovery = Recovery(cfg)
+
 
     @contextmanager
     def writer_slot():
@@ -114,7 +123,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     app.state.storage_pause_until = 0.0
     cookie_name = 'kywa_session' + ('_' + hashlib.sha256(cfg.app_base_path.encode()).hexdigest()[:12] if cfg.app_base_path else '')
     app.add_middleware(StableSessionMiddleware, secret_key=cfg.session_secret, session_cookie=cookie_name,
-                       max_age=SESSION_SECONDS if pin_auth and not org.enhanced else 28800, path=cfg.app_base_path or '/', same_site='lax', https_only=cfg.app_base_url.startswith('https://'))
+                       max_age=SESSION_SECONDS if pin_auth and not org.enhanced else (86400 if fast_saves and pin_auth else 28800), path=cfg.app_base_path or '/', same_site='lax', https_only=cfg.app_base_url.startswith('https://'))
     app.add_middleware(BodySizeLimit, max_bytes=(21 if org.enhanced else 11)*1024*1024)
     oauth = OAuth()
     oauth.register(name='google', client_id=cfg.google_client_id, client_secret=cfg.google_client_secret,
@@ -391,7 +400,8 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             account = user(request)
         except HTTPException:
             account = None
-        return {'analysis_jobs':org.enhanced and not cfg.setup, 'mode': cfg.app_env, 'local_workspace': cfg.local_workspace, 'auth_mode': cfg.auth_mode,
+        return {**({'save_scope':recovery.scope(session(request))} if fast_saves else {}),
+                'analysis_jobs':org.enhanced and not cfg.setup, 'mode': cfg.app_env, 'local_workspace': cfg.local_workspace, 'auth_mode': cfg.auth_mode,
                 'csrf': request.session['csrf'], 'user': account,
                 'auth_session':auth_status(request) if org.enhanced and pin_auth else None,
                 'facilities': FACILITIES, 'departments': DEPARTMENTS, 'categories': CATEGORIES,
@@ -756,6 +766,74 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     def storage_ready():
         if org.enhanced and time.monotonic() < app.state.storage_pause_until:
             raise HTTPException(503, '저장소 정비 중입니다. 입력은 유지됩니다. 잠시 후 다시 전송해 주세요.')
+
+    if fast_saves:
+        saves = SaveQueue(repo,drive,org,writer_gate,storage_ready)
+        app.state.saves = saves
+
+        @app.post("/api/saves/prepare")
+        def seal_save(request: Request, data: PrepareSave):
+            mutation(request)
+            actor = user(request)["email"] if data.kind != "submit" else ""
+            key = getattr(data.data,"draft_id","")
+            draft = drafts.get(draft_owner(request),key) if key else {}
+            packet = prepare_packet(data,draft,org,actor)
+            blob = recovery.seal(packet,recovery.scope(session(request)))
+            # Refresh only the anonymous owner cookie lifetime. PIN expiry is independent.
+            if pin_auth:
+                request.session["recovery_at"] = int(time.time())
+            return Response(blob,media_type="application/octet-stream",
+                            headers={"X-Save-Ticket":recovery.ticket(packet,recovery.scope(session(request)))})
+
+        def unseal(request, key, file, ticket=""):
+            mutation(request)
+            scope=recovery.scope(session(request))
+            if ticket:
+                packet=recovery.take(scope,ticket)
+            elif file is not None:
+                packet=recovery.open(file.file.read(MAX_SIZE+1),scope)
+            else:
+                raise HTTPException(422,"저장할 임시본을 확인하세요.")
+            if packet["data"]["request_id"] != key:
+                raise HTTPException(409,"임시본의 요청번호가 다릅니다.")
+            if packet["kind"]!="submit" and user(request)["email"]!=packet["actor"]:
+                raise HTTPException(403,"작업을 시작한 계정으로 다시 로그인하세요.")
+            return packet
+
+        @app.post("/api/saves/{key}/review")
+        def review_save(request: Request, key: str, file: UploadFile=File(...)):
+            return preview(unseal(request,key,file))
+
+        @app.get("/api/saves/{key}/progress")
+        def save_progress(request: Request, key: str):
+            return {"message":saves.progress(key,digest(session(request)))}
+
+        @app.post("/api/saves/{key}/commit")
+        def commit_save(request: Request, key: str, file: UploadFile|None=File(None),
+                        ticket: str=Form("",max_length=32)):
+            packet = unseal(request,key,file,ticket)
+            owner = draft_owner(request)
+            draft_id = packet["data"].get("draft_id")
+            def authorize(row):
+                if packet["kind"]!="submit":
+                    account=user(request)
+                    if account["email"]!=packet["actor"] or (row and not can_view(account,row)):
+                        raise HTTPException(403,"조치 대상에 접근할 권한을 확인하세요.")
+                if draft_id:
+                    try:
+                        check_draft(drafts.get(owner,draft_id))
+                    except ServiceError as error:
+                        if error.code!="draft_expired":
+                            raise
+            result = saves.run(Work(packet,digest(session(request)),authorize))
+            if draft_id:
+                jobs.forget(owner,draft_id)
+                drafts.discard(owner,draft_id)
+            overview_cache["dirty"] = time.monotonic()
+            overview_cache["expires"] = 0
+            if "item" in result:
+                return {**result,"item":public_record(result["item"])}
+            return result
 
     @app.post('/api/admin/storage-maintenance')
     def storage_maintenance(request: Request, enabled: bool = Form(...)):

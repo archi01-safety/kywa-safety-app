@@ -374,7 +374,7 @@ class DriveStore:
         self.settings = settings
         self.demo_dir = Path(settings.demo_data_path).parent / 'photos'
 
-    def put_photo(self, data, key, facility, created_at, after=False):
+    def put_photo(self, data, key, facility, created_at, after=False, *, binding=""):
         """KYWA: display names are independent of durable institution/request identity."""
         from .filenames import photo_filename, korea_time
         empty = {'id': '', 'view_url': '', 'created_at': created_at}
@@ -389,9 +389,11 @@ class DriveStore:
         found = api.list(q=q, fields=f'files({fields})', supportsAllDrives=True, includeItemsFromAllDrives=True).execute().get('files', [])
         if found:
             result = found[0]
+            if binding and result.get("appProperties",{}).get("saveBinding") != binding:
+                raise RepositoryError("요청번호가 같은 다른 사진이 있습니다. 기존 요청을 확인하세요.")
         else:
             result = api.create(body={'name':photo_filename(facility,created_at,after),'parents':[folder],
-                'appProperties':{'kywaOperation':key,'safetyOrganization':org,'safetySubmittedAt':created_at}},
+                'appProperties':{'kywaOperation':key,'safetyOrganization':org,'safetySubmittedAt':created_at,**({'saveBinding':binding} if binding else {})}},
                 media_body=MediaIoBaseUpload(io.BytesIO(data),mimetype='image/jpeg',resumable=False),
                 fields=fields,supportsAllDrives=True).execute()
         stored_at = result.get('appProperties',{}).get('safetySubmittedAt',created_at)

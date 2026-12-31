@@ -58,7 +58,11 @@ class SheetBudget:
                 if len(window)<=36 or now>=deadline:
                     return
                 delay=window[len(window)-37]+60.1-now
-            sleep(min(max(.05,delay),deadline-now))
+            delay=min(max(.05,delay),deadline-now)
+            value=current.get()
+            if value is not None:
+                value["quota_wait_ms"]=value.get("quota_wait_ms",0)+round(1000*delay)
+            sleep(delay)
 
     def reserve(self, read, clock=time.monotonic, sleep=time.sleep):
         # Do not sleep with the limiter lock held. A list read can use the reserve.
@@ -78,6 +82,9 @@ class SheetBudget:
                 from .services import ServiceError
                 raise ServiceError('시트 요청이 몰리고 있습니다. 잠시 후 같은 요청으로 다시 시도하세요.',
                                    code='google_rate_limit',status=429,retryable=True)
+            value=current.get()
+            if value is not None:
+                value["quota_wait_ms"]=value.get("quota_wait_ms",0)+round(1000*delay)
             sleep(delay)
 
 
@@ -103,7 +110,11 @@ def request_builder(*args, **kwargs):
                         if exc.resp.status != 429 or attempt == 2:
                             raise
                         wait = exc.resp.get('retry-after','')
-                        time.sleep(min(60,int(wait)) if wait.isdigit() else (5, 25)[attempt])
+                        delay=min(60,int(wait)) if wait.isdigit() else (5, 25)[attempt]
+                        value=current.get()
+                        if value is not None:
+                            value["retry_wait_ms"]=value.get("retry_wait_ms",0)+delay*1000
+                        time.sleep(delay)
             finally:
                 value = current.get()
                 if value is not None:

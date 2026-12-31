@@ -87,15 +87,15 @@ class GoogleRows:
         self._first_grid = None
 
     @classmethod
-    def for_listing(cls, repo):
+    def for_listing(cls, repo, *, writing=False):
         """Fetch values, row identities and all journal chunks in one Sheets call."""
         from googleapiclient.errors import HttpError
         settings = repo.settings
         api = repository.google_client(settings, 'sheets', 'v4').spreadsheets()
         try:
             grid = api.get(spreadsheetId=settings.spreadsheet_id,
-                ranges=[quoted(settings.sheet_name), quoted(TAB), quoted(settings.history_sheet_name)+'!A1'],
-                fields='sheets(properties(title,sheetId),data(startRow,rowMetadata(developerMetadata),rowData(values(effectiveValue,note))))'
+                ranges=[quoted(settings.sheet_name), quoted(TAB), quoted(settings.history_sheet_name)+('!A1:G1' if writing else '!A1')],
+                fields='sheets(properties(title,sheetId),'+ ('tables,basicFilter,bandedRanges,' if writing else '') + 'data(startRow,rowMetadata(developerMetadata),rowData(values(effectiveValue,note))))'
             ).execute()
         except HttpError as exc:
             # Pre-migration sheets may have no management tab. Keep their original reader.
@@ -112,8 +112,11 @@ class GoogleRows:
             return None
         gateway = cls(repo, read_grid=grid)
         gateway._entries = entries
+        if writing:
+            gateway._history_header = next(cls.value_rows(sheets[settings.history_sheet_name]), [])
+            gateway._sheet_info = assessment_grid
         # Pending recovery must fetch its own full grid and formatting.
-        if not any(kind in ('request', 'edit') and item.get('state') in ('appending','pending')
+        if writing or not any(kind in ('request', 'edit') and item.get('state') in ('appending','pending')
                    for (kind, _), (_, item) in entries.items()):
             gateway._first_grid = assessment_grid
         return gateway
@@ -191,7 +194,10 @@ class GoogleRows:
             else: appended.append(row)
         if appended: requests.append({'appendCells':{'sheetId':self.ids[TAB], 'rows':appended, 'fields':'userEnteredValue'}})
         if events:
-            if self.repo._values(self.repo.settings.history_sheet_name)[0] != HISTORY_HEADERS:
+            header = getattr(self, "_history_header", None)
+            if header is None:
+                header = self.repo._values(self.repo.settings.history_sheet_name)[0]
+            if header != HISTORY_HEADERS:
                 raise SyncError('history_schema', '조치이력 탭을 확인하세요.')
             requests.append({'appendCells':{'sheetId':self.ids[self.repo.settings.history_sheet_name], 'fields':'userEnteredValue',
                 'rows':[cells([e['id'], e['record_id'], e['at'], e.get('actor',''), e['kind'], e.get('text',''),
@@ -215,18 +221,22 @@ class GoogleRows:
         return {'createDeveloperMetadata':{'developerMetadata':{'metadataKey':KEY, 'metadataValue':key, 'visibility':'DOCUMENT',
             'location':{'dimensionRange':{'sheetId':self.sheet_id, 'dimension':'ROWS', 'startIndex':index, 'endIndex':index+1}}}}}
 
-    def patch(self, metadata_id, edits):
+    def patch_request(self, metadata_id, edits):
         edits = {self.layout.positions[k]:v for k,v in edits.items() if self.layout.positions[k] is not None}
         if not edits: return
         values = [None] * (max(edits)+1)
         for col, value in edits.items(): values[col] = value
-        response = self.api.values().batchUpdateByDataFilter(spreadsheetId=self.sid, body={'valueInputOption':'RAW', 'data':[
-            {'dataFilter':{'developerMetadataLookup':{'metadataId':metadata_id}}, 'majorDimension':'ROWS', 'values':[values]}]}).execute()
+        return {'dataFilter':{'developerMetadataLookup':{'metadataId':metadata_id}}, 'majorDimension':'ROWS', 'values':[values]}
+
+    def patch(self, metadata_id, edits):
+        change = self.patch_request(metadata_id, edits)
+        if not change: return
+        response = self.api.values().batchUpdateByDataFilter(spreadsheetId=self.sid, body={'valueInputOption':'RAW', 'data':[change]}).execute()
         if response.get('totalUpdatedRows') != 1:
             raise SyncError('row_deleted', '평가가 삭제되었습니다. 작성 중인 내용은 유지됩니다.')
 
-    def finish_append(self, rows, indexes):
-        if not indexes: return
+    def finish_requests(self, rows, indexes):
+        if not indexes: return []
         # Formatting is already in appendCells, including the all-rows-deleted case.
         # Only expand native table/filter ranges; never copy a possibly deleted row's format.
         requests = format_requests(self.api, self.sid, self.repo.settings.sheet_name, len(rows), len(rows), width=len(self.layout.header), sheet_info=self._sheet_info)
@@ -238,8 +248,12 @@ class GoogleRows:
                 'rows':[{'values':self.layout.physical(aligned,{})}], 'fields':'userEnteredFormat.horizontalAlignment'}})
             requests.append({'updateCells':{'start':{'sheetId':self.sheet_id, 'rowIndex':index, 'columnIndex':0},
                 'rows':[{'values':[{}]}], 'fields':'note'}})
+        return requests
+
+    def finish_append(self, rows, indexes):
+        if not indexes: return
         with phase('format'):
-            self.batch(requests)
+            self.batch(self.finish_requests(rows,indexes))
 
 
 class NeedsSync(Exception):
@@ -367,6 +381,16 @@ class Store:
             loc=identities.get(key)
             if not loc or loc['row']>=len(rows) or blank(rows[loc['row']]): deleted.append((key,value,loc))
         self._delete_many(deleted)
+        appended=self.append_rows(operation,records,template)
+        journal={'version':2,'state':'appending','records':[clean(r) for r in records], 'at':now()}
+        # One atomic Google batch: append visible rows AND durable receipt.
+        with phase('append'):
+            self.g.save([('request',operation,journal)],extra=[{'appendCells':{'sheetId':self.g.sheet_id,
+                'rows':appended,'fields':'userEnteredValue,userEnteredFormat,note'}}])
+        result=self.recover_append(operation)
+        if any(r.get('_sheet_deleted') for r in result): raise SyncError('row_deleted','제출 후 관리자가 삭제한 평가입니다.')
+
+    def append_rows(self, operation, records, template):
         appended=[]
         for record in records:
             if len(before_ids(record)) > 1 and not self.g.layout.multiple_photos:
@@ -388,13 +412,7 @@ class Store:
                     text['link']={'uri':link}
             row['values'][0]['note']=NOTE+operation+':'+record['id']
             appended.append(row)
-        journal={'version':2,'state':'appending','records':[clean(r) for r in records], 'at':now()}
-        # One atomic Google batch: append visible rows AND durable receipt.
-        with phase('append'):
-            self.g.save([('request',operation,journal)],extra=[{'appendCells':{'sheetId':self.g.sheet_id,
-                'rows':appended,'fields':'userEnteredValue,userEnteredFormat,note'}}])
-        result=self.recover_append(operation)
-        if any(r.get('_sheet_deleted') for r in result): raise SyncError('row_deleted','제출 후 관리자가 삭제한 평가입니다.')
+        return appended
 
     def _policy(self, target):
         if target.get('policy_snapshot'):
