@@ -1,0 +1,62 @@
+{
+  "organization": "kywa",
+  "platform": "AX",
+  "application": "kywa-safety",
+  "site": "https://ax.kywa.or.kr/apps/kywa-safety/",
+  "version": "v004",
+  "state": "deployed",
+  "source_commit": "d4ed9cf80023f533549b05f56b29fb6b50470851",
+  "source_branch": "ax/kywa-save-v004",
+  "render_reference": "1f5e2e0a6eaf4ce57e45cde870fd7d678398c141",
+  "archive": {
+    "sha256": "a1d740a477e4c832d2434b06dc4feede1c7ef349bba1508af8082aaa31ab6975",
+    "files": 773,
+    "bytes": 15550273,
+    "expanded_bytes": 55766048
+  },
+  "security": {
+    "cryptography": "51.0.1",
+    "bundled_openssl": "4.1.1",
+    "vendor_and_server_config_unchanged": true
+  },
+  "verification": {
+    "backend": 508,
+    "frontend_unit": 20,
+    "typescript": "passed",
+    "local_browser": "Sandboxed Chromium, three aborted commits, same-tab reload, review, resume and clear, no production assessment.",
+    "load_test": {
+      "environment": "Local AX app, 10 concurrent sessions, 2 synthetic photos each. Demo AI with the real AX GoogleHTTP adapter on isolated Sheets and Drive.",
+      "succeeded": 10,
+      "median_seconds": 24.774,
+      "maximum_seconds": 37.797,
+      "after_restart": "Replayed confirmed request, recovered additional pending request. 11 unique rows and 22 Drive photos. Isolated folder moved to trash."
+    },
+    "production": {
+      "platform": "AX",
+      "dashboard": "Loaded facility overview",
+      "analysis": "Synthetic text and 1 photo draft. Encrypted preparation, clear server draft and review after fresh session verified with original sheet and photo content excluded.",
+      "kosha": "Interactive search returned G-11-2017 and M-59-2012",
+      "law": "Official article 3 link for 전도의 방지 shown in the synthetic case",
+      "limitations": [
+        "No write to the production assessment sheet or Drive, no production PIN or report test",
+        "AX sandbox recovery requires keeping the same browser tab. No cross-browser recovery.",
+        "AX restrictions on downloading existing photos unchanged."
+      ]
+    }
+  },
+  "rollback": {
+    "version": "v003",
+    "sha256": "3382bba08c7b3636e3d64cc1b11a50cbcff625d417f0c88a58245f14d6255668",
+    "procedure": "Resolve pending saves before switching. Restore v003 from AX version history, redeploy and verify. Keep all user records, photos, credentials and receipts. v003 cannot open v004 envelopes."
+  },
+  "tag": "ax/v004",
+  "deployment": {
+    "activated_at": "2026-12-31T15:14:40+09:00",
+    "status": "current",
+    "previous": "v003",
+    "quarantine_sha256": "a1d740a477e4c832d2434b06dc4feede1c7ef349bba1508af8082aaa31ab6975",
+    "quarantine_matches_archive": true,
+    "files": 773,
+    "method": "Merge 12 non-secret files into existing AX quarantine archive. Compare all 773 entries with the verified local build before publishing."
+  }
+}

@@ -1,5 +1,13 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-31 · AX kywa-safety v004 운영 전환
+
+[AX 위험성평가](https://ax.kywa.or.kr/apps/kywa-safety/)에 KYWA Render v1.8.0의 사진 동시 전송 제어, 시트 조회 절감, 묶음 저장과 중단 복구를 적용했다. 15시 14분 40초 KST에 [v004](releases/ax/v004.json)가 운영 버전으로 확정됐다. 기관 기준과 Google·Gemini·법령·KOSHA 설정, cryptography 51.0.1과 내장 OpenSSL 4.1.1은 유지했다.
+
+**AX에서 복구할 때** 저장 중에 임시 보관 완료 표시가 나온 후 연결이 끊겼다면 같은 탭에서 **내용 확인 → 이어서 저장하기**를 선택한다. 담당자 작업은 다시 로그인해야 한다. 임시본은 최대 24시간 유효하다. 탭을 닫거나 주소를 편집하지 않는다. 화면에서 새로고침을 피하라는 메시지를 표시하면 그 화면에서만 재시도한다.
+
+[검증 기록](AX-VERIFICATION.ko.md) · [교체와 복구](AX-DEPLOYMENT.ko.md)
+
 ## 2026-12-31 · AX kywa-safety v003 배포 완료
 
 2026-12-31 10시 28분 55초 KST에 배포한 [AX 운영본 v003](releases/ax/v003.json)은 KYWA Render v1.6.2의 카드·목록 전환, 점수 배지, 조치 초안 복원, 작업별 진행 표시, 검색 결과 보고서 전달과 고해상도 사진 처리 코드를 적용했다. AX 세션과 브라우저 한글 생성 경로, 기존 API 설정, cryptography 51.0.1과 내장 OpenSSL 4.1.1은 유지했다. [등록 및 복구](AX-DEPLOYMENT.ko.md) · [검증 기록](AX-VERIFICATION.ko.md)
