@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "organization": "cayf",
+  "version": "v1.8.0",
+  "tag": "cayf/v1.8.0",
+  "source_commit": "a8cc4a455f39880002820af76b2c2c0fedd8f349",
+  "state": "deployed",
+  "site": "https://cayf-safety.onrender.com",
+  "organization_config_sha256": "0d883a3582aba7a8e0fa697ab2eefab89c86aed2e5bcfccf222c37d3a3302850",
+  "policy_version": "CAYF-2026-v1",
+  "prompt_version": "CAYF-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "cayf-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "1ba10b256c0c41b7ab79cc1e8e5e316afcb4600b2ac0f45a1d73874ce1d09cfc",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "Keep all rows, Drive files, metadata, receipts and action history. No schema change.",
+  "deployment": {
+    "service_id": "srv-dc8g35ifngtc738ulbog",
+    "id": "dep-dcqv0ibl550s73d3sil0",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "source_branch": "perf/partners-save-v1.8",
+    "commit": "a8cc4a455f39880002820af76b2c2c0fedd8f349",
+    "checked_at": "2026-12-31T15:04:57.2024525+09:00",
+    "previous": "dep-dcqtu79ksfps73aalk1g",
+    "previous_sha": "742f3df8197138eafbf50bb8d0691ed1f33d5123"
+  },
+  "verification": {
+    "backend_passed": 529,
+    "web_unit_passed": 20,
+    "web_typecheck": true,
+    "web_build": true,
+    "playwright_desktop_mobile_passed": 6,
+    "production": "Render Live, health, PIN, organization rules, dashboard, list and filters, history, synthetic photo analysis and encrypted prepare/review. No production assessment written.",
+    "load_test": "SAVE-RECOVERY.ko.md",
+    "environment": "Local app with isolated Google Sheets and Drive. Synthetic JPEGs. Test folders moved to trash.",
+    "ai": "simulated for load, real for post-deployment analysis",
+    "submissions": 10,
+    "actions": 10,
+    "photos": 30,
+    "verified_no_duplicates_on_recovery": true,
+    "first_seconds": {
+      "median": 23.438,
+      "maximum": 37.032
+    },
+    "action_seconds": {
+      "median": 12.515,
+      "maximum": 19.14
+    }
+  },
+  "previous_version": "v1.7.0",
+  "changes": [
+    "Bounded Drive transfers, reduced Sheets reads and grouped writes with per-request receipts.",
+    "Encrypted 24-hour save recovery with session and version checks. Preserve organization-specific fields and policy."
+  ],
+  "rollback": "Resolve pending saves before changing versions. Redeploy previous_sha to this service only. To recover pending v1.8 saves restore v1.8 with the same session secret and browser within 24 hours."
+}

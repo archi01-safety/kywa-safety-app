@@ -1,5 +1,13 @@
 # 변경 이력
 
+## 2026-12-31 · 협력기관 7곳 Render v1.8.0
+
+AYF → FoWI → KHIDI → KNPS → KNF → KOHI → CAYF 순으로 각 기관의 운영 상태와 복구용 임시본을 확인한 후 다음 기관을 배포했다. 각 기관의 `<기관ID>/v1.8.0` 태그는 `perf/partners-save-v1.8`의 `a8cc4a4`를 가리킨다. KYWA Render는 `1f5e2e0` 그대로다. Netlify는 변경하지 않았다.
+
+- Drive 전송 최대 2개, 저장 작업 내 중복 조회 절감, Sheets 묶음 쓰기, 요청별 기록과 암호화한 임시본 복구를 적용했다. 저장을 누른 뒤 임시 보관이 끝난 작업만 복구한다.
+- AYF는 점검 구분 19열과 부서·성명 미수집, KHIDI는 D열 이름, KNPS는 부서별 대시보드 및 각 기관의 원래 판정 기준을 유지한다.
+- [실측 결과와 복구 순서](SAVE-RECOVERY.ko.md#partners18)를 참조한다. AX는 별도 등록 브랜치 `ax/kywa-save-v004`에서 관리한다.
+
 ## 2026-12-31 · KYWA Render v1.8.0 동시 저장 및 복구
 
 - [KYWA 운영 사이트](https://kywa-safety.onrender.com/)에만 [1f5e2e0](https://github.com/archi01-safety/kywa-safety-app/commit/1f5e2e0a6eaf4ce57e45cde870fd7d678398c141)을 지정해 수동 배포했다. [Render Live](https://dashboard.render.com/web/srv-dc8fe4navr4c73bj96k0/deploys/dep-dcquimjrjlhs739ima20) · [기관별 버전 기록](releases/kywa/v1.8.0.json) · [검증 및 복구 절차](SAVE-RECOVERY.ko.md).
