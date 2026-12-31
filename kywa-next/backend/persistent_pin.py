@@ -19,6 +19,22 @@ class SheetsPinSessions:
             entry=metadata(self.repo).get(('pin-session',self.key(token)))
             return entry[1] if entry else None
 
+    def create(self, token, expiry):
+        # Login is serialized by operation_lock. A fresh cryptographically random
+        # session can only append to the journal. No row index is predicted and
+        # outstanding photo uploads need not finish first. Revocation/extension
+        # still update existing entries under the repository lock.
+        from .sheet_sync import GoogleRows
+        from .storage_metrics import phase
+        with phase('listing'):
+            gateway = GoogleRows.for_listing(self.repo)
+        if gateway is None:
+            return self.put(token, expiry)
+        key = self.key(token)
+        if ('pin-session', key) in gateway.entries():
+            raise RuntimeError('중복 로그인 세션입니다. 다시 로그인하세요.')
+        gateway.save([('pin-session', key, {'version':1,'expires_at':expiry,'revoked':False})])
+
     def put(self,token,expiry,revoked=False):
         from .sheet_sync import GoogleRows
         with self.repo.lock:
@@ -37,7 +53,8 @@ class PersistentPinAuth(PinAuth):
         with self.operation_lock:
             token=super().login(pin)
             if not token:return None
-            try:self.store.put(token,self.sessions[token])
+            try:
+                getattr(self.store, 'create', self.store.put)(token, self.sessions[token])
             except BaseException:
                 with self.lock:self.sessions.pop(token,None)
                 raise

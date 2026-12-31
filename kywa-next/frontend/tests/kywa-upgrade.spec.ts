@@ -16,7 +16,7 @@ test('KYWA photo pipeline, checked confirmation, reset and late response', async
   const submit=page.getByRole('button',{name:'KYWA AI 안전센터로 데이터 전송',exact:true});
   await check.uncheck();await expect(submit).toBeDisabled();
   await check.check();await expect(submit).toBeEnabled();
-  expect(paths.findIndex(x=>x.endsWith('/deidentify'))).toBeLessThan(paths.indexOf('/api/analyses'));
+  expect(paths.filter(x=>x.endsWith('/analysis-jobs'))).toHaveLength(1);
   await expect(page.locator('.submit-bar')).toHaveClass(/next-action/);
   await page.screenshot({path:info.outputPath('processed-review.png'),fullPage:true});
   await page.locator('.brand').click();
@@ -29,7 +29,7 @@ test('KYWA photo pipeline, checked confirmation, reset and late response', async
   await expect(page.getByAltText('제출할 사진 1 미리보기')).toHaveCount(0);
   let release!:()=>void;
   const gate=new Promise<void>(resolve=>{release=resolve});
-  await page.route('**/api/analyses',async route=>{const response=await route.fetch();await gate;await route.fulfill({response});});
+  await page.route('**/api/analysis-jobs',async route=>{const response=await route.fetch();await gate;await route.fulfill({response});});
   await page.getByLabel('제출자 성명',{exact:true}).fill('홍길동');
   await page.getByLabel('어떤 위험이 있나요?',{exact:false}).fill('늦은 분석 응답');
   await page.getByRole('button',{name:'KYWA AI 위험요인 분석 시작',exact:true}).click();

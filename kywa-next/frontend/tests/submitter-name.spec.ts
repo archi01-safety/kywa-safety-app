@@ -51,7 +51,7 @@ test('name preview, required gating, IME, private requests and admin displays', 
   await expect(page.locator('.work-toast [role="status"], .progress-dialog [role="status"]')).toContainText('1건을 제출했습니다');
   await expect(input).toHaveValue('');
   await expect(input).toHaveAttribute('aria-invalid','false');
-  const analysisRequests = requests.filter(r => new URL(r.url).pathname === '/api/analyses');
+  const analysisRequests = requests.filter(r => new URL(r.url).pathname === '/api/analysis-jobs');
   const submissions = requests.filter(r => new URL(r.url).pathname === '/api/assessments' && r.body);
   expect(analysisRequests).toHaveLength(1);
   expect(submissions).toHaveLength(1);
@@ -69,7 +69,7 @@ test('name preview, required gating, IME, private requests and admin displays', 
   await page.getByLabel('실제 조치내용',{exact:true}).fill('시험용 보수 완료');
   await page.getByRole('button',{name:'AI 재평가하기',exact:true}).click();
   await expect(page.locator('.reassessment')).toBeVisible();
-  const reassess = requests.filter(r => r.url.endsWith('/reassess'));
+  const reassess = requests.filter(r => r.url.endsWith('/analysis-jobs') && r.body.includes('record_id'));
   expect(reassess).toHaveLength(1);
   expect(reassess[0].body).not.toContain('submitter_name');
   expect(reassess[0].body).not.toContain('김㉭㉡㉥');

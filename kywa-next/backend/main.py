@@ -30,6 +30,7 @@ from .overview import summarize, guide_keywords
 from .organization import record_policy, PolicyError
 from .submitter_name import display_name
 from .branding import palette
+from .analysis_jobs import AnalysisJobs, AnalysisInput
 from .sheet_schema import SheetSchemaError
 from .storage_metrics import submission_metrics, phase
 from .filenames import report_filename
@@ -74,7 +75,9 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     repo = repo or (DemoRepository(cfg.demo_data_path, org) if cfg.demo or cfg.setup else SheetsRepository(cfg))
     drive = drive or DriveStore(cfg)
     ai = ai or AIService(cfg)
-    drafts, limits = Drafts(), RateLimiter()
+    jobs = AnalysisJobs()
+    drafts = Drafts(max_entries=320, max_bytes=96*1024**2) if org.enhanced else Drafts()
+    limits = RateLimiter()
     from .observation_cache import ObservationCache
     from .detailed_risk import ConfirmFacts, VERSION as FACT_VERSION, resolve as resolve_facts, public_item
     from .organization import Policy as AssessmentPolicy
@@ -82,6 +85,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     from .law_links import LawLinks, references
     law_links = LawLinks(cfg.law_api_oc,referer=cfg.app_base_url)
     overview_cache = {}
+    overview_lock = threading.Lock()
     draft_epochs = {}
     epoch_lock = threading.Lock()
     pin_auth = PinAuth(cfg.admin_pin_hash) if cfg.auth_mode == 'pin' else None
@@ -339,10 +343,11 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         return filters, records
 
     def guard_ai(request):
-        if not limits.allow('ai-total', 60, 3600) or not limits.allow('ai:' + session(request), 10, 600):
-            raise HTTPException(429, '분석 요청이 많습니다. 잠시 후 다시 시도하세요.')
-        if not expensive.acquire(blocking=False):
+        if not expensive.acquire(timeout=60 if getattr(request.state,'queued',False) else 0):
             raise HTTPException(429, '다른 분석을 처리 중입니다. 잠시 후 다시 시도하세요.')
+        if not limits.analysis(session(request)):
+            expensive.release()
+            raise HTTPException(429, '분석 사용 한도에 도달했습니다. 잠시 후 다시 시도하세요.')
 
     @app.get('/healthz')
     async def health():
@@ -374,7 +379,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             account = user(request)
         except HTTPException:
             account = None
-        return {'mode': cfg.app_env, 'local_workspace': cfg.local_workspace, 'auth_mode': cfg.auth_mode,
+        return {'analysis_jobs':org.enhanced and not cfg.setup, 'mode': cfg.app_env, 'local_workspace': cfg.local_workspace, 'auth_mode': cfg.auth_mode,
                 'csrf': request.session['csrf'], 'user': account,
                 'auth_session':auth_status(request) if org.enhanced and pin_auth else None,
                 'facilities': FACILITIES, 'departments': DEPARTMENTS, 'categories': CATEGORIES,
@@ -389,13 +394,15 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             raise HTTPException(422, '조회 연도를 확인하세요.')
         if not limits.allow('overview:' + session(request), 30, 60):
             raise HTTPException(429, '잠시 후 다시 조회하세요.')
-        with repo.lock:
+        # A joined read can itself need repo.lock. Never wait for it under that lock.
+        with overview_lock:
             if fresh or time.monotonic() >= overview_cache.get('expires', 0):
+                started = time.monotonic()
                 records, _ = listing_snapshot()
                 years = {year} | {int(r['created_at'][:4]) for r in records
                                  if str(r.get('created_at', ''))[:4].isdigit()}
                 overview_cache['data'] = {y: summarize(records, y, org) for y in years}
-                overview_cache['expires'] = time.monotonic() + 30
+                overview_cache['expires'] = started + 30 if started >= overview_cache.get('dirty', 0) else 0
             return overview_cache['data'].get(year, dict(summarize([], year, org), years=sorted(
                 set(overview_cache['data']) | {year}, reverse=True)))
 
@@ -458,6 +465,8 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         mutation(request)
         if pin_auth:
             pin_auth.revoke(request.session.get('pin_session', ''))
+        jobs.forget(draft_owner(request))
+        drafts.clear_owner(draft_owner(request))
         request.session.clear()
         return {'ok': True}
 
@@ -467,8 +476,9 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         draft_owner(request)
         if not limits.allow('photo:' + session(request), 20, 600):
             raise HTTPException(429, '사진 처리 요청이 많습니다.')
-        if not memory_lock.acquire(blocking=False):
-            raise HTTPException(429, '다른 사진 또는 보고서를 처리 중입니다. 잠시 후 다시 시도하세요.')
+        if not memory_lock.acquire(timeout=45):
+            photo.file.close()
+            raise HTTPException(503, '사진 처리 대기가 길어지고 있습니다. 다시 시도하세요.')
         try:
             raw = photo.file.read((20 if org.enhanced else 10)*1024*1024+1)
             if org.enhanced:
@@ -487,6 +497,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     def reset_drafts(request: Request):
         mutation(request)
         previous = draft_owner(request)
+        jobs.forget(previous)
         drafts.clear_owner(previous)
         # A new draft owner prevents late analysis replies from reviving cleared drafts.
         with epoch_lock:
@@ -510,8 +521,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         guard_ai(request)
         try:
             from .photo_privacy import deidentify_photo
-            with memory_lock:
-                data = deidentify_photo(ai, original['photo'])
+            data = deidentify_photo(ai, original['photo'], memory_lock)
             processed_id = drafts.put(draft_owner(request), {'type': 'photo', 'photo': data, 'deidentified': True, 'base_photo':original.get('base_photo',original['photo']), 'rotation':original.get('rotation',0), 'source_digest':original.get('source_digest',hashlib.sha256(original['photo']).hexdigest())})
             original['processed_id'] = processed_id
             return {'id': processed_id, 'url': cfg.public_path(f'/api/drafts/{processed_id}/photo'), 'processed': True}
@@ -623,6 +633,74 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         value.setdefault('confirmation_receipts',{})[body_hash]=fresh_key
         return analysis_reply(request,fresh_key,fresh)
 
+    @app.post('/api/analysis-jobs', status_code=202)
+    def enqueue(request: Request, data: AnalysisInput):
+        mutation(request)
+        owner = draft_owner(request)
+        if not org.enhanced or cfg.setup:
+            raise HTTPException(404)
+        if data.record_id:
+            user(request)
+            if data.revision is None or not data.description.strip() or len(data.photo_ids)>1:
+                raise HTTPException(422, '개선조치 내용과 개선 사진을 확인하세요.')
+        elif (data.facility not in FACILITIES or
+              (data.department not in DEPARTMENTS if org.department_enabled else bool(data.department)) or
+              not (data.description.strip() or data.photo_ids)):
+            raise HTTPException(422, '시설과 현장 입력을 확인하세요.')
+        if len(set(data.photo_ids)) != len(data.photo_ids):
+            raise HTTPException(422, '사진이 중복되었습니다.')
+        # Snapshot only the verified request context. Never retain the upload stream.
+        context = Request(dict(type='http', method='POST', path='/api/analysis-jobs',
+            session=dict(request.session), headers=[(k,v) for k,v in request.headers.raw
+                if k in (b'origin',b'x-csrf-token')],state={'draft_owner':owner,'queued':True}))
+        fields = data.model_dump(exclude={'request_id'})
+
+        def work(progress):
+            if data.record_id:
+                progress('checking')
+                record, _ = get_record(context,data.record_id,readonly=True)
+                if record['revision'] != data.revision or record['status']=='완료':
+                    raise HTTPException(409, '평가가 변경되었습니다. 목록을 다시 확인하세요.')
+                context.state.checked_record = record
+            pictures = []
+            for i, key in enumerate(data.photo_ids, 1):
+                progress(f'blur:{i}/{len(data.photo_ids)}')
+                item = drafts.get(owner,key)
+                if item.get('deidentified'):
+                    selected_photo(context,key)
+                    pic = dict(id=key,url=cfg.public_path(f'/api/drafts/{key}/photo'),processed=True)
+                else:
+                    pic = deidentify(context,key)
+                pictures.append(pic)
+            keys = [p['id'] for p in pictures]
+            if data.record_id:
+                progress('reassess')
+                result = reassess(context,data.record_id,data.description,keys[0] if keys else '')
+            else:
+                progress('analyze')
+                result = analyze(context,data.facility,data.department,data.description,'',keys)
+            return dict(result=result,pictures=pictures,inputs=fields)
+
+        return jobs.submit(owner,data,digest(fields),work,
+                           lambda:limits.allow('admit:'+session(request),20,600))
+
+    def read_job(request, job_id, cancel=False):
+        view, record_id = jobs.get(draft_owner(request),job_id,cancel)
+        if record_id:
+            user(request)
+        return view
+
+    @app.get('/api/analysis-jobs/{job_id}')
+    def analysis_status(request: Request,job_id: str):
+        return read_job(request,job_id)
+
+    @app.post('/api/analysis-jobs/{job_id}/cancel')
+    def cancel_analysis(request: Request,job_id: str):
+        mutation(request)
+        read_job(request,job_id)
+        return read_job(request,job_id,True)
+
+
     @app.post('/api/analyses')
     def analyze(request: Request, facility: str = Form(...), department: str = Form(''),
                 description: str = Form(''), photo_id: str = Form(''),photo_ids:list[str]=Form([])):
@@ -726,6 +804,9 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
                     record['photo_ids']=[p['id'] for p in stored_photos]
                     record['photo_view_urls']=[p['view_url'] for p in stored_photos]
             repo.apply(records, [])
+            jobs.forget(draft_owner(request),data.draft_id)
+            drafts.discard(draft_owner(request),data.draft_id)
+            overview_cache['dirty'] = time.monotonic()
             overview_cache['expires'] = 0
             return {'ids': [r['id'] for r in records], 'replayed': False}
 
@@ -745,6 +826,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         with repo.lock:
             storage_ready()
             repo.confirm_policy(record_id,data.revision,data.request_id,account['email'])
+            overview_cache['dirty'] = time.monotonic()
             overview_cache['expires']=0
         return {'ok':True}
 
@@ -773,7 +855,11 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     @app.post('/api/assessments/{record_id}/reassess')
     def reassess(request: Request, record_id: str, text: str = Form(...), photo_id: str = Form('')):
         mutation(request)
-        record, _ = get_record(request, record_id)
+        record = getattr(request.state, 'checked_record', None)
+        if record is None:
+            record, _ = get_record(request, record_id)
+        else:
+            user(request)
         if record['status'] == '완료':
             raise HTTPException(409, '완료 건은 다시 열기 후 추가 조치하세요.')
         if not text.strip() or len(text) > 6000:
@@ -835,6 +921,9 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             event = dict(id=data.request_id, record_id=record_id, at=now(), actor=account['email'],
                          kind='완료' if data.complete else '조치 저장', text=draft['text'], after=after, body_hash=body_hash)
             repo.apply([record], [event])
+            jobs.forget(draft_owner(request),data.draft_id)
+            drafts.discard(draft_owner(request),data.draft_id)
+            overview_cache['dirty'] = time.monotonic()
             overview_cache['expires'] = 0
             return {'item': public_record(record), 'replayed': False}
 
@@ -857,6 +946,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             event=dict(id=data.request_id,record_id=record_id,at=plan['created_at'],actor=account['email'],
                        kind='조치계획',text=data.text,plan=plan,body_hash=body_hash)
             repo.apply([record],[event])
+            overview_cache['dirty'] = time.monotonic()
             overview_cache['expires']=0
             return {'item':public_record(record),'replayed':False}
 
@@ -877,6 +967,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
             event = dict(id=data.request_id, record_id=record_id, at=now(), actor=account['email'],
                          kind='상태 변경', text=data.status, body_hash=digest(data.model_dump()))
             repo.apply([record], [event])
+            overview_cache['dirty'] = time.monotonic()
             overview_cache['expires'] = 0
             return {'item': public_record(record)}
 

@@ -9,7 +9,7 @@ COPY frontend/ ./
 RUN npm run build
 
 FROM python:3.12-slim-bookworm AS runtime
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=10000 HOST=0.0.0.0 APP_DATA_DIR=/app/local-data
+ENV MALLOC_ARENA_MAX=2 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=10000 HOST=0.0.0.0 APP_DATA_DIR=/app/local-data
 ARG APP_BASE_PATH=""
 ENV APP_BASE_PATH=$APP_BASE_PATH
 RUN apt-get update && apt-get install -y --no-install-recommends fonts-nanum libglib2.0-0 libvips42 libheif1 libstdc++6 && rm -rf /var/lib/apt/lists/*

@@ -132,12 +132,12 @@ class GoogleRows:
             self._entries = metadata(self.repo)
         return copy.deepcopy(self._entries)
 
-    def snapshot(self):
+    def snapshot(self, *, formats_required=True):
         sheet, self._first_grid = self._first_grid, None
         light = sheet is not None
         if not light:
             data = self.api.get(spreadsheetId=self.sid, ranges=[quoted(self.repo.settings.sheet_name)+'!A:T'],
-                includeGridData=True, fields='sheets(properties,tables,basicFilter,bandedRanges,data(startRow,rowMetadata(developerMetadata),rowData(values(effectiveValue,note,userEnteredFormat))))').execute()
+                includeGridData=True, fields='sheets(properties,tables,basicFilter,bandedRanges,data(startRow,rowMetadata(developerMetadata),rowData(values(effectiveValue,note' + (',userEnteredFormat' if formats_required else '') + '))))').execute()
             sheet = self._sheet_info = data['sheets'][0]
         rows, notes, formats = [], {}, {}
         found=[]
@@ -148,7 +148,7 @@ class GoogleRows:
                 cs = item.get('values', [])
                 rows[index] = [next(iter(c.get('effectiveValue', {}).values()), '') for c in cs]
                 if cs and cs[0].get('note', '').startswith(NOTE): notes[index] = cs[0]['note']
-                if not light:
+                if not light and formats_required:
                     formats[index] = [c.get('userEnteredFormat', {}) for c in cs]
         if not rows:
             raise SyncError('sheet_schema', '기관 평가표의 열 구성을 확인하세요.')
@@ -242,10 +242,34 @@ class GoogleRows:
             self.batch(requests)
 
 
+class NeedsSync(Exception):
+    pass
+
+
+class ReadOnlyRows(GoogleRows):
+    # A concurrent listing uses only one atomic read. Any pending edit,
+    # append recovery or direct change must be handled by the locked path.
+    def batch(self, requests):
+        raise NeedsSync()
+
+    def patch(self, metadata_id, edits):
+        raise NeedsSync()
+
+    def save(self, changes, events=(), extra=()):
+        raise NeedsSync()
+
+
 class Store:
     def __init__(self, repo, gateway=None):
         self.repo, self.org = repo, repo.settings.organization
         self.g = gateway or GoogleRows(repo)
+
+    def _snapshot(self):
+        # The journal holds the append template. Only migration/audit needs every
+        # formatted empty cell. Keep row identities and table metadata atomic.
+        if isinstance(self.g, GoogleRows):
+            return self.g.snapshot(formats_required=False)
+        return self.g.snapshot()
 
     def _record(self, entries, key):
         return copy.deepcopy(entries.get(('record', key), (None, {}))[1])
@@ -270,7 +294,7 @@ class Store:
         older=[v for (kind,_),(_,v) in entries.items() if kind=='record' and v['record'].get('operation_id')==operation]
         if not item and not older: return []
         if not item or item[1].get('version') != 2:
-            rows,identities,_,_=self.g.snapshot();result=[]
+            rows,identities,_,_=self._snapshot();result=[]
             for value in older:
                 key=value['record']['id'];loc=identities.get(key)
                 if not loc or loc['row']>=len(rows) or blank(rows[loc['row']]):value=self._deleted(key,value,loc)
@@ -278,7 +302,7 @@ class Store:
             return result
         journal = copy.deepcopy(item[1])
         was_appending = journal['state']=='appending'
-        rows, identities, notes, _ = self.g.snapshot()
+        rows, identities, notes, _ = self._snapshot()
         if journal['state']=='appending':
             additions=[]
             for record in journal['records']:
@@ -293,7 +317,7 @@ class Store:
                     raise SyncError('append_ambiguous','제출 위치가 중복되었습니다. 새 요청으로 전송하지 말고 관리자에게 확인해 주세요.')
             with phase('identity'):
                 self.g.batch(additions)
-            rows,identities,notes,_=self.g.snapshot()
+            rows,identities,notes,_=self._snapshot()
             changes=[]; indexes=[]
             for record in journal['records']:
                 key=record['id']; token=NOTE+operation+':'+key; loc=identities.get(key)
@@ -315,7 +339,7 @@ class Store:
             entries=self.g.entries()
         result=[]
         if was_appending:
-            rows,identities,notes,_=self.g.snapshot()
+            rows,identities,notes,_=self._snapshot()
         remaining=[v['row'] for key,v in identities.items() if notes.get(v['row'])==NOTE+operation+':'+key]
         if remaining: self.g.finish_append(rows,remaining)
         for record in journal['records']:
@@ -335,7 +359,7 @@ class Store:
             if any(r.get('_sheet_deleted') for r in prior): raise SyncError('row_deleted','제출 후 관리자가 삭제한 평가입니다.')
             return
         template=entries[CONFIG][1]['formats']
-        rows,identities,_,_=self.g.snapshot()
+        rows,identities,_,_=self._snapshot()
         # Clear tombstones before append can reuse a now-empty final data row.
         deleted=[]
         for (kind,key),(_,value) in entries.items():
@@ -453,7 +477,7 @@ class Store:
     def recover_edits(self, entries=None):
         for (kind,key),(_,journal) in list((entries or self.g.entries()).items()):
             if kind!='edit' or journal['state']!='pending': continue
-            rows,identities,_,_=self.g.snapshot(); loc=identities.get(journal['id'])
+            rows,identities,_,_=self._snapshot(); loc=identities.get(journal['id'])
             if not loc or loc['row']>=len(rows) or blank(rows[loc['row']]):
                 self.g.save([('edit',key,{**journal,'state':'deleted'})]);continue
             actual=rows[loc['row']]
@@ -463,7 +487,7 @@ class Store:
                     except SyncError as exc:
                         if exc.code!='row_deleted': raise
                         self.g.save([('edit',key,{**journal,'state':'deleted'})]);continue
-                rows,identities,_,_=self.g.snapshot();loc=identities.get(journal['id'])
+                rows,identities,_,_=self._snapshot();loc=identities.get(journal['id'])
                 if not loc or loc['row']>=len(rows): continue
                 actual=rows[loc['row']]
             if fingerprint(actual)!=fingerprint(journal['after']):
@@ -494,7 +518,7 @@ class Store:
         if any(k=='edit' and v['state']=='pending' for (k,_),(_,v) in entries.items()):
             self.recover_edits(entries);recovered=True
         if recovered: entries=self.g.entries()
-        rows,identities,notes,_=self.g.snapshot();adopted=False
+        rows,identities,notes,_=self._snapshot();adopted=False
         deleted=[]
         for (kind,key),(_,value) in entries.items():
             if kind!='record' or value.get('deleted'):continue
@@ -509,7 +533,7 @@ class Store:
             if blank(row) or (index in occupied and ('record',occupied[index]) in entries) or index in notes: continue
             key=occupied.get(index) or str(uuid.uuid4())
             if index not in occupied: self.g.batch([self.g.bind(key,index)])
-            check,ids,_,_=self.g.snapshot();loc=ids.get(key)
+            check,ids,_,_=self._snapshot();loc=ids.get(key)
             if not loc or fingerprint(check[loc['row']])!=fingerprint(row):
                 raise SyncError('row_conflict','행 연결 중 시트가 변경되었습니다. 다시 새로고침하세요.')
             previous={'id':key,'organization_id':self.org.id,'revision':1,'status':'접수','policy':'LEGACY-UNKNOWN',
@@ -519,7 +543,7 @@ class Store:
             if errors: value['issue']={'messages':errors,'can_confirm_policy':False}
             self.g.save([('record',key,value)])
             adopted=True
-        if adopted: entries=self.g.entries();rows,identities,_,_=self.g.snapshot()
+        if adopted: entries=self.g.entries();rows,identities,_,_=self._snapshot()
         records=[];issues=[]
         for (kind,key),(_,stored) in list(entries.items()):
             if kind!='record': continue
@@ -578,7 +602,7 @@ class Store:
                 raise SyncError('request_conflict','같은 요청번호의 평가 또는 수정 버전이 다릅니다.')
             return
         if value['record']['revision']!=revision: raise SyncError('row_conflict','평가가 변경되었습니다. 새로고침하세요.')
-        rows,identities,_,_=self.g.snapshot();loc=identities.get(key)
+        rows,identities,_,_=self._snapshot();loc=identities.get(key)
         if not loc or blank(rows[loc['row']]): raise SyncError('row_deleted','평가가 삭제되었습니다.')
         row=rows[loc['row']]; record,edits,errors,_=self.parse(row,value['record'],value['source_values'],True)
         if errors: raise SyncError('row_invalid',' '.join(errors))

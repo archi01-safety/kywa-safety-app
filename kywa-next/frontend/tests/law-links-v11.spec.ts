@@ -7,9 +7,9 @@ test('verified law citations have separate public links and reuse the same looku
   const items=[
     {label:'산업안전보건법 제38조',url:'https://www.law.go.kr/법령/산업안전보건법/제38조',verified:true,effective_date:'20261027',message:'공식 원문 확인'},
     {label:'산업안전보건기준에 관한 규칙 제4조',url:'https://www.law.go.kr/법령/산업안전보건기준에관한규칙/제4조',verified:true,effective_date:'20260302',message:'공식 원문 확인'}];
-  await page.route('**/api/analyses',async route=>{
+  await page.route('**/api/analysis-jobs/*',async route=>{
     const response=await route.fetch();const data=await response.json();
-    Object.assign(data.items[0],{law:text,law_references:items});
+    if(data.result)Object.assign(data.result.items[0],{law:text,law_references:items});
     await route.fulfill({json:data});
   });
   await page.route('**/api/law-links?*',async route=>{requests++;await route.fulfill({json:{configured:true,items,text}});});

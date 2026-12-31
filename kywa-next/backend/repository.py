@@ -109,6 +109,13 @@ def google_client(settings, service, version):
     client = build(service, version, http=AuthorizedHttp(google_credentials(settings),
         http=httplib2.Http(timeout=25, ca_certs=ca)), cache_discovery=False,
         **({'requestBuilder': request_builder} if reuse else {}))
+    # google-api-python-client expands the entire recursive Sheets schema into
+    # Python docstrings at every spreadsheets() call (~70 MiB per resource).
+    # Suppress only that client's documentation formatter, never validation,
+    # request serialization, auth, transport, or process-wide library methods.
+    schema = getattr(client, '_schema', None)
+    if reuse and service == 'sheets' and schema is not None:
+        schema.prettyPrintByName = schema.prettyPrintSchema = lambda *_args, **_kwargs: ''
     if reuse:
         if len(cache) >= 8: cache.clear()
         cache[key] = client
@@ -216,6 +223,12 @@ class SheetsRepository:
 
     def snapshot(self):
         with self.lock:
+            if self._in_operation and self._operation_store is None and self.settings.organization.enhanced:
+                from .sheet_sync import GoogleRows, Store
+                grid = GoogleRows.for_listing(self)
+                if grid is not None:
+                    self._operation_store = Store(self,grid)
+                    self._row_sync_enabled = True
             store=self.sync_store()
             return store.sync() if store else (self.records(), [])
 
@@ -228,7 +241,9 @@ class SheetsRepository:
             else:creator=False
         if not creator:return copy.deepcopy(pending.result(timeout=45))
         try:
-            result=self._listing_snapshot()
+            from .storage_metrics import phase
+            with phase('listing'):
+                result=self._listing_snapshot()
             pending.set_result(copy.deepcopy(result))
             return result
         except BaseException as error:
@@ -237,7 +252,23 @@ class SheetsRepository:
 
     def _listing_snapshot(self):
         """Use the same reconciliation rules with a request-local Google response."""
-        from .sheet_sync import GoogleRows, Store
+        from .sheet_sync import GoogleRows, Store, ReadOnlyRows, NeedsSync
+        if self.settings.organization.enhanced and not self.lock.acquire(blocking=False):
+            for attempt in range(2):
+                gateway = ReadOnlyRows.for_listing(self)
+                if gateway is None:
+                    break
+                if gateway._first_grid is not None:
+                    try:
+                        return Store(self, gateway).sync()
+                    except NeedsSync:
+                        break
+                # A partially journaled append usually settles before a second
+                # read. Do not wait behind the next writer's Drive uploads.
+                if not attempt:
+                    time.sleep(.6)
+        elif self.settings.organization.enhanced:
+            self.lock.release()
         with self.lock:
             if self.settings.organization.enhanced:
                 gateway = GoogleRows.for_listing(self)

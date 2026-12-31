@@ -35,7 +35,7 @@ test('same photo box accepts a second drop, order, limit and plan without reasse
   await page.getByRole('button').filter({has:page.getByRole('heading',{name:location,exact:true})}).click();
   await expect(page.locator('.detail-photos img')).toHaveCount(2);
   await expect(page.getByText('개선 후 사진은 최대 1장 등록할 수 있습니다.',{exact:false})).toBeVisible();
-  let reassessments=0;page.on('request',request=>{if(request.url().endsWith('/reassess'))reassessments++;});
+  let reassessments=0;page.on('request',request=>{if(request.url().endsWith('/analysis-jobs'))reassessments++;});
   await page.getByRole('tab',{name:'조치계획'}).click();
   await page.getByLabel('조치계획 내용',{exact:true}).fill('다음 점검일까지 배선을 정리할 예정입니다.');
   await page.getByLabel('조치 예정일',{exact:true}).fill('2026-12-01');

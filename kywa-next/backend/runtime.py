@@ -44,4 +44,4 @@ def launch_options(environ=None):
     if trusted == '*':
         raise ValueError('FORWARDED_ALLOW_IPS에는 프록시 주소를 명시하세요. 전체 신뢰(*)는 허용하지 않습니다.')
     return dict(host=host, port=port, proxy_headers=True, forwarded_allow_ips=trusted,
-                workers=1, limit_concurrency=20, timeout_keep_alive=5, access_log=False)
+                workers=1, limit_concurrency=64, timeout_keep_alive=2, access_log=False)

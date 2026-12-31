@@ -46,9 +46,10 @@ test("quick filter changes, delayed photo comparison and unsaved reassessment an
   await item.click();
   const text=page.getByLabel("실제 조치내용",{exact:true});
   await text.fill("손잡이를 교체했습니다");
-  await page.route("**/api/assessments/*/reassess",async route=>{
-    await route.fulfill({json:{draft_id:"facts",p:2,s:2,score:4,grade:"낮음",questions:[
-      {index:0,field:"use",location:"시험",label:"사용 빈도",options:[{value:"daily",label:"매일"}]}]}});
+  await page.route("**/api/analysis-jobs/*",async route=>{
+    const res=await route.fetch();const json=await res.json();if(!json.result)return route.fulfill({response:res});
+    await route.fulfill({json:{...json,result:{...json.result,draft_id:"facts",p:2,s:2,score:4,grade:"낮음",questions:[
+      {index:0,field:"use",location:"시험",label:"사용 빈도",options:[{value:"daily",label:"매일"}]}]}}});
   });
   await button("AI 재평가하기").click();
   await page.locator(".fact-questions summary").click();
@@ -65,7 +66,7 @@ test("quick filter changes, delayed photo comparison and unsaved reassessment an
 test("delay feedback only for slow analysis, motion matches operation",async({page})=>{
   let finish!:()=>void;
   const gate=new Promise<void>(resolve=>finish=resolve);
-  await page.route("**/api/analyses",async route=>{
+  await page.route("**/api/analysis-jobs",async route=>{
     await gate;await route.fulfill({status:503,json:{detail:"시험 장애",retryable:false}});
   });
   await page.goto("/");
