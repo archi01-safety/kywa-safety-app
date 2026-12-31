@@ -4,7 +4,7 @@
   "application": "kywa-safety",
   "site": "https://ax.kywa.or.kr/apps/kywa-safety/",
   "version": "v003",
-  "state": "verified_pending_upload",
+  "state": "deployed",
   "source_commit": "bfec7cc1634589ff69c823eba0f634d3e62f2b3c",
   "source_branch": "ax/kywa-workspace-v003",
   "render_reference": "cd67ab69536b33f6fd41841de95f835dc3959b20",
@@ -24,11 +24,34 @@
     "frontend_unit": 20,
     "typescript": "passed",
     "local_browser": "AX preflight package, 135 synthetic records, draft restore and 1 filtered report record with 3 images in PDF/XLSX/HWPX",
-    "integrations": "Workstation only. Sheets headers, Drive folder permissions, Gemini, KOSHA, law article verified. No production writes."
+    "integrations": "Workstation only. Sheets headers, Drive folder permissions, Gemini, KOSHA, law article verified. No production writes.",
+    "production": {
+      "platform": "AX",
+      "public_dashboard_count_before": 132,
+      "public_dashboard_count_after": 132,
+      "analysis": "One synthetic text-only draft, no submission. Progress icon measured 21x21.",
+      "kosha": "Automatic search returned G-11-2017",
+      "law": "Opened official article 3 (전도의 방지) in the National Law Information Center",
+      "authentication": "Both admin-only tabs prompted for login.",
+      "limitations": [
+        "No production admin login or production report export",
+        "No Sheets or Drive write probe",
+        "Existing Drive photo retrieval restrictions unchanged"
+      ]
+    }
   },
   "rollback": {
     "version": "v002",
     "sha256": "f38a4cfbb8f081f76dbafee2728daedf3a520c41cccb7a7618c6f9e1d6ceec18",
     "procedure": "Restore v002 via AX deployment history. Retain records, Drive photos and credentials."
+  },
+  "tag": "ax/v003",
+  "deployment": {
+    "activated_at": "2026-12-31T10:28:55+09:00",
+    "status": "current",
+    "previous": "v002",
+    "quarantine_sha256": "3382bba08c7b3636e3d64cc1b11a50cbcff625d417f0c88a58245f14d6255668",
+    "quarantine_matches_archive": true,
+    "files": 770
   }
 }
