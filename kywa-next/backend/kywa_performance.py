@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 
-ANALYSIS_CEILING = 3
+ANALYSIS_CEILING = 4
 metrics = logging.getLogger("uvicorn.error")
 
 
