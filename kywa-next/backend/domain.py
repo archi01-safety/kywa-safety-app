@@ -130,7 +130,15 @@ class PlanRequest(StrictModel):
         return value
 
 
+class ReportRow(StrictModel):
+    id: str = Field(min_length=1, max_length=256)
+    revision: StrictInt
+
+
 class ReportRequest(StrictModel):
+    keyword: str = Field(default='', max_length=100)
+    order: Literal['', 'latest', 'high', 'low'] = ''
+    expected: list[ReportRow] | None = Field(default=None, max_length=100)
     format: Literal['xlsx', 'pdf', 'hwpx']
     facility: str = ''
     department: str = ''

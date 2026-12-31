@@ -133,3 +133,24 @@ input,textarea,select{background:var(--surface-muted);border-color:var(--line-st
 .loading-photo{position:relative;min-height:110px}.loading-photo .record-photo{display:block;width:100%;max-height:280px;object-fit:contain}.loading-photo .photo-pending{max-height:0;opacity:0}.photo-status{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 12px;min-height:110px;background:var(--surface-muted);color:var(--muted);font-size:12px;line-height:1.7;text-align:center;border-radius:10px}.detail-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.detail-photos>.loading-photo:only-child{grid-column:1/-1}.law-references{display:flex;flex-direction:column;gap:8px;line-height:1.65}.law-references a{font-size:12px;color:var(--accent);word-break:break-word}.law-references a small{display:block;color:var(--muted);font-size:10px}.fact-questions{padding:22px;margin-top:20px;display:flex;flex-direction:column;gap:16px}.fact-questions h3{margin:0}.fact-questions label,.action-plan label{display:flex;flex-direction:column;gap:8px;font-size:13px}.action-plan{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:10px;display:flex;flex-direction:column;gap:14px}.progress-dialog>p{white-space:pre-line}.badge.planned{background:#6a75b126;color:var(--ink)}
 @media(max-width:520px){.photo-thumbnails{grid-template-columns:1fr}.photo-dropbox{padding:12px}.detail-photos{grid-template-columns:1fr}.fact-questions{padding:16px}}
 @media(prefers-reduced-motion:reduce){.photo-dropbox{transition:none}}
+
+/* A small task card with an institution-coloured pictogram and three drawn lines. */
+.loading-scene {
+  display: inline-flex; align-items: center; justify-content: center; gap: .47em;
+  box-sizing: border-box; flex: none; width: 4.6em; height: 2.85em;
+  vertical-align: middle; font-size: 16px; color: var(--accent, currentColor);
+  background: var(--surface); border: 1px solid currentColor; border-radius: .38em;
+  box-shadow: .19em .17em 0 var(--accent-soft);
+  animation: scene-settle 2s ease-in-out infinite;
+}
+.loading-scene.loading-scene-compact { font-size: 9px; }
+.loading-scene svg, .progress-symbol .loading-scene svg { width: 1.8em; height: 1.8em; color: inherit; }
+.loading-scene-lines { display: grid; gap: .23em; width: 1.17em; }
+.loading-scene-lines i { display: block; height: max(1px,.13em); background: currentColor; opacity: .75; transform-origin: left; animation: scene-write 2s ease-in-out infinite; }
+.loading-scene-lines i:nth-child(2) { width: 65%; animation-delay: .12s; }
+.loading-scene-lines i:nth-child(3) { width: 83%; animation-delay: .24s; }
+@keyframes scene-settle { 0%,100% {transform:translateY(1px) rotate(-3deg)} 45%,75% {transform:none} }
+@keyframes scene-write { 0%,100% {transform:scaleX(.32)} 45%,75% {transform:scaleX(1)} }
+@media (prefers-reduced-motion: reduce) {
+  .loading-scene, .loading-scene-lines i { animation: none; }
+}

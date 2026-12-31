@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 export type AuthSession = { active: boolean; server_time: number; expires_at: number | null; remaining_seconds: number };
 
-export function SessionClock({ status, expired, onExpire, onExtend, onLogin }: {
-  status?: AuthSession | null; expired: boolean; onExpire: () => void; onExtend: () => Promise<void>; onLogin: () => void;
+export function SessionClock({ locked, status, expired, onExpire, onExtend, onLogin }: {
+  locked?: boolean; status?: AuthSession | null; expired: boolean; onExpire: () => void; onExtend: () => Promise<void>; onLogin: () => void;
 }) {
   const [remaining, setRemaining] = useState(status?.remaining_seconds || 0);
   const [extending, setExtending] = useState(false);
@@ -22,7 +22,7 @@ export function SessionClock({ status, expired, onExpire, onExtend, onLogin }: {
   return <div className={`session-clock ${ended ? "expired" : remaining <= 300 ? "ending" : ""}`}>
     {ended ? <><span role="status">로그인 만료</span><button type="button" onClick={onLogin}>다시 로그인</button></> : <>
       <span className="session-clock-label">로그인 남은 시간</span><time aria-label="로그인 남은 시간">{String(Math.floor(remaining/60)).padStart(2,"0")}:{String(remaining%60).padStart(2,"0")}</time>
-      <button type="button" disabled={extending} onClick={async () => { setExtending(true); try { await onExtend(); } finally { setExtending(false); } }}>연장</button>
+      <button type="button" disabled={locked||extending} onClick={async () => { setExtending(true); try { await onExtend(); } finally { setExtending(false); } }}>{extending?"연장 중":"연장"}</button>
     </>}
   </div>;
 }

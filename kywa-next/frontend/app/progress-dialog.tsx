@@ -1,6 +1,7 @@
 "use client";
+import { LoadingScene, sceneFor } from "./loading-scene";
 import { useEffect, useRef } from "react";
-import { CheckCircle2, LoaderCircle, TriangleAlert, X } from "lucide-react";
+import { CheckCircle2, TriangleAlert, X } from "lucide-react";
 
 export function ProgressDialog({ busy, error, notice, onClose, onRetry, onHome }: {
   busy: string; error: string; notice: string; onClose: () => void; onRetry?: () => void; onHome?: () => void;
@@ -22,10 +23,9 @@ export function ProgressDialog({ busy, error, notice, onClose, onRetry, onHome }
   return <dialog ref={dialog} className={`progress-dialog ${success ? "is-success" : ""}`} aria-labelledby="progress-title"
     onCancel={e => { if (busy) e.preventDefault(); else onClose(); }}>
     {!busy && <button className="icon-button progress-close" aria-label="알림 닫기" onClick={onClose}><X size={18} /></button>}
-    <div className="progress-symbol">{busy ? <LoaderCircle className="spin" /> : error ? <TriangleAlert /> : <CheckCircle2 />}</div>
+    <div className="progress-symbol">{busy ? <LoadingScene scene={sceneFor(busy)} /> : error ? <TriangleAlert /> : <CheckCircle2 />}</div>
     <h2 id="progress-title">{busy ? "잠시만 기다려 주세요" : error ? errorTitle : "완료되었습니다"}</h2>
     <p role={error ? "alert" : "status"} aria-live="polite">{busy || error || notice}</p>
-    {busy && <div className="progress-track" aria-hidden="true"><i /></div>}
     {error && <div className="button-row">{onRetry && <button className="button primary" onClick={onRetry}>다시 시도</button>}<button className="button secondary" onClick={onClose}>내용 확인</button></div>}
     {busy && onHome && <button className="text-button" onClick={onHome}>입력 초기화하고 처음으로</button>}
   </dialog>;

@@ -6,7 +6,8 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw
+from .reports import photo_thumbnail
 from .chart_colors import CATEGORY_COLOR_MAP, FALLBACK_COLOR
 from .services import ServiceError
 from .photo_records import report_slots
@@ -32,13 +33,10 @@ class Photos:
                 if not key or key in self.data:
                     continue
                 try:
-                    raw = store.get(key)
-                    with Image.open(io.BytesIO(raw)) as image:
-                        image = ImageOps.exif_transpose(image).convert('RGB')
-                        image.thumbnail((1100, 1100))
-                        out = io.BytesIO()
-                        image.save(out, 'JPEG', quality=90)
-                        self.data[key] = out.getvalue()
+                    jpeg = photo_thumbnail(store.get(key), (1100, 1100), quality=90)
+                    if not jpeg:
+                        raise ValueError('Empty report photo')
+                    self.data[key] = jpeg
                 except ServiceError as error:
                     if error.code != 'ax_drive_photo':
                         raise ReportError('photo', '보고서 사진을 불러오지 못했습니다. 다시 시도해 주세요.') from None

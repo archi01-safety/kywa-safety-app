@@ -16,7 +16,7 @@ test('evaluation, reassessment, completion, history and reports', async ({ page 
   await page.locator('.evaluation-row').first().getByLabel('장소', { exact: true }).fill(location);
   await page.getByRole('checkbox', { name: '02 · 시설 안전' }).uncheck();
   await page.getByRole('button', { name: 'KYWA AI 안전센터로 데이터 전송', exact: true }).click();
-  await expect(page.locator('.progress-dialog [role="status"]')).toContainText('1건을 제출했습니다');
+  await expect(page.locator('.work-toast [role="status"], .progress-dialog [role="status"]')).toContainText('1건을 제출했습니다');
   await page.getByRole('button', { name: '개선조치 · 재평가', exact: true }).click();
   await page.getByRole('button', { name: '관리자로 체험하기', exact: true }).click();
   await page.getByRole('button').filter({ has: page.getByRole('heading', { name: location, exact: true }) }).click();
@@ -27,8 +27,11 @@ test('evaluation, reassessment, completion, history and reports', async ({ page 
   await page.getByRole('combobox', { name: '빈도', exact: true }).selectOption('1');
   await page.getByRole('button', { name: '확인 후 완료', exact: true }).click();
   await expect(page.getByText('개선조치가 완료되었습니다.', { exact: true })).toBeVisible();
+  await page.getByRole('tab',{name:'조치이력'}).click();
   await expect(page.getByRole('heading', { name: '변경 이력 1', exact: true })).toBeVisible();
+  await page.getByRole('tab',{name:'개선조치'}).click();
   await page.getByRole('button', { name: '다시 열기', exact: true }).click();
+  await page.getByRole('tab',{name:'조치이력'}).click();
   await expect(page.getByRole('heading', { name: '변경 이력 2', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '결과보고서', exact: true }).click();
   for (const format of ['Excel', 'PDF', 'HWPX']) {

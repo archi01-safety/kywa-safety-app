@@ -81,8 +81,17 @@ def test_ax_native_pin_and_private_photo_without_browser_cookies(tmp_path, prefi
                 "items":[{k:item[k] for k in ("location","scenario","solution")} | {"index":0}]}
         assert tab.send("write","/assessments",payload=body).status_code == 200
         assert tab.send("write","/assessments",payload=body).json()["replayed"]
+        listing = tab.send("read", "/assessments?facility=우주").json()["items"]
+        assert listing
+        from backend.report_selection import select_rows
+        subset = select_rows(listing, item["location"], "high")
+        assert subset
+        selection = {"facility": "우주", "keyword": item["location"], "order": "high",
+                     "expected": [{"id": row["id"], "revision": row["revision"]} for row in subset]}
+        stale = dict(selection, expected=[], format="pdf")
+        assert tab.send("write", "/report-jobs", payload=stale).status_code == 409
         for fmt in ("pdf","xlsx","hwpx"):
-            job = tab.send("write","/report-jobs",payload={"facility":"우주","format":fmt}).json()
+            job = tab.send("write","/report-jobs",payload=dict(selection, format=fmt)).json()
             route = "/report-jobs/" + job["id"]
             for _ in range(100):
                 outcome = tab.send("read",route).json()
@@ -94,7 +103,7 @@ def test_ax_native_pin_and_private_photo_without_browser_cookies(tmp_path, prefi
             assert result.status_code == 200
             assert outcome["filename"].endswith("." + fmt)
             if fmt == "hwpx":
-                assert result.json()["model"]["facts"]["total"] >= 1 and result.json()["photoKeys"]
+                assert result.json()["model"]["facts"]["total"] == len(subset) and result.json()["photoKeys"]
             else:
                 assert result.content.startswith(b"%PDF" if fmt == "pdf" else b"PK")
         logout = tab.send("write", "/auth/logout", payload={})

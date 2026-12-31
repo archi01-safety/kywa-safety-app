@@ -288,7 +288,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, ax_browser=None
             return repo.listing_snapshot()
         return repo.snapshot() if hasattr(repo, 'snapshot') else (repo.records(), [])
 
-    def filtered(request, facility='', department='', status='', start='', end='', strict=False):
+    def filtered(request, facility='', department='', status='', start='', end='', strict=False, keyword='', order='', expected=None):
         account = user(request)
         try:
             if start: date.fromisoformat(start)
@@ -316,7 +316,17 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, ax_browser=None
             from .sheet_sync import SyncError
             lines=', '.join(str(i['row']) for i in selected_issues)
             raise SyncError('report_invalid_rows',f'시트 {lines}행을 먼저 확인하세요. 문제가 있는 평가를 제외한 보고서는 생성하지 않습니다.')
-        return [r for r in records if match(r)]
+        rows = [r for r in records if match(r)]
+        if keyword or order or expected is not None:
+            if org.id != 'kywa':
+                raise HTTPException(422, '지원하지 않는 조회 조건입니다.')
+            from .report_selection import select_rows
+            rows = select_rows(rows, keyword, order)
+            if expected is not None and expected != [
+                {'id': r['id'], 'revision': r['revision']} for r in rows
+            ]:
+                raise HTTPException(409, '평가 목록이 변경되었습니다. 최신 건수를 확인한 뒤 다시 내려받아 주세요.')
+        return rows
 
     def guard_ai(request):
         if not limits.allow('ai-total', 60, 3600) or not limits.allow('ai:' + session(request), 10, 600):
@@ -707,7 +717,11 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, ax_browser=None
     @app.get('/api/assessments')
     def listing(request: Request, facility: str = '', department: str = '', status: str = '', start: str = '', end: str = ''):
         records = filtered(request, facility, department, status, start, end)
-        records.sort(key=lambda r: r['created_at'], reverse=True)
+        if org.id == 'kywa':
+            from .report_selection import select_rows
+            records = select_rows(records, '', 'latest')
+        else:
+            records.sort(key=lambda r: r['created_at'], reverse=True)
         return {'items': [public_record(r) for r in records], 'issues':getattr(request.state,'sheet_issues',[])}
 
     @app.post('/api/assessments/{record_id}/policy')
@@ -905,7 +919,9 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, ax_browser=None
         records=filtered(request,strict=True,**filters)
         if not records or len(records)>cfg.report_max_rows:
             raise HTTPException(422,f'선택한 조건에서 1~{cfg.report_max_rows}건을 조회한 뒤 생성하세요.')
-        records.sort(key=lambda r:(r['created_at'],r['id']))
+        filters.pop('expected', None)
+        if not data.order:
+            records.sort(key=lambda r:(r['created_at'],r['id']))
         return {'id':report_jobs.start(session(request),records,data.format,filters)}
 
     @app.get('/api/report-jobs/{job_id}')

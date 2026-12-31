@@ -64,7 +64,7 @@ def browser_assets(esbuild, modules, temp):
         '--define:process.env.NEXT_PUBLIC_AXNEXT="1"', f"--outfile={temp / 'ui.js'}",
     ], env={**os.environ, "NODE_PATH": str(modules)}, check=True, cwd=ROOT)
     css = "\n".join((app / name).read_text("utf-8") for name in
-                    ("globals.css", "themes.css", "premium.css", "workspace.css"))
+                    ("globals.css", "themes.css", "premium.css", "workspace.css", "focus.css", "kywa-list.css"))
     css = FONT_IMPORT.sub("", css)
     if re.search(r"@import\s|url\(\s*['\"]?(?:https?:)?//", css, re.I):
         raise ValueError("AX does not allow remotely hosted CSS assets")

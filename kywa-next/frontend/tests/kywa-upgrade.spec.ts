@@ -20,6 +20,10 @@ test('KYWA photo pipeline, checked confirmation, reset and late response', async
   await expect(page.locator('.submit-bar')).toHaveClass(/next-action/);
   await page.screenshot({path:info.outputPath('processed-review.png'),fullPage:true});
   await page.locator('.brand').click();
+  await page.getByText('계속 작성').click();
+  await expect(page.locator('.evaluation-row')).toHaveCount(1);
+  await page.locator('.brand').click();
+  await page.getByText('입력 초기화하고 처음으로').click();
   await expect(page.getByLabel('제출자 성명',{exact:true})).toHaveValue('');
   await expect(page.locator('.evaluation-row')).toHaveCount(0);
   await expect(page.getByAltText('제출할 사진 1 미리보기')).toHaveCount(0);
@@ -29,7 +33,8 @@ test('KYWA photo pipeline, checked confirmation, reset and late response', async
   await page.getByLabel('제출자 성명',{exact:true}).fill('홍길동');
   await page.getByLabel('어떤 위험이 있나요?',{exact:false}).fill('늦은 분석 응답');
   await page.getByRole('button',{name:'KYWA AI 위험요인 분석 시작',exact:true}).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('.work-feedback')).toContainText('분석');
+  await page.locator('.brand').click();
   await page.getByRole('button',{name:'입력 초기화하고 처음으로'}).click();
   release();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -38,14 +43,14 @@ test('KYWA photo pipeline, checked confirmation, reset and late response', async
   await expect(page.locator('.evaluation-row')).toHaveCount(0);
 });
 
-test('popup success, optional vibration and keyboard focus',async({page})=>{
+test('toast success, optional vibration and keyboard focus',async({page})=>{
   await page.addInitScript(()=>{Object.defineProperty(navigator,'vibrate',{value:(duration:number)=>{(window as unknown as {vibrations:number[]}).vibrations??=[];(window as unknown as {vibrations:number[]}).vibrations.push(duration);return true}})});
   await page.goto('/');
   await page.getByLabel('제출자 성명',{exact:true}).fill('홍길동');
   await page.getByLabel('어떤 위험이 있나요?',{exact:false}).fill('현장 검증');
   const button=page.getByRole('button',{name:'KYWA AI 위험요인 분석 시작',exact:true});
   await button.focus();await button.press('Enter');
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('.work-toast')).toContainText('분석을 완료');
   await expect(page.getByRole('dialog')).toBeHidden({timeout:10000});
   expect(await page.evaluate(()=>(window as unknown as {vibrations:number[]}).vibrations)).toContain(45);
   await expect(page.locator('.message')).toHaveCount(0);

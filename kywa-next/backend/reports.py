@@ -4,19 +4,26 @@ from collections import Counter
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from PIL import Image as PILImage
+from PIL import Image as PILImage, ImageOps
 
 from .domain import HEADERS, sheet_row, now
 
 
-def photo_thumbnail(data, size=(500, 340)):
+def photo_thumbnail(data, size=(500, 340), quality=72):
+    """Reduce camera photos before rotation and full RGB allocation."""
     if not data:
         return None
-    im = PILImage.open(io.BytesIO(data)).convert('RGB')
-    im.thumbnail(size)
-    out = io.BytesIO()
-    im.save(out, format='JPEG', quality=72)
-    return out.getvalue()
+    with PILImage.open(io.BytesIO(data)) as image:
+        # Quarter turns swap the orientation of the Excel bounding box.
+        bounds = size[::-1] if image.getexif().get(274) in (5, 6, 7, 8) else size
+        ratio = max(edge / limit for edge, limit in zip(image.size, bounds))
+        if image.format in ('JPEG', 'MPO') and ratio > 1:
+            image.draft('RGB', tuple(max(1, round(edge / ratio)) for edge in image.size))
+        image.thumbnail(bounds)
+        with ImageOps.exif_transpose(image) as oriented, oriented.convert('RGB') as rgb:
+            with io.BytesIO() as out:
+                rgb.save(out, 'JPEG', quality=quality)
+                return out.getvalue()
 
 
 def safe_photo(store, fid):
