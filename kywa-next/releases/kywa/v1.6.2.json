@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "organization": "kywa",
+  "version": "v1.6.2",
+  "tag": "kywa/v1.6.2",
+  "source_commit": "cd67ab69536b33f6fd41841de95f835dc3959b20",
+  "state": "deployed",
+  "site": "https://kywa-safety.onrender.com",
+  "organization_config_sha256": "1377f26bb362e765a57289ea1ea32fa632f24499d4dbd8ef5dce5a98dcb268d1",
+  "policy_version": "KYWA-2026-6LEVEL-v1",
+  "prompt_version": "KYWA-PROMPT-20261116-v3",
+  "prompt_source_sha256": "829efb7dc164929367f4bbb15b2e257274dd9bf1d65e13db2ba3857ba78f8a52",
+  "detailed_risk_profile": "kywa-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "962a44768f04cd3c63e6afa2b01e06ca7800e31ee740c0449ba46a9daf710aad",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "deployment": {
+    "service_id": "srv-dc8fe4navr4c73bj96k0",
+    "id": "dep-dcqqhubrjlhs7395p970",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "cd67ab69536b33f6fd41841de95f835dc3959b20",
+    "source_branch": "release/kywa-photo-v1.6.2",
+    "checked_at": "2026-12-31T10:07:52+09:00",
+    "previous": "dep-dcqce9lg1s2s73ftpgeg",
+    "previous_sha": "5876155f4c29a7642dd1a170d32876a5e2c99a55"
+  },
+  "verification": {
+    "backend_passed": 486,
+    "high_resolution": "5712x4284 JPEG with EXIF orientation 6. Verified portrait output for PDF, HWPX and Excel.",
+    "production": "Live SHA, health, administrator sign-in, public configuration and scoring policy, branding, score badge CSS, dashboard, list, filter, history and logout. No production submissions or report generation."
+  },
+  "previous_version": "v1.6.1",
+  "rollback": "Redeploy deployment.previous_sha only on this Render service. Retain environment, Sheets, Drive and all newer records. No schema or entry-site rollback required.",
+  "changes": [
+    "Reduce high-resolution JPEG memory use during report preparation and preserve EXIF orientation in PDF, HWPX and Excel."
+  ]
+}

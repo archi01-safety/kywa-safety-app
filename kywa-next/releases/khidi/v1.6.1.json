@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "organization": "khidi",
+  "version": "v1.6.1",
+  "tag": "khidi/v1.6.1",
+  "source_commit": "ab54c65698e102604a306ff1fe333d6ec7639002",
+  "state": "deployed",
+  "site": "https://khidi-safety.onrender.com",
+  "organization_config_sha256": "4d16597555cca16ca725d7b872ffe98bea8f2da47be1e8cea26aa24cb4516729",
+  "policy_version": "KHIDI-2026-v1",
+  "prompt_version": "KHIDI-PROMPT-20261116-v3",
+  "prompt_source_sha256": "72dcaa34ea1e22130ec0119ab03994ed6fbe8992b3c445e0c75a33fd9802a307",
+  "detailed_risk_profile": "khidi-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "7c7fc68597913a45ad33c22dc9062773430846a9dc57eaddfceee3c3aec7ad15",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "previous_version": "v1.3.2",
+  "changes": [
+    "Action workspace, draft restoration, task progress, list and card views, grade-specific score badges, search and optional report handoff. Preserve institutional settings.",
+    "Reduce high-resolution JPEG memory use during report preparation and preserve EXIF orientation in PDF, HWPX and Excel."
+  ],
+  "deployment": {
+    "service_id": "srv-dc8fm6qfngtc738tfuv0",
+    "id": "dep-dcqqj7gae00c738pm9i0",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "ab54c65698e102604a306ff1fe333d6ec7639002",
+    "source_branch": "release/partner-workspace-v1.6.1",
+    "checked_at": "2026-12-31T10:07:52+09:00",
+    "previous": "dep-dc8hptajnfac73duc350",
+    "previous_sha": "bb35b4372d4f240ae81d905552213b886436fe8a"
+  },
+  "verification": {
+    "backend_passed": 496,
+    "high_resolution": "5712x4284 JPEG with EXIF orientation 6. Verified portrait output for PDF, HWPX and Excel.",
+    "production": "Live SHA, health, administrator sign-in, public configuration and scoring policy, branding, score badge CSS, dashboard, list, filter, history and logout. No production submissions or report generation.",
+    "browser": "Local desktop and mobile viewport tests with synthetic records, score badge, draft restoration and transfer of search to reports.",
+    "reports": "Generated and parsed XLSX, PDF and HWPX locally with synthetic data and photos. Stale selections rejected with HTTP 409."
+  },
+  "netlify_entry": {
+    "site": "https://khidi-safety.netlify.app/",
+    "render_url": "https://khidi-safety.onrender.com/#inspect",
+    "health_url": "https://khidi-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d1ce42e35ad9dd0a83c",
+    "version": "khidi-entry/v0.3.1"
+  },
+  "rollback": "Redeploy deployment.previous_sha only on this Render service. Retain environment, Sheets, Drive and all newer records. No schema or entry-site rollback required."
+}

@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "organization": "knps",
+  "version": "v1.6.1",
+  "tag": "knps/v1.6.1",
+  "source_commit": "ab54c65698e102604a306ff1fe333d6ec7639002",
+  "state": "deployed",
+  "site": "https://knps-safety.onrender.com",
+  "organization_config_sha256": "2ceea9b4e8ea5380dd0dd136fc4ce6c5b02730596dd6a1fc297cdf17cb0637d4",
+  "policy_version": "KNPS-2026-v1",
+  "prompt_version": "KNPS-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "knps-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "e332e43c912bf18c39c9d8f268c1655c391db61cab0e86a16b16fd0d2de2e7a1",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "previous_version": "v1.3.2",
+  "changes": [
+    "Action workspace, draft restoration, task progress, list and card views, grade-specific score badges, search and optional report handoff. Preserve institutional settings.",
+    "Reduce high-resolution JPEG memory use during report preparation and preserve EXIF orientation in PDF, HWPX and Excel."
+  ],
+  "deployment": {
+    "service_id": "srv-dc8fq77avr4c73bkb5tg",
+    "id": "dep-dcqqitrl550s73clndm0",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "ab54c65698e102604a306ff1fe333d6ec7639002",
+    "source_branch": "release/partner-workspace-v1.6.1",
+    "checked_at": "2026-12-31T10:07:52+09:00",
+    "previous": "dep-dc8hq26c6qcc73f2u5o0",
+    "previous_sha": "a2eabff7a703415af393dc6adf4c6d62fbe6b6e3"
+  },
+  "verification": {
+    "backend_passed": 496,
+    "high_resolution": "5712x4284 JPEG with EXIF orientation 6. Verified portrait output for PDF, HWPX and Excel.",
+    "production": "Live SHA, health, administrator sign-in, public configuration and scoring policy, branding, score badge CSS, dashboard, list, filter, history and logout. No production submissions or report generation.",
+    "browser": "Local desktop and mobile viewport tests with synthetic records, score badge, draft restoration and transfer of search to reports.",
+    "reports": "Generated and parsed XLSX, PDF and HWPX locally with synthetic data and photos. Stale selections rejected with HTTP 409."
+  },
+  "netlify_entry": {
+    "site": "https://knps-safety.netlify.app/",
+    "render_url": "https://knps-safety.onrender.com/#inspect",
+    "health_url": "https://knps-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d1cd061fc5a4dc8abb5",
+    "version": "knps-entry/v0.3.1"
+  },
+  "rollback": "Redeploy deployment.previous_sha only on this Render service. Retain environment, Sheets, Drive and all newer records. No schema or entry-site rollback required."
+}
