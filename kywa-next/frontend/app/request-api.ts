@@ -22,7 +22,9 @@ export async function requestApi(path:string,body:object|FormData|undefined,csrf
     const stop=()=>controller.abort(signal?.reason);signal?.addEventListener("abort",stop,{once:true});
     if(signal?.aborted)stop();
     let timedOut=false;
-    const timer=setTimeout(()=>{timedOut=true;controller.abort();},body?210000:35000);
+    // A serialized write can span several Sheets rate windows during training.
+    const saving=body && (path==="/assessments" || /^\/assessments\/[^/]+\/actions$/.test(path));
+    const timer=setTimeout(()=>{timedOut=true;controller.abort();},saving?360000:body?210000:35000);
     try{
       const form=body instanceof FormData;
       const response=await fetch(appPath(`/api${path}`),{credentials:"same-origin",cache:"no-store",signal:controller.signal,

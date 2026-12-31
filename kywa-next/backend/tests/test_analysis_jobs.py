@@ -122,3 +122,12 @@ def test_sheet_client_avoids_recursive_examples_but_builds_requests(tmp_path,mon
     assert len(api.get.__doc__ or "")<65536
     assert api.get(spreadsheetId="test-id",fields="sheets.properties").method=="GET"
     assert api.batchUpdate(spreadsheetId="test-id",body={"requests":[]}).method=="POST"
+
+
+def test_wait_for_headroom_before_taking_repository_lock():
+    budget=SheetBudget()
+    now=[0.]
+    for _ in range(37):
+        budget.reserve(True,lambda:now[0],lambda t:None)
+    budget.before_write(lambda:now[0],lambda t:now.__setitem__(0,now[0]+t))
+    assert now[0]==60 and not budget.calls[True]

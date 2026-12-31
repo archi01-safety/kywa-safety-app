@@ -45,9 +45,24 @@ class SheetBudget:
         self.lock = Lock()
         self.calls = {True:deque(),False:deque()}
 
+    def before_write(self, clock=time.monotonic, sleep=time.sleep):
+        # Pace a whole transaction before taking the repository lock. A normal
+        # append uses up to nine reads, plus occasional interactive reads.
+        deadline = clock()+60
+        while True:
+            with self.lock:
+                now=clock()
+                window=self.calls[True]
+                while window and window[0] <= now-60:
+                    window.popleft()
+                if len(window)<=36 or now>=deadline:
+                    return
+                delay=window[len(window)-37]+60.1-now
+            sleep(min(max(.05,delay),deadline-now))
+
     def reserve(self, read, clock=time.monotonic, sleep=time.sleep):
         # Do not sleep with the limiter lock held. A list read can use the reserve.
-        limit = 54 if read and stage.get() == 'listing' else 46
+        limit = 56 if read and stage.get() == 'listing' else 50 if read and current.get() is not None else 46
         deadline = clock()+65
         while True:
             with self.lock:

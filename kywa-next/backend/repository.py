@@ -253,29 +253,42 @@ class SheetsRepository:
     def _listing_snapshot(self):
         """Use the same reconciliation rules with a request-local Google response."""
         from .sheet_sync import GoogleRows, Store, ReadOnlyRows, NeedsSync
-        if self.settings.organization.enhanced and not self.lock.acquire(blocking=False):
-            for attempt in range(2):
-                gateway = ReadOnlyRows.for_listing(self)
-                if gateway is None:
-                    break
-                if gateway._first_grid is not None:
-                    try:
-                        return Store(self, gateway).sync()
-                    except NeedsSync:
-                        break
-                # A partially journaled append usually settles before a second
-                # read. Do not wait behind the next writer's Drive uploads.
-                if not attempt:
-                    time.sleep(.6)
-        elif self.settings.organization.enhanced:
-            self.lock.release()
-        with self.lock:
-            if self.settings.organization.enhanced:
-                gateway = GoogleRows.for_listing(self)
-                if gateway is not None:
-                    self._row_sync_enabled = True
-                    return Store(self, gateway).sync()
+        if not self.settings.organization.enhanced:
             return self.snapshot()
+
+        def locked_read():
+            gateway = GoogleRows.for_listing(self)
+            if gateway is None:
+                return self.snapshot()
+            self._row_sync_enabled = True
+            return Store(self, gateway).sync()
+
+        if self.lock.acquire(blocking=False):
+            # Keep the acquired lock until this read completes. Releasing and
+            # acquiring it again would put the reader behind the next upload.
+            try:
+                return locked_read()
+            finally:
+                self.lock.release()
+
+        for attempt in range(3):
+            gateway = ReadOnlyRows.for_listing(self)
+            if gateway is None:
+                break
+            if gateway._first_grid is not None:
+                try:
+                    return Store(self, gateway).sync()
+                except NeedsSync:
+                    break
+            # A journal in flight may take several network round trips to settle.
+            # Prefer the just-committed state even when another writer is ready.
+            if self.lock.acquire(timeout=1):
+                try:
+                    return locked_read()
+                finally:
+                    self.lock.release()
+        with self.lock:
+            return locked_read()
 
     def receipt(self, operation):
         with self.lock:

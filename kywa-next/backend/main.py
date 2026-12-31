@@ -7,7 +7,7 @@ import secrets
 import threading
 import time
 import uuid
-from contextlib import asynccontextmanager, nullcontext
+from contextlib import asynccontextmanager, contextmanager, nullcontext
 from datetime import date
 from urllib.parse import quote
 
@@ -86,6 +86,18 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     law_links = LawLinks(cfg.law_api_oc,referer=cfg.app_base_url)
     overview_cache = {}
     overview_lock = threading.Lock()
+    # Only one writer may queue for the shared repository at a time. Readers
+    # needing repair can then run between two batches of Drive uploads.
+    writer_gate = threading.Lock()
+
+    @contextmanager
+    def writer_slot():
+        with writer_gate:
+            if org.enhanced and isinstance(repo, SheetsRepository):
+                from .storage_metrics import sheet_budget
+                sheet_budget.before_write()
+            yield
+
     draft_epochs = {}
     epoch_lock = threading.Lock()
     pin_auth = PinAuth(cfg.admin_pin_hash) if cfg.auth_mode == 'pin' else None
@@ -759,7 +771,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
         mutation(request)
         submitter_name = org.name_value(data.submitter_name)
         body_hash = digest(data.model_dump(exclude=set() if data.inspection_type else {'inspection_type'}))
-        with submission_metrics(org.enhanced), repo.lock, (repo.operation() if hasattr(repo,'operation') and org.enhanced else nullcontext()):
+        with submission_metrics(org.enhanced), writer_slot(), repo.lock, (repo.operation() if hasattr(repo,'operation') and org.enhanced else nullcontext()):
             storage_ready()
             with phase('receipt'):
                 previous = repo.receipt(data.request_id) if hasattr(repo,'receipt') else [r for r in repo.records() if r.get('operation_id') == data.request_id]
@@ -891,7 +903,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None):
     def action(request: Request, record_id: str, data: ActionRequest):
         mutation(request)
         body_hash = digest(data.model_dump())
-        with submission_metrics(org.enhanced), repo.lock, (repo.operation() if hasattr(repo,'operation') and org.enhanced else nullcontext()):
+        with submission_metrics(org.enhanced), writer_slot(), repo.lock, (repo.operation() if hasattr(repo,'operation') and org.enhanced else nullcontext()):
             storage_ready()
             record, account = get_record(request, record_id)
             saved = next((e for e in repo.events(record_id) if e['id'] == data.request_id), None)
