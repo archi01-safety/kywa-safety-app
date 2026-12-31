@@ -71,6 +71,11 @@ def test_large_legacy_jpeg_is_reduced_before_rotation_and_rgb_conversion(monkeyp
     monkeypatch.setattr(JpegImagePlugin.JpegImageFile, 'load', track_decode)
     data = records(Settings(_env_file=None), 1)
     photos = Photos(data, SimpleNamespace(get=lambda key: payload.getvalue()))
+    from backend.reports import photo_thumbnail
+    with Image.open(io.BytesIO(photo_thumbnail(payload.getvalue()))) as excel:
+        assert excel.size == (255, 340)
+        assert excel.getpixel((128, 80))[2] > 230
+        assert excel.getpixel((128, 260))[0] > 230
     assert decode_sizes and original_size not in decode_sizes
     with Image.open(io.BytesIO(photos.get('before-0'))) as result:
         assert result.size == (825, 1100)

@@ -144,3 +144,11 @@
   .work-summary,.work-save {position:static}
   .surface-list:modal .surface-body {max-height:none;height:auto}
 }
+
+.row-context {display:block;margin-top:2px;color:var(--muted);font-size:12px;line-height:1.5;word-break:keep-all}
+@container (max-width:610px) {
+  .focus-list .as-rows .record-item>.row-content:has(.row-context) {
+    grid-template-areas:"place place status status" "site site site site" ". risk risk date";
+  }
+  .row-site:has(.row-context) {display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+}

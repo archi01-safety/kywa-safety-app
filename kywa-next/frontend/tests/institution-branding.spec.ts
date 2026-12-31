@@ -98,7 +98,7 @@ test('지원기관 공동 표시, 개발자 팝업, 전송 및 홈 초기화', a
   expect(ratio).toBeGreaterThanOrEqual(0.49);
   await page.screenshot({path:info.outputPath(`${institution}-result.png`),fullPage:true});
   await submit.click();
-  await expect(page.locator('.progress-dialog [role="status"]')).toContainText('1건을 제출했습니다');
+  await expect(page.locator('.work-toast')).toContainText('1건을 제출했습니다');
   await expect(page.locator('.progress-dialog')).toBeHidden();
   await page.locator('a.brand').click();
   if(institution !== 'ayf') await expect(name).toHaveValue('');

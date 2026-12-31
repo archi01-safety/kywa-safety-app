@@ -18,7 +18,7 @@ def plan(header, org, entries):
            for (kind,_),(_,value) in entries.items()):
         raise SheetSchemaError('미완료 저장 요청을 먼저 복구하세요.')
     if layout.multiple_photos:
-        if header[-1]!=LABEL: raise SheetSchemaError('두 번째 사진 열은 평가표 오른쪽 끝에 있어야 합니다.')
+        if header[-1]!=LABEL and not layout.inspection_type: raise SheetSchemaError('두 번째 사진 열은 평가표 오른쪽 끝에 있어야 합니다.')
         return list(header)
     return list(header)+[LABEL]
 

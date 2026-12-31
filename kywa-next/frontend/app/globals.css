@@ -134,6 +134,14 @@ input,textarea,select{background:var(--surface-muted);border-color:var(--line-st
 @media(max-width:520px){.photo-thumbnails{grid-template-columns:1fr}.photo-dropbox{padding:12px}.detail-photos{grid-template-columns:1fr}.fact-questions{padding:16px}}
 @media(prefers-reduced-motion:reduce){.photo-dropbox{transition:none}}
 
+.input-panel .ayf-site-fields { display:block; }
+.input-panel fieldset.ayf-inspection { display:block; padding:0; border:0; margin:12px 0 0; }
+.ayf-inspection legend { font-weight:600; margin-bottom:6px; }
+.ayf-inspection legend span { font-size:.8em; font-weight:400; opacity:.8; }
+.ayf-inspection > div { display:flex; flex-wrap:wrap; gap:4px 20px; }
+.input-panel .ayf-inspection label { display:inline-flex; align-items:center; gap:7px; margin:0; min-height:36px; cursor:pointer; }
+.input-panel .ayf-inspection input { width:17px; height:17px; min-height:0; margin:0; accent-color:var(--accent); }
+
 /* A small task card with an institution-coloured pictogram and three drawn lines. */
 .loading-scene {
   display: inline-flex; align-items: center; justify-content: center; gap: .47em;

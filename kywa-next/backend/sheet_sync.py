@@ -29,12 +29,15 @@ NOTE = 'KYWA_APPEND:'
 
 
 def padded(row):
-    return base_padded(row, 20)
+    return base_padded(row, 21 if len(row) > 20 else 20)
 
 
 def visible(record):
     links = before_links(record)
-    return base_visible(record) + [links[1] if len(links) > 1 else '']
+    row = base_visible(record) + [links[1] if len(links) > 1 else '']
+    if record.get('inspection_type'):
+        row.append(record['inspection_type'])
+    return row
 
 
 class SyncError(RepositoryError):
@@ -61,7 +64,9 @@ def comparable(row):
 def fingerprint(row):
     values = comparable(row)
     # Empty new columns retain every existing 19-cell fingerprint.
-    return digest(values if values[19] else values[:19])
+    if len(values) > 20 and values[20]:
+        return digest(values)
+    return digest(values[:20] if values[19] else values[:19])
 
 
 def blank(row):
@@ -342,9 +347,11 @@ class Store:
         for record in records:
             if len(before_ids(record)) > 1 and not self.g.layout.multiple_photos:
                 raise SyncError('photo_schema', '두 번째 사진 열을 준비한 뒤 다시 전송해 주세요. 입력은 유지됩니다.')
+            if record.get('inspection_type') and not self.g.layout.inspection_type:
+                raise SyncError('inspection_schema', '점검 구분 열 준비 중입니다. 잠시 후 다시 전송해 주세요.')
             row=cells(visible(record))
             for index,cell in enumerate(row['values']):
-                template_index = index if index < len(template) else 12
+                template_index = 1 if index == 20 else index if index < len(template) else 12
                 cell['userEnteredFormat']=copy.deepcopy(template[template_index])
                 cell['userEnteredFormat']['horizontalAlignment']=row_alignment(index)
             for index in (12,17,19):
@@ -377,6 +384,11 @@ class Store:
         row=padded(row); base=comparable(baseline); current=comparable(row)
         record=clean(previous); record.pop('legacy_values',None)
         edits={}; issues=[]
+        if self.org.id == 'ayf':
+            from .inspection import TYPES
+            record['inspection_type'] = str(row[20]) if len(row) > 20 else ''
+            if record['inspection_type'] and record['inspection_type'] not in TYPES:
+                issues.append('점검 구분을 시트 드롭다운에서 선택하세요.')
         try: record['created_at']=timestamp(row[0])
         except (ValueError,TypeError,OverflowError):
             record['created_at']='';issues.append('A열 타임스탬프를 날짜로 입력하세요.')
@@ -534,7 +546,7 @@ class Store:
                     value=self._record(self.g.entries(),key)
             if errors:
                 issues.append({'id':key,'row':loc['row']+1,'revision':value['record']['revision'],'code':'policy_unknown' if needs_policy else 'row_invalid',
-                    'messages':errors,'can_confirm_policy':needs_policy,'facility':record.get('facility',''),
+                    'messages':errors,'can_confirm_policy':needs_policy,'inspection_type':record.get('inspection_type',''),'facility':record.get('facility',''),
                     'department':record.get('department',''),'status':record.get('status',''),'created_at':record.get('created_at','')})
                 continue
             record=value['record'] if changed else record

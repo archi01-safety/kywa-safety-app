@@ -71,6 +71,7 @@ class EditedRisk(StrictModel):
 
 
 class SubmitRequest(StrictModel):
+    inspection_type: str = Field(default='', max_length=20)
     submitter_name: str = Field(default="", max_length=100, strict=True)
 
     @field_validator('submitter_name', mode='before')
@@ -136,6 +137,8 @@ class ReportRow(StrictModel):
 
 
 class ReportRequest(StrictModel):
+    selection_version: str = Field(default='', max_length=64)
+    inspection_type: str = Field(default='', max_length=20)
     keyword: str = Field(default='', max_length=100)
     order: Literal['', 'latest', 'high', 'low'] = ''
     expected: list[ReportRow] | None = Field(default=None, max_length=100)
