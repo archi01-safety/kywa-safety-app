@@ -2,6 +2,7 @@
 import {useCallback, useEffect, useState} from "react";
 import {requestApi, RequestError} from "./request-api";
 import {Surface} from "./focus-tools";
+import {waitForCheck} from "./progress-timing";
 import {LoadingScene} from "./loading-scene";
 
 type Kind="submit"|"actions"|"plan";
@@ -41,7 +42,7 @@ function form(entry:Entry){
   return body;
 }
 
-export function useSaveRecovery(scope:string,csrf:string){
+export function useSaveRecovery(scope:string,csrf:string,adaptive=false){
   const [entries,setEntries]=useState<Entry[]>([]);
   const [progress,setProgress]=useState("");
   const [warning,setWarning]=useState("");
@@ -79,9 +80,14 @@ export function useSaveRecovery(scope:string,csrf:string){
             const {message}=await res.json();
             if(!abort.signal.aborted&&message)setProgress(message);
           }catch{/* progress never determines the result */}
-          if(!abort.signal.aborted)timer=setTimeout(poll,1500);
+          if(!abort.signal.aborted){
+            if(adaptive){
+              await waitForCheck(document.hidden?12000:3300,abort.signal);
+              if(!abort.signal.aborted)void poll();
+            }else timer=setTimeout(poll,1500);
+          }
         };
-        timer=setTimeout(poll,700);
+        timer=setTimeout(poll,adaptive?1350:700);
         let result:Response;
         try{
           if(ticket && attempt===0){
@@ -108,7 +114,7 @@ export function useSaveRecovery(scope:string,csrf:string){
         return result;
       }
     }finally{setProgress("");await refresh();}
-  },[csrf,refresh]);
+  },[csrf,refresh,adaptive]);
 
   const save=useCallback(async(path:string,data:object&{request_id:string})=>{
     const parts=path.split("/");

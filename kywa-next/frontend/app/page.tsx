@@ -1,4 +1,5 @@
 "use client";
+import {nextCheck,waitForCheck} from "./progress-timing";
 import {useSaveRecovery,type SaveEntry} from "./save-recovery";
 import { prepareUpload } from "./prepare-upload";
 import { LoadingScene, sceneFor } from "./loading-scene";
@@ -31,7 +32,7 @@ import { downloadName } from "./download-name";
 import { appPath, authChannel } from "./base-path";
 
 type User = { name: string; email: string; role: string; facilities: string[] };
-type Bootstrap = { save_scope?:string; analysis_jobs?:boolean; auth_session?: AuthSession | null; organization: Organization; mode: string; auth_mode: "google" | "pin"; local_workspace: boolean; csrf: string; user: User | null; facilities: string[]; departments: string[]; policy: string; report_max_rows: number };
+type Bootstrap = { analysis_ceiling?:number; save_scope?:string; analysis_jobs?:boolean; auth_session?: AuthSession | null; organization: Organization; mode: string; auth_mode: "google" | "pin"; local_workspace: boolean; csrf: string; user: User | null; facilities: string[]; departments: string[]; policy: string; report_max_rows: number };
 type Risk = { tone?: number; urgent?: boolean; p: number; s: number; score: number; grade: string };
 type Before = Risk & { category: string; location: string; scenario: string; solution: string; law: string; law_references?: LawReference[] };
 type After = Risk & { text: string; actor: string; created_at: string; photo_url?: string };
@@ -131,7 +132,8 @@ export default function Home() {
   const [homeVersion, setHomeVersion] = useState(0);
   const requests = useRef(new Map<string, string>());
   const csrf = useRef("");
-  const recovery=useSaveRecovery(boot?.save_scope||"",boot?.csrf||"");
+  const adaptive=!!boot?.analysis_ceiling;
+  const recovery=useSaveRecovery(boot?.save_scope||"",boot?.csrf||"",adaptive);
   const recoveryApi=useRef<typeof recovery.save|null>(null);
   recoveryApi.current=boot?.save_scope?recovery.save:null;
   const overviewCache = useRef(new Map<number, OverviewSnapshot>());
@@ -217,7 +219,7 @@ export default function Home() {
     if (persistentWrite.current) { setError("저장 결과를 아직 확인하지 못했습니다. 같은 요청으로 다시 시도하여 결과를 확인해 주세요."); return; }
     if (/제출|전송|저장|상태를 변경/.test(busy)) return;
     if(recovery.pending)await recovery.clear().catch(()=>setError("임시 보관함을 확인하세요."));
-    rememberJob(); setAnalysisActive(false);setWaiting("");pendingCancel.current="";
+    rememberJob(); pollDelay.current?.abort();setAnalysisActive(false);setWaiting("");pendingCancel.current="";
     epoch.current++; running.current = false; retry.current = undefined;
     setBusy(""); setQueryBusy(""); setPendingFacts(null); closeProgress(); setSubmitterName(""); setNameComposing(false);
     setDescription("");setInspectionType(inspectionTypes[0]); setPhoto(null); setDraft(null); setSelectedId(""); setFilters(emptyFilters);
@@ -356,6 +358,7 @@ export default function Home() {
   const [waiting,setWaiting]=useState("");
   const [editorVersion,setEditorVersion]=useState(0);
   const pendingCancel=useRef("");
+  const pollDelay=useRef<AbortController|null>(null);
   const resumeKey="risk-job:"+org?.id;
   const rememberJob=(id?:string,after=false)=>{
     try {
@@ -417,11 +420,17 @@ export default function Home() {
         setWaiting(queued?id:"");
         setStage(queued?"extend":blur?"blur":after?"reassess":"analyze");
         setBusy(queued?(pendingCancel.current===id?"대기 취소를 확인하고 있습니다":"앞에 "+state.ahead+"건이 있습니다. 차례가 되면 자동으로 시작합니다."):
+          state.stage==="blur:pair"?"사진 두 장의 얼굴을 확인하고 있습니다":
           blur?"사진 "+state.stage.slice(5)+"의 얼굴을 확인하고 있습니다":
           state.stage==="checking"?"저장된 평가를 확인하고 있습니다":
           after?"개선조치의 위험도를 재평가하고 있습니다":"AI가 현장 위험요인을 분석하고 있습니다");
+        const wait=adaptive?nextCheck(state,document.hidden):0;
         state=null;
-        await new Promise(done=>setTimeout(done,Math.min(1800,400+polls++*150)+Math.random()*160));
+        if(adaptive){
+          const delay=pollDelay.current=new AbortController();
+          if(pendingCancel.current!==id)await waitForCheck(wait,delay.signal);
+          if(pollDelay.current===delay)pollDelay.current=null;
+        }else await new Promise(done=>setTimeout(done,Math.min(1800,400+polls++*150)+Math.random()*160));
       }
     }finally{
       if(generation===epoch.current){setAnalysisActive(false);setWaiting("");pendingCancel.current="";}
@@ -581,14 +590,14 @@ export default function Home() {
         }
         setNotice("저장을 확인했습니다.");
       }
-      listCache.current.clear();overviewCache.current.clear();setLoadedKey("");setRevision(v=>v+1);
+      listCache.current.clear();if(!adaptive)overviewCache.current.clear();setLoadedKey("");setRevision(v=>v+1);
     }catch(e){
       if(e instanceof RequestError&&e.status===401){setAuthExpired(true);setBoot(current=>current?{...current,user:null}:current);listCache.current.clear();setRecords([]);}
       throw e;
     }finally{persistentWrite.current=false;}
   });
   const info=focus&&!recovery.progress&&(busy||error)?<><Feedback scene={stage} busy={busy} error={error} retry={retry.current} dismiss={held?undefined:clearFailure}/>
-    {waiting&&<button type="button" className="text-button" onClick={()=>{pendingCancel.current=waiting;setWaiting("");setBusy("대기 취소를 확인하고 있습니다");}}>대기 취소</button>}</>:null;
+    {waiting&&<button type="button" className="text-button" onClick={()=>{pendingCancel.current=waiting;pollDelay.current?.abort();setWaiting("");setBusy("대기 취소를 확인하고 있습니다");}}>대기 취소</button>}</>:null;
   const globalInfo=recovery.pending||job.startsWith("보관한 작업")||!boot||!boot.user&&tab!=="inspect"||/로그|비밀번호|기준을 적용/.test(job)||!job;
   const sending=/평가를 제출/.test(job);
   const listInfo=focus&&queryBusy&&!listError?<Feedback immediate compact={!recordsPending} busy={recordsPending?"평가 목록을 불러오는 중입니다":"평가 목록 갱신 중"} error="" dismiss={clearFailure}/>:null;
@@ -701,7 +710,7 @@ export default function Home() {
             {draft && <section className="results-section"><div className="section-top"><div><div className="eyebrow">REVIEW & SUBMIT</div><h2>AI 분석 결과 <span>{draft.items.length}건</span></h2><p className="muted">제출할 항목을 선택하고 내용을 수정할 수 있습니다. 관련근거는 원문을 확인하세요.</p></div><Badge value="검토 필요" /></div><fieldset disabled={lock}>{focus?<CriteriaButton policy={boot.organization.policy}/>:<Criteria policy={boot.organization.policy} />}<AssessmentResults policy={boot.organization.policy} items={draft.items} onChange={items => setDraft({ ...draft, items })} /><div className={`submit-bar ${enhanced ? "next-action" : ""}`}><div><strong>{draft.items.filter(i => i.selected).length}개 항목 선택</strong><span>{enhanced ? "데이터 전송 시 안전센터 DB에 저장되며, 담당자의 검토가 진행됩니다." : "검토를 마치면 담당자에게 전달됩니다."}</span></div><button className="button primary" aria-busy={sending&&!!busy} disabled={lock || boot.mode === "setup" || enhanced && photos.some(p=>!p.confirmed) || nameBlocked || !draft.items.some(i => i.selected) || draft.items.some(i => i.selected && (!i.location.trim() || !i.scenario.trim() || !i.solution.trim()))} onClick={submit}>{enhanced ? `${brand.shortName} AI 안전센터로 데이터 전송` : "선택한 평가 제출"}<ArrowRight size={17} /></button></div></fieldset>{!globalInfo&&sending&&info}</section>}
             {pendingFacts && <FactQuestions key={pendingFacts.draft_id} questions={pendingFacts.questions} disabled={!!busy} onConfirm={confirmFacts} />}
             <Guides key={`guides-${homeVersion}`} api={api} keywords={draft?.guide_keywords || []} analysisId={draft?.draft_id || ""} />
-            <PublicOverview key={`overview-${homeVersion}`} api={api} revision={revision} snapshots={overviewCache.current} onLoading={loading=>setQueryBusy(current=>loading?"안전 현황 그래프를 불러오는 중입니다":current==="안전 현황 그래프를 불러오는 중입니다"?"":current)} />
+            <PublicOverview adaptive={adaptive} key={`overview-${homeVersion}`} api={api} revision={revision} snapshots={overviewCache.current} onLoading={loading=>setQueryBusy(current=>loading?"안전 현황 그래프를 불러오는 중입니다":current==="안전 현황 그래프를 불러오는 중입니다"?"":current)} />
           </> : !boot.user ? <LoginPanel boot={boot} busy={!!busy} onPin={loginPin} onDemo={login} /> : tab === "reports" && boot.user.role !== "admin" ? <section className="panel"><Empty>결과보고서는 관리자 계정으로 이용할 수 있습니다.</Empty></section> : <>
             {focus&&tab==="actions"?<div className="focus-work" tabIndex={-1} ref={workspace}>
               {missing&&<p role="status" className="draft-conflict">{missing}</p>}

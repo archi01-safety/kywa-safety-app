@@ -2,6 +2,7 @@
 import logging
 import time
 import threading
+from contextlib import nullcontext
 from collections import OrderedDict, deque
 from dataclasses import dataclass, field
 from typing import Callable
@@ -41,13 +42,24 @@ class Job:
 
 
 class AnalysisJobs:
-    def __init__(self, workers=2, capacity=20):
+    def __init__(self, workers=2, capacity=20, *, window=None, session=nullcontext):
         self.lock = threading.Lock()
         self.jobs = OrderedDict()
         self.waiting = deque()
         self.capacity = capacity
         self.workers = workers
         self.active = 0
+        self.window = window
+        self.session = session
+
+    def _target(self):
+        return self.window.target(self.active + len(self.waiting)) if self.window else self.workers
+
+    def _admit_workers(self):
+        limit = min(self._target(), self.active + len(self.waiting))
+        while self.active < limit:
+            self.active += 1
+            threading.Thread(target=self._consume, daemon=True, name='assessment').start()
 
     def _prune(self):
         now = time.monotonic()
@@ -79,9 +91,7 @@ class AnalysisJobs:
             job = Job(owner, str(data.request_id), signature, data.record_id, run)
             self.jobs[job.id] = job
             self.waiting.append(job)
-            if self.active < self.workers:
-                self.active += 1
-                threading.Thread(target=self._consume, daemon=True, name='assessment').start()
+            self._admit_workers()
             return self._view(job)
 
     def get(self, owner, key, cancel=False):
@@ -107,16 +117,22 @@ class AnalysisJobs:
                 del self.jobs[key]
 
     def _consume(self):
+        with self.session():
+            self._drain()
+
+    def _drain(self):
         while True:
             with self.lock:
-                if not self.waiting:
+                if not self.waiting or self.active > self._target():
                     self.active -= 1
                     return
                 j = self.waiting.popleft()
                 run, j.run = j.run, None
                 j.stage = 'starting'
+                concurrency = self.active
             started = time.monotonic()
             stage_start = started
+            timings = {}
             def progress(stage):
                 nonlocal stage_start
                 now = time.monotonic()
@@ -124,6 +140,7 @@ class AnalysisJobs:
                     if j.id not in self.jobs:
                         raise HTTPException(409, '초기화된 작업입니다.')
                     log.info('analysis id=%s stage=%s elapsed_ms=%d', j.id[:12],j.stage,(now-stage_start)*1000)
+                    timings[j.stage] = round((now-stage_start)*1000)
                     j.stage = stage
                     stage_start = now
             try:
@@ -143,3 +160,10 @@ class AnalysisJobs:
             with self.lock:
                 j.stage, j.outcome, j.ended = state, outcome, time.monotonic()
                 log.info('analysis id=%s state=%s wait_ms=%d duration_ms=%d',j.id[:12],state,(started-j.start)*1000,(j.ended-started)*1000)
+                if self.window:
+                    logging.getLogger('uvicorn.error').info(
+                        'kywa_analysis workers=%d active=%d state=%s wait_ms=%d run_ms=%d phases_ms=%s',
+                        self.workers, concurrency, state, round((started-j.start)*1000),
+                        round((j.ended-started)*1000), timings)
+                    if len(self.waiting)>1 and self.active < self.workers:
+                        self._admit_workers()

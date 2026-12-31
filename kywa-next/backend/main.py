@@ -63,7 +63,7 @@ class BodySizeLimit:
         await self.app(scope, limited_receive if scope['type'] == 'http' else receive, send)
 
 
-def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=False):
+def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=False, test_workers=None):
     cfg = settings or Settings()
     cfg.validate_runtime()
     from .runtime import prepare_runtime
@@ -75,7 +75,6 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
     repo = repo or (DemoRepository(cfg.demo_data_path, org) if cfg.demo or cfg.setup else SheetsRepository(cfg))
     drive = drive or DriveStore(cfg)
     ai = ai or AIService(cfg)
-    jobs = AnalysisJobs()
     drafts = Drafts(max_entries=320, max_bytes=96*1024**2) if org.enhanced else Drafts()
     limits = RateLimiter()
     from .observation_cache import ObservationCache
@@ -83,7 +82,6 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
     from .organization import Policy as AssessmentPolicy
     observations_cache = ObservationCache()
     from .law_links import LawLinks, references
-    law_links = LawLinks(cfg.law_api_oc,referer=cfg.app_base_url)
     overview_cache = {}
     overview_lock = threading.Lock()
     # Only one writer may queue for the shared repository at a time. Readers
@@ -94,6 +92,22 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
     fast_saves = (org.id in save_sites and org.enhanced and not cfg.app_base_path and not cfg.setup and
                   (cfg.app_base_url.rstrip("/") == f"https://{org.id}-safety.onrender.com" or
                    (test_saves and cfg.app_env in ("demo","development"))))
+    from .kywa_performance import ANALYSIS_CEILING, AnalysisWindow
+    from .public_totals import PublicTotals
+    perf = fast_saves and org.id == 'kywa' and (
+        cfg.app_base_url.rstrip('/') == 'https://kywa-safety.onrender.com' or
+        (test_workers is not None and test_saves and cfg.app_env in ('demo', 'development')))
+    ceiling = test_workers if test_workers is not None and cfg.app_env == 'demo' else ANALYSIS_CEILING
+    window = AnalysisWindow(ceiling) if perf else None
+    scope = (lambda: ai.worker_session(window)) if perf and isinstance(ai, AIService) else nullcontext
+    jobs = AnalysisJobs(workers=ceiling if perf else 2, window=window, session=scope)
+    law_links = LawLinks(cfg.law_api_oc,referer=cfg.app_base_url,coalesce=perf)
+    totals = PublicTotals(org, lambda: listing_snapshot()) if perf else None
+    def invalidate_overview():
+        overview_cache['dirty'] = time.monotonic()
+        overview_cache['expires'] = 0
+        if totals is not None:
+            totals.invalidate()
     if fast_saves:
         from .save_recovery import Recovery, PrepareSave, prepare as prepare_packet, preview, check_draft, MAX_SIZE
         from .kywa_saves import SaveQueue, Work
@@ -114,7 +128,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
     if pin_auth and org.enhanced and not cfg.demo and isinstance(repo,SheetsRepository):
         from .persistent_pin import PersistentPinAuth,SheetsPinSessions
         pin_auth=PersistentPinAuth(cfg.admin_pin_hash,SheetsPinSessions(repo,cfg.admin_pin_hash))
-    expensive, memory_lock = threading.BoundedSemaphore(2), threading.BoundedSemaphore(1)
+    expensive, memory_lock = threading.BoundedSemaphore(jobs.workers), threading.BoundedSemaphore(1)
     from .report_jobs import ReportJobs, MIMES
     report_jobs = ReportJobs(ai,drive,org,memory_lock,law_links)
     app = FastAPI(title=f'{org.short_name} Safety API', root_path=cfg.app_base_path, docs_url='/api/docs' if cfg.demo else None, redoc_url=None,
@@ -150,6 +164,8 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
         if request.method == 'POST' and route_path == '/api/photos/prepare' and not length:
             return JSONResponse({'detail': 'Content-Length가 필요합니다.'}, status_code=411)
         response = await call_next(request)
+        if window and route_path in ('/', '/api/bootstrap', '/api/analysis-jobs') and time.monotonic()-started > 2:
+            window.backoff()
         response.headers['X-Request-ID'] = request.state.request_id
         if response.status_code >= 400 or time.monotonic()-started >= 3:
             # Route templates exclude evaluation IDs; never log query, body or credentials.
@@ -402,6 +418,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
         except HTTPException:
             account = None
         return {**({'save_scope':recovery.scope(session(request))} if fast_saves else {}),
+                **({'analysis_ceiling': ceiling} if perf else {}),
                 'analysis_jobs':org.enhanced and not cfg.setup, 'mode': cfg.app_env, 'local_workspace': cfg.local_workspace, 'auth_mode': cfg.auth_mode,
                 'csrf': request.session['csrf'], 'user': account,
                 'auth_session':auth_status(request) if org.enhanced and pin_auth else None,
@@ -411,12 +428,16 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
                                  'secondary_colors': palette(org.branding.secondary)}}, 'report_max_rows': cfg.report_max_rows}
 
     @app.get('/api/overview')
-    def overview(request: Request, year: int | None = None, fresh: bool = False):
+    def overview(request: Request, response: Response, year: int | None = None, fresh: bool = False):
         year = int(now()[:4]) if year is None else year
         if not 2000 <= year <= 2100:
             raise HTTPException(422, '조회 연도를 확인하세요.')
         if not limits.allow('overview:' + session(request), 30, 60):
             raise HTTPException(429, '잠시 후 다시 조회하세요.')
+        if totals is not None:
+            result, age = totals.get(year, fresh)
+            response.headers['X-Overview-Age'] = str(age)
+            return result
         # A joined read can itself need repo.lock. Never wait for it under that lock.
         with overview_lock:
             if fresh or time.monotonic() >= overview_cache.get('expires', 0):
@@ -545,9 +566,25 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
         try:
             from .photo_privacy import deidentify_photo
             data = deidentify_photo(ai, original['photo'], memory_lock)
-            processed_id = drafts.put(draft_owner(request), {'type': 'photo', 'photo': data, 'deidentified': True, 'base_photo':original.get('base_photo',original['photo']), 'rotation':original.get('rotation',0), 'source_digest':original.get('source_digest',hashlib.sha256(original['photo']).hexdigest())})
-            original['processed_id'] = processed_id
-            return {'id': processed_id, 'url': cfg.public_path(f'/api/drafts/{processed_id}/photo'), 'processed': True}
+            return store_processed(request, original, data)
+        finally:
+            expensive.release()
+
+    def store_processed(request, original, data):
+        if original.get('invalidated'):
+            raise HTTPException(409, '변경된 사진을 다시 확인하세요.')
+        processed_id = drafts.put(draft_owner(request), {'type': 'photo', 'photo': data, 'deidentified': True, 'base_photo':original.get('base_photo',original['photo']), 'rotation':original.get('rotation',0), 'source_digest':original.get('source_digest') or hashlib.sha256(original['photo']).hexdigest()})
+        original['processed_id'] = processed_id
+        return {'id': processed_id, 'url': cfg.public_path(f'/api/drafts/{processed_id}/photo'), 'processed': True}
+
+    def process_pair(context, originals):
+        from .photo_privacy import deidentify_pair
+        if any(o.get('invalidated') or o.get('type') != 'photo' for o in originals):
+            raise HTTPException(409, '변경된 사진을 다시 확인하세요.')
+        guard_ai(context)
+        try:
+            pair = deidentify_pair(ai, [o['photo'] for o in originals], memory_lock)
+            return [store_processed(context, o, photo) for o, photo in zip(originals, pair, strict=True)]
         finally:
             expensive.release()
 
@@ -686,7 +723,12 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
                     raise HTTPException(409, '평가가 변경되었습니다. 목록을 다시 확인하세요.')
                 context.state.checked_record = record
             pictures = []
-            for i, key in enumerate(data.photo_ids, 1):
+            if perf and not data.record_id and len(data.photo_ids)==2:
+                originals = [drafts.get(owner, k) for k in data.photo_ids]
+                if not any(o.get('processed_id') or o.get('deidentified') for o in originals):
+                    progress('blur:pair')
+                    pictures = process_pair(context, originals)
+            for i, key in enumerate([] if pictures else data.photo_ids, 1):
                 progress(f'blur:{i}/{len(data.photo_ids)}')
                 item = drafts.get(owner,key)
                 if item.get('deidentified'):
@@ -769,7 +811,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
             raise HTTPException(503, '저장소 정비 중입니다. 입력은 유지됩니다. 잠시 후 다시 전송해 주세요.')
 
     if fast_saves:
-        saves = SaveQueue(repo,drive,org,writer_gate,storage_ready)
+        saves = SaveQueue(repo,drive,org,writer_gate,storage_ready,totals)
         app.state.saves = saves
 
         @app.post("/api/saves/prepare")
@@ -830,8 +872,8 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
             if draft_id:
                 jobs.forget(owner,draft_id)
                 drafts.discard(owner,draft_id)
-            overview_cache["dirty"] = time.monotonic()
-            overview_cache["expires"] = 0
+            if totals is None or result.get('replayed'):
+                invalidate_overview()
             if "item" in result:
                 return {**result,"item":public_record(result["item"])}
             return result
@@ -897,8 +939,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
             repo.apply(records, [])
             jobs.forget(draft_owner(request),data.draft_id)
             drafts.discard(draft_owner(request),data.draft_id)
-            overview_cache['dirty'] = time.monotonic()
-            overview_cache['expires'] = 0
+            invalidate_overview()
             return {'ids': [r['id'] for r in records], 'replayed': False}
 
     @app.get('/api/assessments')
@@ -917,8 +958,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
         with repo.lock:
             storage_ready()
             repo.confirm_policy(record_id,data.revision,data.request_id,account['email'])
-            overview_cache['dirty'] = time.monotonic()
-            overview_cache['expires']=0
+            invalidate_overview()
         return {'ok':True}
 
     @app.get('/api/assessments/{record_id}/history')
@@ -1014,8 +1054,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
             repo.apply([record], [event])
             jobs.forget(draft_owner(request),data.draft_id)
             drafts.discard(draft_owner(request),data.draft_id)
-            overview_cache['dirty'] = time.monotonic()
-            overview_cache['expires'] = 0
+            invalidate_overview()
             return {'item': public_record(record), 'replayed': False}
 
     @app.post('/api/assessments/{record_id}/plan')
@@ -1037,8 +1076,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
             event=dict(id=data.request_id,record_id=record_id,at=plan['created_at'],actor=account['email'],
                        kind='조치계획',text=data.text,plan=plan,body_hash=body_hash)
             repo.apply([record],[event])
-            overview_cache['dirty'] = time.monotonic()
-            overview_cache['expires']=0
+            invalidate_overview()
             return {'item':public_record(record),'replayed':False}
 
     @app.post('/api/assessments/{record_id}/state')
@@ -1058,8 +1096,7 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
             event = dict(id=data.request_id, record_id=record_id, at=now(), actor=account['email'],
                          kind='상태 변경', text=data.status, body_hash=digest(data.model_dump()))
             repo.apply([record], [event])
-            overview_cache['dirty'] = time.monotonic()
-            overview_cache['expires'] = 0
+            invalidate_overview()
             return {'item': public_record(record)}
 
     @app.get('/api/guides')

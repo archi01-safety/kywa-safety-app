@@ -96,10 +96,11 @@ def subdivisions_exist(article, c):
 
 
 class LawLinks:
-    def __init__(self, oc='', get=None, referer=''):
+    def __init__(self, oc='', get=None, referer='', *, coalesce=False):
         self.oc, self.get, self.referer = oc, get or httpx.get, referer
         self.cache, self.documents = OrderedDict(), OrderedDict()
         self.lock = threading.RLock()
+        self.pending = {} if coalesce else None
 
     def _xml(self, endpoint, **params):
         response = self.get('https://www.law.go.kr/DRF/' + endpoint,
@@ -119,11 +120,35 @@ class LawLinks:
             entry = self.documents.get(key)
             if entry and time.monotonic() - entry[0] < 3600:
                 return entry[1]
+            if self.pending is None:
+                return self._remember(key, self._xml(endpoint, **params))
+            from concurrent.futures import Future
+            future = self.pending.get(key)
+            if future is None:
+                self.pending[key] = future = Future()
+                creator = True
+            else:
+                creator = False
+        if not creator:
+            return future.result(timeout=12)
+        try:
             root = self._xml(endpoint, **params)
-            self.documents[key] = (time.monotonic(), root)
-            while len(self.documents) > 96:
-                self.documents.popitem(last=False)
+            with self.lock:
+                self._remember(key, root)
+            future.set_result(root)
             return root
+        except BaseException as exc:
+            future.set_exception(exc)
+            raise
+        finally:
+            with self.lock:
+                self.pending.pop(key, None)
+
+    def _remember(self, key, root):
+        self.documents[key] = (time.monotonic(), root)
+        while len(self.documents) > 96:
+            self.documents.popitem(last=False)
+        return root
 
     def _verify(self, c):
         matches = self._document('lawSearch.do', target='eflaw', query=c['name'], search=1, display=30, nw=3)

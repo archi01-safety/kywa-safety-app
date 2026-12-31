@@ -1,6 +1,8 @@
 import io
 import json
 import logging
+import random
+from contextlib import contextmanager, nullcontext
 import re
 import ssl
 import threading
@@ -28,7 +30,7 @@ def ai_response_schema(model):
     def compatible(value):
         if isinstance(value, dict):
             excluded = {'additionalProperties'}
-            if model.__name__ in ('FaceDetection', 'Observations'):
+            if model.__name__ in ('FaceDetection', 'PairDetection', 'Observations'):
                 # Coordinate bounds in nested face arrays are rejected by this API dialect.
                 # Strict bounds/order/count validation still runs on the returned JSON.
                 excluded |= {'minimum','maximum','maxItems','default'}
@@ -230,6 +232,19 @@ class AIService:
     def __init__(self, settings):
         self.settings = settings
         self.org = settings.organization
+        self._thread = threading.local()
+
+    @contextmanager
+    def worker_session(self, pressure):
+        """A queue consumer owns this SDK client until it drains or retires."""
+        self._thread.pressure = pressure
+        try:
+            yield
+        finally:
+            client = getattr(self._thread, 'client', None)
+            self._thread.__dict__.clear()
+            if client is not None:
+                client.close()
 
     def _generate(self, prompt, schema, photo=None, *, deterministic=False):
         from google import genai
@@ -238,8 +253,14 @@ class AIService:
         for picture in (photo if isinstance(photo,(list,tuple)) else [photo]):
             if picture:
                 content.append(types.Part.from_bytes(data=picture, mime_type='image/jpeg'))
-        with genai.Client(api_key=self.settings.gemini_api_key,
-                          http_options=types.HttpOptions(timeout=60000)) as client:
+        pressure = getattr(self._thread, 'pressure', None)
+        client = getattr(self._thread, 'client', None)
+        if client is None:
+            client = genai.Client(api_key=self.settings.gemini_api_key,
+                                  http_options=types.HttpOptions(timeout=60000))
+            if pressure is not None:
+                self._thread.client = client
+        with (client if pressure is None else nullcontext(client)) as client:
             for attempt in range(3):
                 try:
                     response = client.models.generate_content(model=self.settings.gemini_model,
@@ -248,13 +269,15 @@ class AIService:
                             **({'temperature':0} if deterministic else {})))
                     return schema.model_validate_json(response.text)
                 except Exception as exc:
+                    if pressure is not None and getattr(exc, 'code', None) in (429, 500, 502, 503, 504):
+                        pressure.backoff()
                     if getattr(exc, 'code', None) not in {429, 500, 502, 503, 504} or attempt == 2:
                         log_ai_failure(exc)
                         code = getattr(exc,'code',None)
                         raise ServiceError('AI 분석 응답을 확인하지 못했습니다. 입력은 보존됩니다. 잠시 후 재시도하세요.',
                             code='ai_rate_limit' if code==429 else 'ai_unavailable',
                             status=429 if code==429 else 502, retryable=True) from exc
-                    time.sleep(2 ** (attempt + 1))
+                    time.sleep(2 ** (attempt + 1) + (random.uniform(0, 1) if pressure is not None else 0))
 
     def analyze(self, facility, department, description, photo=None):
         if self.settings.demo:

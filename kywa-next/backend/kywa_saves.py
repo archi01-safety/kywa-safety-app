@@ -43,7 +43,8 @@ class Work:
 
 
 class SaveQueue:
-    def __init__(self,repo,drive,org,writer_gate,storage_ready):
+    def __init__(self,repo,drive,org,writer_gate,storage_ready,totals=None):
+        self.totals = totals
         self.repo, self.drive, self.org = repo,drive,org
         self.gate,self.storage_ready=writer_gate,storage_ready
         self.guard=threading.Condition()
@@ -234,6 +235,14 @@ class SaveQueue:
                 failures=edit_group(store,[pair for _,pair in prepared])
             else:
                 repo.apply([r for _,(r,e) in prepared],[e for _,(r,e) in prepared])
+        if self.totals is not None:
+            if failures:
+                self.totals.invalidate()
+            else:
+                for _, change in prepared:
+                    for row in (change if stage=="submit" else [change[0]]):
+                        current[row["id"]] = row
+                self.totals.committed(current.values())
         for job,change in prepared:
             if job.key in failures:
                 job.future.set_exception(failures[job.key])
