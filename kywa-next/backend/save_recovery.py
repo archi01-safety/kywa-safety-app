@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
+from .inspection import TYPES
 from .domain import ActionRequest, PlanRequest, StrictModel, SubmitRequest, digest, now
 
 TTL = 24 * 3600
@@ -39,7 +40,11 @@ def prepare(req, draft, org, actor):
                   created_at=now(), expires=int(time.time())+TTL, prompt=org.prompt_version)
     if kind == "submit":
         org.name_value(data.submitter_name)
-        if data.inspection_type or draft.get("type") != "initial":
+        if org.id == "ayf" and data.inspection_type not in TYPES:
+            raise HTTPException(422, "점검 구분을 선택해 주세요.")
+        if org.id != "ayf" and data.inspection_type:
+            raise HTTPException(422, "이 기관에서 사용하지 않는 점검 구분입니다.")
+        if draft.get("type") != "initial":
             raise HTTPException(422, "제출할 평가를 확인하세요.")
         indexes = [x.index for x in data.items]
         if len(set(indexes)) != len(indexes) or max(indexes) >= len(draft["items"]):
@@ -50,7 +55,7 @@ def prepare(req, draft, org, actor):
                       policy=draft["policy_snapshot"], description=draft.get("description",""),
                       items=[{**draft["items"][x.index], **x.model_dump(exclude={"index"})} for x in data.items])
         packet["photos"] = draft.get("photos") or ([draft["photo"]] if draft.get("photo") else [])
-        packet["body_hash"] = digest(data.model_dump(exclude={"inspection_type"}))
+        packet["body_hash"] = digest(data.model_dump(exclude=set() if data.inspection_type else {"inspection_type"}))
     else:
         packet["body_hash"] = digest(data.model_dump())
         packet["photos"] = []
@@ -126,7 +131,8 @@ class Recovery:
 def preview(packet):
     lines = []
     if packet["kind"] == "submit":
-        lines.append(f'{packet["facility"]} · {packet["department"]}')
+        lines.append(" · ".join(x for x in (packet["facility"], packet["department"],
+                                             packet["data"].get("inspection_type")) if x))
         for item in packet["items"]:
             lines.extend([item["location"], item["scenario"], item["solution"],
                           f'{item["score"]}점 · {item["grade"]}'])

@@ -251,6 +251,7 @@ class SaveQueue:
                      facility=p["facility"],department=p["department"],before=before,after=None,
                      photo_id=ids[0] if ids else "",photo_ids=ids,photo_view_urls=links,
                      photo_view_url=links[0] if links else "",organization_id=self.org.id,
+                     **({"inspection_type":p["data"]["inspection_type"]} if self.org.id=="ayf" else {}),
                      submitter_name=p["data"]["submitter_name"],prompt_version=p["prompt"],
                      policy_snapshot=p["policy"],policy=p["policy"]["version"],status="접수",
                      revision=1,operation_id=job.key,submit_hash=p["body_hash"],submit_owner=job.owner)

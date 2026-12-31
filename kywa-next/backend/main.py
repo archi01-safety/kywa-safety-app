@@ -89,9 +89,10 @@ def create_app(settings=None, repo=None, drive=None, ai=None, *, test_saves=Fals
     # Only one writer may queue for the shared repository at a time. Readers
     # needing repair can then run between two batches of Drive uploads.
     writer_gate = threading.Lock()
-    # This release is pinned to the KYWA Render origin. AX and partners keep v1.7.
-    fast_saves = (org.id == "kywa" and org.enhanced and not cfg.app_base_path and not cfg.setup and
-                  (cfg.app_base_url.rstrip("/") == "https://kywa-safety.onrender.com" or
+    # Match the institution and its own Render host. AX uses a separate package.
+    save_sites = {"kywa", "ayf", "fowi", "khidi", "knps", "knf", "kohi", "cayf"}
+    fast_saves = (org.id in save_sites and org.enhanced and not cfg.app_base_path and not cfg.setup and
+                  (cfg.app_base_url.rstrip("/") == f"https://{org.id}-safety.onrender.com" or
                    (test_saves and cfg.app_env in ("demo","development"))))
     if fast_saves:
         from .save_recovery import Recovery, PrepareSave, prepare as prepare_packet, preview, check_draft, MAX_SIZE

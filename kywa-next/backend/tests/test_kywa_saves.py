@@ -171,7 +171,7 @@ def test_ten_and_duplicate(env,monkeypatch):
 @pytest.mark.parametrize("org,prefix",[("kywa","/apps/kywa-safety"),("ayf",""),("fowi",""),("kywa","")])
 def test_isolation(tmp_path,org,prefix):
     cfg=Settings(_env_file=None,organization_id=org,app_base_path=prefix,demo_data_path=str(tmp_path/"demo.json"))
-    app=create_app(cfg,test_saves=bool(prefix or org!="kywa"))
+    app=create_app(cfg,test_saves=bool(prefix))
     assert not hasattr(app.state,"saves")
 
 
@@ -221,3 +221,66 @@ def test_simultaneous_edits_upload_only_one_image(env):
         responses=list(pool.map(lambda pair:commit(client(app,c.cookies),pair),plans))
     assert sorted(r.status_code for r in responses)==[200,409]
     assert len(drive.items)==1 and len(app.state.repo.events(rid))==1
+
+PARTNERS = ["ayf","fowi","khidi","knps","knf","kohi","cayf"]
+
+
+@pytest.mark.parametrize("org", PARTNERS)
+def test_partner_recovery_with_own_storage_and_policy(tmp_path,org):
+    cfg=Settings(_env_file=None,organization_id=org,app_base_url="http://testserver",demo_data_path=str(tmp_path/"demo.json"))
+    drive=Drive()
+    app=start(cfg,drive)
+    try:
+        c=client(app)
+        o=cfg.organization
+        form=dict(facility=o.facilities[0],department=o.departments[0] if o.department_enabled else "",
+                  description="통로 미끄러짐",photo_ids=[upload(c,"blue"),upload(c,"red")])
+        draft=c.post("/api/analyses",data=form).json()
+        d=submit_body(draft)
+        if org=="ayf":
+            d.pop("submitter_name")
+            for invalid in ["","미분류","unknown"]:
+                bad={**d,"inspection_type":invalid}
+                assert c.post("/api/saves/prepare",json={"kind":"submit","data":bad}).status_code==422
+            d["inspection_type"]="안전보건모니터링"
+        else:
+            bad={**d,"inspection_type":"상시 안전점검"}
+            assert c.post("/api/saves/prepare",json={"kind":"submit","data":bad}).status_code==422
+        envelope=seal(c,d)
+        preview=commit(c,envelope,"review").json()
+        assert preview["photos"]==2
+        assert ("안전보건모니터링" in preview["lines"][0])==(org=="ayf")
+        if org=="ayf":
+            mismatch=seal(c,{**d,"inspection_type":"상시 안전점검"})
+        drive.fail=True
+        assert commit(c,envelope).status_code==504
+        drive.fail=False
+        rid=commit(c,envelope).json()["ids"][0]
+        assert commit(c,envelope).json()["replayed"] and len(drive.items)==2
+        if org=="ayf":
+            assert commit(c,mismatch).status_code==409
+        row=next(r for r in app.state.repo.records() if r['id']==rid)
+        assert row["organization_id"]==org and row["policy"]==o.policy.version
+        assert row["facility"]==form["facility"] and row["department"]==form["department"]
+        assert row["submitter_name"]==d.get("submitter_name","")
+        login(c)
+        if org=="ayf":
+            for k,wanted in [("안전보건모니터링",True),("상시 안전점검",False),("미분류",False)]:
+                items=c.get("/api/assessments",params={"inspection_type":k}).json()["items"]
+                assert any(r["id"]==rid for r in items)==wanted
+        plan=seal(c,dict(request_id=str(uuid.uuid4()),revision=1,text="통제 안내"),"plan",rid)
+        assert commit(c,plan).json()["item"]["status"]=="조치예정"
+        assert commit(c,plan).json()["replayed"]
+        assert len(app.state.repo.events(rid))==1
+    finally:
+        app.state.saves.close()
+
+
+@pytest.mark.parametrize("org",PARTNERS)
+def test_matching_service_only(tmp_path,org):
+    cfg=Settings(_env_file=None,organization_id=org,app_base_url=f"https://{org}-safety.onrender.com",session_secret=uuid.uuid4().hex,
+                 demo_data_path=str(tmp_path/"demo.json"))
+    app=create_app(cfg)
+    assert hasattr(app.state,"saves")
+    app.state.saves.close()
+    assert not hasattr(create_app(cfg.model_copy(update={"app_base_url":"https://kywa-safety.onrender.com"})).state,"saves")

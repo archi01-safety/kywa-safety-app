@@ -1,4 +1,4 @@
-"""KYWA-only fast path. Writes the same v2 receipts that Store.sync can recover after a restart."""
+"""Shared Render save path. Writes the same v2 receipts that Store.sync can recover after a restart."""
 from .compact_storage import clean
 from .domain import now, HISTORY_HEADERS
 from .sheet_sync import (CONFIG, NOTE, GoogleRows, Store, SyncError, blank,
