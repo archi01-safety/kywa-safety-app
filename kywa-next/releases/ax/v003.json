@@ -1,0 +1,34 @@
+{
+  "organization": "kywa",
+  "platform": "AX",
+  "application": "kywa-safety",
+  "site": "https://ax.kywa.or.kr/apps/kywa-safety/",
+  "version": "v003",
+  "state": "verified_pending_upload",
+  "source_commit": "bfec7cc1634589ff69c823eba0f634d3e62f2b3c",
+  "source_branch": "ax/kywa-workspace-v003",
+  "render_reference": "cd67ab69536b33f6fd41841de95f835dc3959b20",
+  "archive": {
+    "sha256": "3382bba08c7b3636e3d64cc1b11a50cbcff625d417f0c88a58245f14d6255668",
+    "files": 770,
+    "bytes": 15532803,
+    "expanded_bytes": 55713004
+  },
+  "security": {
+    "cryptography": "51.0.1",
+    "bundled_openssl": "4.1.1",
+    "vendor_and_server_config_unchanged": true
+  },
+  "verification": {
+    "backend": 506,
+    "frontend_unit": 20,
+    "typescript": "passed",
+    "local_browser": "AX preflight package, 135 synthetic records, draft restore and 1 filtered report record with 3 images in PDF/XLSX/HWPX",
+    "integrations": "Workstation only. Sheets headers, Drive folder permissions, Gemini, KOSHA, law article verified. No production writes."
+  },
+  "rollback": {
+    "version": "v002",
+    "sha256": "f38a4cfbb8f081f76dbafee2728daedf3a520c41cccb7a7618c6f9e1d6ceec18",
+    "procedure": "Restore v002 via AX deployment history. Retain records, Drive photos and credentials."
+  }
+}

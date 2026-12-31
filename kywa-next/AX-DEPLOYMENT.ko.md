@@ -1,5 +1,11 @@
 # AX 플랫폼 등록·업데이트 안내
 
+## 2026-12-31 · AX kywa-safety v003 배포 준비
+
+등록 대상은 `/apps/kywa-safety/` 하나다. `ax/kywa-workspace-v003`의 `bfec7cc`에서 빌드한 비공개 ZIP은 Git 바깥 `secret/ax-release/v003/kywa-safety-axnext-private.zip`에 보관한다. 설정과 키를 포함하므로 공개하지 않는다. [매니페스트](releases/ax/v003.json)와 실제 ZIP 해시를 대조한다.
+
+사용자가 이번 파일 전송을 확인한 뒤 AX 앱 관리에서 대상만 중지하고 전체소스파일을 등록한다. 검역이 끝나면 해시를 다시 대조하고 재배포한다. 배포 이력의 현재 운영 표시와 실제 화면을 확인하고 검증 기록을 갱신한다. 장애 시 v002를 버전 이력에서 복원하고 별도 재배포한다. v001은 보안 수정 전이다. Google 자료를 과거 버전으로 복원하지 않는다.
+
 ## 2026-12-16 · AX 전용 업데이트
 
 2026-12-16 11시 37분 56초 KST에 [KYWA AI 위험성평가 시스템](https://ax.kywa.or.kr/apps/kywa-safety/) v002가 배포됐다. AX는 운영 중 소스 등록을 거절한다. 다음 갱신은 먼저 패키지를 검증·백업하고 앱 관리에서 대상 앱만 중지한 다음 전체소스파일 등록 → 검역 해시 대조 → 재배포 → 버전 이력 새로고침 순으로 진행한다. 이번 소스 등록 파일은 `secret/ax-release/v002/kywa-safety-axnext-private.zip`이다. v001 백업은 `secret/ax-release/backup-v001/`에 보관한다. 두 파일은 운영 키를 포함하며 Git에 두지 않는다. 아래 12월 2일 경로는 최초 등록 시점의 기록이다.

@@ -1,5 +1,9 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-31 · AX kywa-safety v003 배포 준비
+
+AX 운영본은 v002다. [v003 검증본](releases/ax/v003.json)은 KYWA Render v1.6.2의 카드·목록 전환, 점수 배지, 조치 초안 복원, 작업별 진행 표시, 검색 결과 보고서 전달과 고해상도 사진 처리 코드를 적용했다. AX 세션과 브라우저 한글 생성 경로, 기존 API 설정, cryptography 51.0.1과 내장 OpenSSL 4.1.1은 유지했다. [등록 및 복구](AX-DEPLOYMENT.ko.md) · [검증 기록](AX-VERIFICATION.ko.md)
+
 ## 2026-12-16 · AX 암호화 라이브러리
 
 `kywa-safety` v002가 2026-12-16 11시 37분 56초 KST에 배포됐다. AX의 현재 운영 표시와 검역 해시를 대조했고, 실제 대시보드·가상 분석·기술지침·법령 원문을 확인했다. 전용 빌드 4e96fd3에서 cryptography 51.0.1과 내장 OpenSSL 4.1.1을 확인했다. v001 백업은 Git 밖 `secret/ax-release/backup-v001/`, 신규 등록용 ZIP은 `secret/ax-release/v002/`에 있다. 기존 상위 폴더의 v001 ZIP과 혼동하지 않는다. [실연동 검증](AX-VERIFICATION.ko.md)과 [등록 절차](AX-DEPLOYMENT.ko.md)를 참조한다.
