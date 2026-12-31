@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "organization": "kohi",
+  "version": "v1.6.1",
+  "tag": "kohi/v1.6.1",
+  "source_commit": "ab54c65698e102604a306ff1fe333d6ec7639002",
+  "state": "deployed",
+  "site": "https://kohi-safety.onrender.com",
+  "organization_config_sha256": "9f44d2e15d63ceb07486e54b74a856e49afc370226964aafcb40204efc522a7c",
+  "policy_version": "KOHI-2026-v1",
+  "prompt_version": "KOHI-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "kohi-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "c3f879cd5a1997150bd597e1ef66ac394d258431962f9f24e462d9173577c68b",
+  "sheet_schema": "visible20-photo2-v1",
+  "data_rollback": "preserve_newer_records; archive additional photos/plans before a schema downgrade",
+  "previous_version": "v1.3.1",
+  "changes": [
+    "Action workspace, draft restoration, task progress, list and card views, grade-specific score badges, search and optional report handoff. Preserve institutional settings.",
+    "Reduce high-resolution JPEG memory use during report preparation and preserve EXIF orientation in PDF, HWPX and Excel."
+  ],
+  "deployment": {
+    "service_id": "srv-dc8g086q1p3s7381d780",
+    "id": "dep-dcqqk6dg1s2s7395nop0",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "ab54c65698e102604a306ff1fe333d6ec7639002",
+    "source_branch": "release/partner-workspace-v1.6.1",
+    "checked_at": "2026-12-31T10:07:52+09:00",
+    "previous": "dep-dc8hq2ajnfac73ducfhg",
+    "previous_sha": "ebdb74bbe094795e72a7ea3ab2f617abad8210bd"
+  },
+  "verification": {
+    "backend_passed": 496,
+    "high_resolution": "5712x4284 JPEG with EXIF orientation 6. Verified portrait output for PDF, HWPX and Excel.",
+    "production": "Live SHA, health, administrator sign-in, public configuration and scoring policy, branding, score badge CSS, dashboard, list, filter, history and logout. No production submissions or report generation.",
+    "browser": "Local desktop and mobile viewport tests with synthetic records, score badge, draft restoration and transfer of search to reports.",
+    "reports": "Generated and parsed XLSX, PDF and HWPX locally with synthetic data and photos. Stale selections rejected with HTTP 409."
+  },
+  "netlify_entry": {
+    "site": "https://kohi-safety.netlify.app/",
+    "render_url": "https://kohi-safety.onrender.com/#inspect",
+    "health_url": "https://kohi-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d2f4484ef73addc0d12",
+    "version": "kohi-entry/v0.3.1"
+  },
+  "rollback": "Redeploy deployment.previous_sha only on this Render service. Retain environment, Sheets, Drive and all newer records. No schema or entry-site rollback required."
+}

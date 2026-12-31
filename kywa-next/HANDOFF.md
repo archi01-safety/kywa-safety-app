@@ -1,5 +1,31 @@
 # KYWA 개발·운영 인수인계
 
+## 2026-12-31 · 협력기관 7곳 v1.6.1 및 KYWA v1.6.2
+
+- 협력기관 7곳에 KYWA의 개선조치·재평가 화면을 적용했다. 카드와 목록을 전환하고, 상세에서 목록으로 돌아오거나 작성 중인 초안을 복원할 수 있다. 작업별 진행 표시와 기관별 등급에 따른 점수 배지를 적용했다. 검색 결과는 사용자가 원할 때 보고서로 전달한다.
+- 8개 기관의 PDF·HWPX·Excel 생성 시 고해상도 JPEG를 출력 크기에 맞춰 일찍 축소하고 사진 방향을 보존한다. Drive 원본은 그대로 둔다. KYWA 변경 범위는 보고서 사진 처리에 한정했다.
+- AYF의 점검 구분과 성명·부서 미수집, KNPS의 부서별 집계, KHIDI의 D열 이름을 유지했다. 기관별 시설·색상·평가 기준·프롬프트와 시트 구조는 변경하지 않았다.
+
+협력기관 소스는 `release/partner-workspace-v1.6.1`의 `ab54c65`, KYWA 소스는 `release/kywa-photo-v1.6.2`의 `cd67ab6`이다. 각 기관의 Git 태그는 실제 배포한 커밋을 가리킨다. 다음 작업 전 대상 서비스의 Live 커밋부터 대조한다.
+
+| 기관 | 버전 및 기록 | Render | 직전 버전 및 복구 커밋 |
+|---|---|---|---|
+| [KYWA](https://kywa-safety.onrender.com/#actions) | [v1.6.2](releases/kywa/v1.6.2.json) | [Live](https://dashboard.render.com/web/srv-dc8fe4navr4c73bj96k0/deploys/dep-dcqqhubrjlhs7395p970) | v1.6.1 · `5876155f` |
+| [AYF](https://ayf-safety.onrender.com/#actions) | [v1.6.1](releases/ayf/v1.6.1.json) | [Live](https://dashboard.render.com/web/srv-dc8f0tec6qcc73eqskn0/deploys/dep-dcqqipbrjlhs7395sef0) | v1.4.2 · `f896005d` |
+| [KNPS](https://knps-safety.onrender.com/#actions) | [v1.6.1](releases/knps/v1.6.1.json) | [Live](https://dashboard.render.com/web/srv-dc8fq77avr4c73bkb5tg/deploys/dep-dcqqitrl550s73clndm0) | v1.3.2 · `a2eabff7` |
+| [KHIDI](https://khidi-safety.onrender.com/#actions) | [v1.6.1](releases/khidi/v1.6.1.json) | [Live](https://dashboard.render.com/web/srv-dc8fm6qfngtc738tfuv0/deploys/dep-dcqqj7gae00c738pm9i0) | v1.3.2 · `bb35b437` |
+| [FoWI](https://fowi-safety.onrender.com/#actions) | [v1.6.1](releases/fowi/v1.6.1.json) | [Live](https://dashboard.render.com/web/srv-dc8fiaq9lscs7384b62g/deploys/dep-dcqqjbg473hc73bt9gi0) | v1.3.1 · `ebdb74bb` |
+| [CAYF](https://cayf-safety.onrender.com/#actions) | [v1.6.1](releases/cayf/v1.6.1.json) | [Live](https://dashboard.render.com/web/srv-dc8g35ifngtc738ulbog/deploys/dep-dcqqk2gae00c738pon1g) | v1.3.1 · `ebdb74bb` |
+| [KNF](https://knf-safety.onrender.com/#actions) | [v1.6.1](releases/knf/v1.6.1.json) | [Live](https://dashboard.render.com/web/srv-dc8ftdafngtc738u3e2g/deploys/dep-dcqqk4942hec73cht58g) | v1.3.1 · `ebdb74bb` |
+| [KOHI](https://kohi-safety.onrender.com/#actions) | [v1.6.1](releases/kohi/v1.6.1.json) | [Live](https://dashboard.render.com/web/srv-dc8g086q1p3s7381d780/deploys/dep-dcqqk6dg1s2s7395nop0) | v1.3.1 · `ebdb74bb` |
+
+### 검증 범위와 복구
+
+- 협력기관 백엔드 496건, KYWA 백엔드 486건, 프런트엔드 단위 검사 20건과 빌드를 통과했다. 협력기관별 PC·모바일 최종 화면 검사 19건이 통과했고 넓은 화면 전용 검사는 모바일에서 1건 건너뛰었다.
+- 합성 평가와 5,712×4,284 회전 정보가 있는 JPEG를 사용해 협력기관별 3종 보고서 총 21개를 생성하고 사진과 검색 대상을 검사했다. 변경된 기록의 이전 다운로드는 409로 차단했다. 실제 한글 앱과 실물 휴대폰 검증은 포함하지 않았다.
+- 운영 8곳에서 배포 커밋과 Live 상태, 서버 응답, 관리자 로그인, 기관 설정 및 평가표, 배지 스타일, 대시보드, 평가 목록, 필터, 조치이력을 확인했다. 운영 평가 제출이나 AI 보고서 생성은 수행하지 않았다.
+- 복구할 기관의 JSON에서 `deployment.previous_sha`를 찾아 같은 Render 서비스의 Manual Deploy → Deploy a specific commit으로 배포한다. 기관명·기준표·목록 조회를 다시 확인한다. 새 평가·조치·사진과 환경변수는 그대로 유지한다. Netlify와 AX는 독립적으로 유지한다.
+
 ## 2026-12-30 · KYWA Render v1.6.1
 
 - [개선조치·재평가](https://kywa-safety.onrender.com/#actions)의 목록형 및 ‘다른 평가 찾기’에서 카드형과 같은 등급 색상을 사용한다. 넓은 목록은 최초 점수와 개선 후 점수를 비교하고, 좁은 목록은 현재 점수에 ‘최초’ 또는 ‘개선 후’를 표시한다. 등급명은 마우스를 올리거나 화면 읽기 프로그램으로 확인할 수 있다.

@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "organization": "ayf",
+  "version": "v1.6.1",
+  "tag": "ayf/v1.6.1",
+  "source_commit": "ab54c65698e102604a306ff1fe333d6ec7639002",
+  "state": "deployed",
+  "site": "https://ayf-safety.onrender.com",
+  "organization_config_sha256": "ad8b197419ce3988a96144411d5e0483b2913df1e487a17a4417d88bc9be1c12",
+  "policy_version": "AYF-2026-v1",
+  "prompt_version": "AYF-PROMPT-20261116-v3",
+  "prompt_source_sha256": "cb3cae5d28d8fc4298d0273d2c250f32097c255deab94e5caa20263018f5a175",
+  "detailed_risk_profile": "ayf-facts-20261116-v3",
+  "detailed_risk_profile_sha256": "586cc2d7a39ce04948e19b9f957601ffbe8e12f538f5905f0f037187bb80b2b0",
+  "sheet_schema": "ayf-visible19-inspection-v1",
+  "data_rollback": "Redeploy ayf/v1.4.0 for a layout-only rollback. Both releases use the same AYF 19-column sheet.",
+  "previous_version": "v1.4.2",
+  "changes": [
+    "Action workspace, draft restoration, task progress, list and card views, grade-specific score badges, search and optional report handoff. Preserve institutional settings.",
+    "Reduce high-resolution JPEG memory use during report preparation and preserve EXIF orientation in PDF, HWPX and Excel."
+  ],
+  "deployment": {
+    "service_id": "srv-dc8f0tec6qcc73eqskn0",
+    "id": "dep-dcqqipbrjlhs7395sef0",
+    "status": "Live",
+    "region": "oregon",
+    "method": "specific commit",
+    "commit": "ab54c65698e102604a306ff1fe333d6ec7639002",
+    "source_branch": "release/partner-workspace-v1.6.1",
+    "checked_at": "2026-12-31T10:07:52+09:00",
+    "previous": "dep-dc8hpt2fngtc7393k1d0",
+    "previous_sha": "f896005dc5f84a1f26fc530d1c8ad1025b335d7b"
+  },
+  "verification": {
+    "backend_passed": 496,
+    "high_resolution": "5712x4284 JPEG with EXIF orientation 6. Verified portrait output for PDF, HWPX and Excel.",
+    "production": "Live SHA, health, administrator sign-in, public configuration and scoring policy, branding, score badge CSS, dashboard, list, filter, history and logout. No production submissions or report generation.",
+    "browser": "Local desktop and mobile viewport tests with synthetic records, score badge, draft restoration and transfer of search to reports.",
+    "reports": "Generated and parsed XLSX, PDF and HWPX locally with synthetic data and photos. Stale selections rejected with HTTP 409."
+  },
+  "netlify_entry": {
+    "site": "https://ayf-safety.netlify.app/",
+    "render_url": "https://ayf-safety.onrender.com/#inspect",
+    "health_url": "https://ayf-safety.onrender.com/healthz",
+    "netlify_deployment_id": "6b111d0cb1d2b0de2b6ba96d",
+    "version": "ayf-entry/v0.3.1"
+  },
+  "rollback": "Redeploy deployment.previous_sha only on this Render service. Retain environment, Sheets, Drive and all newer records. No schema or entry-site rollback required."
+}
