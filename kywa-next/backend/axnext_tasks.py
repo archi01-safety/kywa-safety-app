@@ -42,6 +42,7 @@ class AXTasks:
         self.jobs = {}
         self.uploads = {}
         self.workers = asyncio.Semaphore(2)
+        self.save_workers = asyncio.Semaphore(10)
 
     def expire(self):
         now = time.monotonic()
@@ -68,10 +69,10 @@ class AXTasks:
                 self.close_upload(key)
         # An already accepted write must finish. Its receipt is inaccessible with a new token.
 
-    def enqueue(self, owner, restricted, run):
+    def enqueue(self, owner, restricted, run, *, save=False):
         self.expire()
         active = [j for j in self.jobs.values() if not j.task.done()]
-        if len(active) >= 8 or sum(j.owner == owner for j in active) >= 4:
+        if len(active) >= (18 if save else 8) or sum(j.owner == owner for j in active) >= 4:
             return fail(429, "rate_limit", "다른 작업을 처리 중입니다. 잠시 후 다시 시도해 주세요.")
         if len(self.jobs) >= 24:
             oldest = min((j.completed, k) for k, j in self.jobs.items() if j.completed)
@@ -80,7 +81,7 @@ class AXTasks:
 
         async def execute():
             try:
-                async with self.workers:
+                async with (self.save_workers if save else self.workers):
                     output = await run()
                     self.jobs[key].size = len(output[2])
                     return output
@@ -107,7 +108,7 @@ class AXTasks:
             return self.receipt(key)
         status, headers, data = work.task.result()
         public_headers = {k.decode():v.decode("latin1") for k, v in headers if k.lower() in {
-            b"content-type", b"content-disposition", b"x-request-id", b"retry-after"}}
+            b"content-type", b"content-disposition", b"x-request-id", b"retry-after", b"x-save-ticket"}}
         public_headers["cache-control"] = "no-store"
         return Response(data, status_code=status, headers=public_headers)
 

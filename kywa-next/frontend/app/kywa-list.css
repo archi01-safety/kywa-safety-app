@@ -144,3 +144,18 @@
   .work-summary,.work-save {position:static}
   .surface-list:modal .surface-body {max-height:none;height:auto}
 }
+.row-context {display:block;margin-top:2px;color:var(--muted);font-size:12px;line-height:1.5;word-break:keep-all}
+@container (max-width:610px) {
+  .focus-list .as-rows .record-item>.row-content:has(.row-context) {
+    grid-template-areas:"place place status status" "site site site site" ". risk risk date";
+  }
+  .row-site:has(.row-context) {display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+}
+
+.recovery-bar {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:16px 20px}
+.recovery-bar>div {flex:1 1 260px}
+.recovery-bar>strong {flex:1 1 160px}
+.recovery-bar .muted {margin:5px 0 0}
+.recovery-copy {max-height:45vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.panel.recovery-bar.save-progress {position:fixed;inset:auto 12px 18px;max-width:570px;margin:0 auto;z-index:40;pointer-events:none;box-shadow:0 6px 22px #0003}

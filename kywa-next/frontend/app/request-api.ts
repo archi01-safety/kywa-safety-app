@@ -23,7 +23,7 @@ export async function requestApi(path:string,body:object|FormData|undefined,csrf
     const stop=()=>controller.abort(signal?.reason);signal?.addEventListener("abort",stop,{once:true});
     if(signal?.aborted)stop();
     let timedOut=false;
-    const timer=setTimeout(()=>{timedOut=true;controller.abort();},body?210000:35000);
+    const timer=setTimeout(()=>{timedOut=true;controller.abort();},path.endsWith("/commit")?360000:body?210000:35000);
     try{
       const form=body instanceof FormData;
       const response=axNext ? await axRequest(path,body,csrf,controller.signal) : await fetch(appPath(`/api${path}`),{credentials:"same-origin",cache:"no-store",signal:controller.signal,

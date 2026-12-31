@@ -10,7 +10,8 @@ export function openAuthChannel() {
 
 export function setTabHash(tab: string) {
   if (axNext) {
-    window.location.hash = tab;
+    // Keep one tab history entry. Do not duplicate recovery data on navigation.
+    try {history.replaceState(null, "", "#"+tab+(location.hash.match(/~r=[a-f0-9]{32}$/)?.[0]||""));}catch{/* the AX sandbox may prevent hash updates */}
   } else {
     history.replaceState(null, "", appPath(`/#${tab}`));
   }

@@ -113,6 +113,13 @@ def google_client(settings, service, version):
         connection = AuthorizedHttp(google_credentials(settings), http=httplib2.Http(timeout=25, ca_certs=ca))
     client = build(service, version, http=connection, cache_discovery=False, static_discovery=True,
         **({'requestBuilder': request_builder} if reuse else {}))
+    # google-api-python-client expands the entire recursive Sheets schema into
+    # Python docstrings at every spreadsheets() call (~70 MiB per resource).
+    # Suppress only that client's documentation formatter, never validation,
+    # request serialization, auth, transport, or process-wide library methods.
+    schema = getattr(client, '_schema', None)
+    if reuse and service == 'sheets' and schema is not None:
+        schema.prettyPrintByName = schema.prettyPrintSchema = lambda *_args, **_kwargs: ''
     if reuse:
         if len(cache) >= 8: cache.clear()
         cache[key] = client
@@ -220,6 +227,12 @@ class SheetsRepository:
 
     def snapshot(self):
         with self.lock:
+            if self._in_operation and self._operation_store is None and self.settings.organization.enhanced:
+                from .sheet_sync import GoogleRows, Store
+                grid = GoogleRows.for_listing(self)
+                if grid is not None:
+                    self._operation_store = Store(self,grid)
+                    self._row_sync_enabled = True
             store=self.sync_store()
             return store.sync() if store else (self.records(), [])
 
@@ -232,7 +245,9 @@ class SheetsRepository:
             else:creator=False
         if not creator:return copy.deepcopy(pending.result(timeout=45))
         try:
-            result=self._listing_snapshot()
+            from .storage_metrics import phase
+            with phase('listing'):
+                result=self._listing_snapshot()
             pending.set_result(copy.deepcopy(result))
             return result
         except BaseException as error:
@@ -241,14 +256,43 @@ class SheetsRepository:
 
     def _listing_snapshot(self):
         """Use the same reconciliation rules with a request-local Google response."""
-        from .sheet_sync import GoogleRows, Store
-        with self.lock:
-            if self.settings.organization.enhanced:
-                gateway = GoogleRows.for_listing(self)
-                if gateway is not None:
-                    self._row_sync_enabled = True
-                    return Store(self, gateway).sync()
+        from .sheet_sync import GoogleRows, Store, ReadOnlyRows, NeedsSync
+        if not self.settings.organization.enhanced:
             return self.snapshot()
+
+        def locked_read():
+            gateway = GoogleRows.for_listing(self)
+            if gateway is None:
+                return self.snapshot()
+            self._row_sync_enabled = True
+            return Store(self, gateway).sync()
+
+        if self.lock.acquire(blocking=False):
+            # Keep the acquired lock until this read completes. Releasing and
+            # acquiring it again would put the reader behind the next upload.
+            try:
+                return locked_read()
+            finally:
+                self.lock.release()
+
+        for attempt in range(3):
+            gateway = ReadOnlyRows.for_listing(self)
+            if gateway is None:
+                break
+            if gateway._first_grid is not None:
+                try:
+                    return Store(self, gateway).sync()
+                except NeedsSync:
+                    break
+            # A journal in flight may take several network round trips to settle.
+            # Prefer the just-committed state even when another writer is ready.
+            if self.lock.acquire(timeout=1):
+                try:
+                    return locked_read()
+                finally:
+                    self.lock.release()
+        with self.lock:
+            return locked_read()
 
     def receipt(self, operation):
         with self.lock:
@@ -338,7 +382,7 @@ class DriveStore:
             from .axnext_google import SubmittedPhotos
             self.recent = SubmittedPhotos()
 
-    def put_photo(self, data, key, facility, created_at, after=False):
+    def put_photo(self, data, key, facility, created_at, after=False, *, binding=""):
         """KYWA: display names are independent of durable institution/request identity."""
         from .filenames import photo_filename, korea_time
         empty = {'id': '', 'view_url': '', 'created_at': created_at}
@@ -353,9 +397,11 @@ class DriveStore:
         found = api.list(q=q, fields=f'files({fields})', supportsAllDrives=True, includeItemsFromAllDrives=True).execute().get('files', [])
         if found:
             result = found[0]
+            if binding and result.get("appProperties",{}).get("saveBinding") != binding:
+                raise RepositoryError("요청번호가 같은 다른 사진이 있습니다. 기존 요청을 확인하세요.")
         else:
             result = api.create(body={'name':photo_filename(facility,created_at,after),'parents':[folder],
-                'appProperties':{'kywaOperation':key,'safetyOrganization':org,'safetySubmittedAt':created_at}},
+                'appProperties':{'kywaOperation':key,'safetyOrganization':org,'safetySubmittedAt':created_at,**({'saveBinding':binding} if binding else {})}},
                 media_body=MediaIoBaseUpload(io.BytesIO(data),mimetype='image/jpeg',resumable=False),
                 fields=fields,supportsAllDrives=True).execute()
         stored_at = result.get('appProperties',{}).get('safetySubmittedAt',created_at)

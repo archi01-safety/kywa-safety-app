@@ -1,6 +1,7 @@
 """The AX browser uses explicit, tab-local credentials in simple POST bodies."""
 import asyncio
 import json
+import hashlib
 import re
 import secrets
 import time
@@ -19,9 +20,10 @@ MAX_RESPONSE = 24 * 1024**2
 ID = r"[A-Za-z0-9_-]+"
 READ = re.compile(rf"/api/(?:bootstrap|overview|guides|law-links|auth/session|assessments"
                   rf"|drafts/{ID}/photo|assessments/{ID}/(?:history|photos/{ID})"
-                  rf"|report-jobs/{ID}(?:/download)?)")
+                  rf"|saves/{ID}/progress|report-jobs/{ID}(?:/download)?)")
 WRITE = re.compile(rf"/api/(?:auth/(?:pin|extend|logout)|drafts/reset|photos/prepare"
                    rf"|photos/{ID}/(?:deidentify|rotate)|analyses(?:/{ID}/confirm)?"
+                   rf"|saves/(?:prepare|{ID}/(?:commit|review))"
                    rf"|assessments(?:/{ID}/(?:actions|plan|policy|reassess|state))?|report-jobs)")
 
 
@@ -29,6 +31,7 @@ WRITE = re.compile(rf"/api/(?:auth/(?:pin|extend|logout)|drafts/reset|photos/pre
 class Session:
     values: dict = field(default_factory=dict)
     seen: float = field(default_factory=time.monotonic)
+    recovery_owner: str = ""
     auth_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
@@ -104,6 +107,16 @@ class AXBrowser:
                 if (verb == "POST" or file_part) and (not isinstance(csrf, str)
                         or not secrets.compare_digest(csrf.encode(), session.values["csrf"].encode())):
                     return await problem(403, "access_denied", "작업 세션을 다시 확인해 주세요.")(scope, receive, send)
+                # The AX sandbox cannot use cookies or IndexedDB. An independent random
+                # tab namespace can reopen its sealed saves only, never an admin session.
+                if route == "/api/bootstrap" and "ax_vault" in form:
+                    value=form.get("ax_vault")
+                    if not isinstance(value,str) or not re.fullmatch("[0-9a-f]{64}",value):
+                        raise HTTPException(422)
+                    owner=hashlib.sha256(b"ax-vault-v1/"+value.encode()).hexdigest()
+                    if session.recovery_owner and session.recovery_owner != owner:
+                        raise HTTPException(403)
+                    session.recovery_owner=owner
                 if job_lookup:
                     async def authenticated():
                         return self.pin_auth and await asyncio.to_thread(self.pin_auth.valid, session.values.get("pin_session", ""))
@@ -113,14 +126,14 @@ class AXBrowser:
                     response = await self.upload_part(token, tail, form)
                     return await response(scope, receive, send)
                 upload = None
-                if "ax_upload" in form and route == "/api/photos/prepare":
+                if "ax_upload" in form and (route == "/api/photos/prepare" or is_save_file(route)):
                     upload = self.tasks.find_upload(token, form["ax_upload"])
                     if not upload or upload.size != upload.length:
                         return await problem(409, "upload_incomplete", "사진 전송을 다시 시작해 주세요.")(scope, receive, send)
                     if upload.job_id:
                         return await self.tasks.receipt(upload.job_id)(scope, receive, send)
                     upload.stream.seek(0)
-                    data, content_type = multipart_photo(upload.stream.read())
+                    data, content_type = multipart_photo(upload.stream.read(),"file" if is_save_file(route) else "photo")
                 else:
                     data, content_type = await payload(form, route, verb)
         except HTTPException as exc:
@@ -129,7 +142,7 @@ class AXBrowser:
             return await problem(422, "invalid_input", "전송 형식을 확인해 주세요.")(scope, receive, send)
 
         inner = dict(scope, method=verb, path=route, raw_path=route.encode("ascii"),
-                     session=session.values.copy(), ax_csrf=csrf)
+                     session=session.values.copy(), ax_csrf=csrf, ax_save_owner=session.recovery_owner)
         # Control the body type internally. No browser cookie or authorization is forwarded.
         inner["headers"] = [(k, v) for k, v in scope["headers"]
                             if k.lower() not in {b"content-type", b"content-length", b"cookie",
@@ -153,6 +166,8 @@ class AXBrowser:
                 result = json.loads(body)
                 if status < 300:
                     session.values = inner["session"]
+                    if route == "/api/auth/logout":
+                        session.recovery_owner = ""
                     if route != "/api/auth/extend":
                         # PIN login and logout rotate both the CSRF token and opaque tab token.
                         session.values.setdefault("owner", secrets.token_urlsafe(24))
@@ -165,7 +180,7 @@ class AXBrowser:
                 return await JSONResponse(result, status, headers={"Cache-Control": "no-store"})(scope, receive, send)
         # Google, AI, image and report work can outlast the front door's 15-second limit.
         # Keep anonymous bootstrap and the small session checks synchronous.
-        if route in {"/api/bootstrap", "/api/auth/session"}:
+        if route in {"/api/bootstrap", "/api/auth/session"} or route.endswith("/progress"):
             return await self.app(inner, inner_receive, send)
 
         async def run():
@@ -183,7 +198,7 @@ class AXBrowser:
 
         restricted = (route.startswith("/api/report-jobs") or
                       (route.startswith("/api/assessments") and not (verb == "POST" and route == "/api/assessments")))
-        response = self.tasks.enqueue(token, restricted, run)
+        response = self.tasks.enqueue(token, restricted, run, save=route.startswith("/api/saves/"))
         if upload and response.status_code == 202:
             upload.job_id = json.loads(response.body)["ax_job"]
             upload.stream.close()
@@ -205,20 +220,28 @@ class AXBrowser:
         return self.tasks.write_chunk(upload, form.get("offset"), await part.read(CHUNK + 1))
 
 
-def multipart_photo(raw):
+def is_save_file(route):
+    return bool(re.fullmatch(rf"/api/saves/{ID}/(?:commit|review)",route))
+
+
+def multipart_photo(raw,field="photo"):
     # httpx only serializes multipart data; no outbound connection is made.
-    prepared = httpx.Request("POST", "/", files={"photo": ("photo", raw, "application/octet-stream")})
+    prepared = httpx.Request("POST", "/", files={field: (field, raw, "application/octet-stream")})
     return prepared.read(), prepared.headers["content-type"]
 
 
 async def payload(form, route, verb):
-    fields = [(k, v) for k, v in form.multi_items() if k not in {"ax_token", "ax_csrf"}]
+    fields = [(k, v) for k, v in form.multi_items() if k not in {"ax_token", "ax_csrf"} and not (route=="/api/bootstrap" and k=="ax_vault")]
     if verb == "GET":
         if fields:
             raise ValueError("Unexpected fields")
         return b"", "text/plain"
     if len(fields) == 1 and fields[0][0] == "ax_json" and isinstance(fields[0][1], str):
         return fields[0][1].encode(), "application/json"
+    if is_save_file(route) and len(fields)==1 and fields[0][0]=="file":
+        if not isinstance(fields[0][1],UploadFile):
+            raise ValueError("Expected a sealed save")
+        return multipart_photo(await fields[0][1].read(),"file")
     if route == "/api/photos/prepare":
         if len(fields) != 1 or fields[0][0] != "photo" or not isinstance(fields[0][1], UploadFile):
             raise ValueError("Expected one photo")

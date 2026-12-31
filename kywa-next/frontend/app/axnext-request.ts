@@ -1,5 +1,7 @@
 import {appPath} from "./base-path";
 
+import {axVaultKey,clearAxVault} from "./ax-save-vault";
+
 let token = "";
 let starting: Promise<string> | undefined;
 const chunkSize = 3 * 1024 * 1024;
@@ -59,11 +61,13 @@ export async function axRequest(path: string, body: object | FormData | undefine
   const form = envelope(current, csrf);
   if (body instanceof FormData) body.forEach((value, key) => form.append(key, value));
   else if (body) form.set("ax_json", JSON.stringify(body));
-  const photo = form.get("photo");
-  if (path === "/photos/prepare" && photo instanceof File && photo.size > 7 * 1024 * 1024) {
+  if(path==="/bootstrap")form.set("ax_vault",axVaultKey());
+  const fileKey=path.startsWith("/saves/")?"file":"photo";
+  const photo = form.get(fileKey);
+  if ((path === "/photos/prepare" || fileKey==="file") && photo instanceof File && photo.size > 7 * 1024 * 1024) {
     const upload = await stagePhoto(photo, current, csrf, signal);
     if (upload instanceof Response) return upload;
-    form.delete("photo");
+    form.delete(fileKey);
     form.set("ax_upload", upload);
   }
   let response = await post(`${body ? "write" : "read"}/api${path}`, form, signal);
@@ -86,6 +90,7 @@ export async function axRequest(path: string, body: object | FormData | undefine
     if (typeof data.ax_token !== "string") throw new Error("AX 로그인 상태를 갱신하지 못했습니다.");
     if (token === current) token = data.ax_token;
     delete data.ax_token;
+    if(path==="/auth/logout")clearAxVault();
     return Response.json(data);
   }
   return response;

@@ -1,4 +1,5 @@
 "use client";
+import {useSaveRecovery,type SaveEntry} from "./save-recovery";
 import { LoadingScene, sceneFor } from "./loading-scene";
 import {Surface,Feedback,Toast,CriteriaButton,EditorTabs,panes,type Pane} from "./focus-tools";
 import {ComparePhotos, defaults, displayRecords, PhotoCount, photosOf, ReportSelection, SearchTools, useListPosition, ViewSwitch, type Selection, type View} from "./assessment-browser";
@@ -33,7 +34,7 @@ declare global {
 }
 
 type User = { name: string; email: string; role: string; facilities: string[] };
-type Bootstrap = { auth_session?: AuthSession | null; organization: Organization; mode: string; auth_mode: "google" | "pin"; local_workspace: boolean; csrf: string; user: User | null; facilities: string[]; departments: string[]; policy: string; report_max_rows: number };
+type Bootstrap = { save_scope?:string; auth_session?: AuthSession | null; organization: Organization; mode: string; auth_mode: "google" | "pin"; local_workspace: boolean; csrf: string; user: User | null; facilities: string[]; departments: string[]; policy: string; report_max_rows: number };
 type Risk = { tone?: number; urgent?: boolean; p: number; s: number; score: number; grade: string };
 type Before = Risk & { category: string; location: string; scenario: string; solution: string; law: string; law_references?: LawReference[] };
 type After = Risk & { text: string; actor: string; created_at: string; photo_url?: string };
@@ -145,6 +146,9 @@ export default function Home() {
   const [homeVersion, setHomeVersion] = useState(0);
   const requests = useRef(new Map<string, string>());
   const csrf = useRef("");
+  const recovery=useSaveRecovery(boot?.save_scope||"",boot?.csrf||"");
+  const recoveryApi=useRef<typeof recovery.save|null>(null);
+  recoveryApi.current=boot?.save_scope?recovery.save:null;
   const overviewCache = useRef(new Map<number, OverviewSnapshot>());
   const listCache = useRef(new Map<string, {items: Assessment[]; issues: SheetIssue[]; at: number; revision: number}>());
   const scope = JSON.stringify([boot?.csrf, boot?.user?.email, boot?.user?.role, boot?.user?.facilities]);
@@ -167,6 +171,15 @@ export default function Home() {
 
   const api = useCallback(async (path:string,body?:object|FormData,signal?:AbortSignal)=>{
     const generation=epoch.current;
+    if(recoveryApi.current && body && !(body instanceof FormData) && "request_id" in body
+        && (path==="/assessments" || /^\/assessments\/[^/]+\/(actions|plan)$/.test(path))){
+      persistentWrite.current=true;
+      try{return await recoveryApi.current(path,body as {request_id:string});}
+      catch(e){
+        if(e instanceof RequestError&&e.status===401){setAuthExpired(true);setBoot(current=>current?{...current,user:null}:current);listCache.current.clear();setRecords([]);}
+        throw e;
+      }finally{persistentWrite.current=false;}
+    }
     const saving=!!body&&(/^\/assessments$/.test(path)||/\/assessments\/[^/]+\/(actions|state|policy|plan)$/.test(path));
     if(saving)persistentWrite.current=true;
     try{
@@ -203,14 +216,14 @@ export default function Home() {
   const dismissToast=useCallback(()=>{writeNotice("");noticeRef.current="";},[]);
   const clearFailure=()=>{if(!persistentWrite.current){retry.current=undefined;setError("");}};
   const logout=()=>run("로그아웃 중",async()=>{
-    await api("/auth/logout",{}); forget();owner.current="";hadLogin.current=false;
+    await api("/auth/logout",{}); await recovery.clear().catch(()=>{}); forget();owner.current="";hadLogin.current=false;
     setAuthExpired(false);setRecords([]);requests.current.clear();setFilters(emptyFilters);
     if(focus){setDraft(null);setDescription("");setPhotos([]);setSubmitterName("");setPendingFacts(null);setHomeVersion(v=>v+1);setRevision(v=>v+1);}
     await bootstrap();
   });
   const leave=(mode:"home"|"logout")=>{
     if(focus&&persistentWrite.current){setError("저장 결과 확인이 필요합니다. 같은 요청으로 다시 시도해 주세요.");return;}
-    if(focus&&(dirtyIds.length||description||submitterName||photos.length||draft)){
+    if(focus&&(recovery.pending||dirtyIds.length||description||submitterName||photos.length||draft)){
       setGuard(mode);return;
     }
     if(mode==="home")void resetHome();else void logout();
@@ -218,6 +231,7 @@ export default function Home() {
   const resetHome = async () => {
     if (persistentWrite.current) { setError("저장 결과를 아직 확인하지 못했습니다. 같은 요청으로 다시 시도하여 결과를 확인해 주세요."); return; }
     if (/제출|전송|저장|상태를 변경/.test(busy)) return;
+    if(recovery.pending)await recovery.clear().catch(()=>setError("임시 보관함을 확인하세요."));
     epoch.current++; running.current = false; retry.current = undefined;
     setBusy(""); setQueryBusy(""); setPendingFacts(null); closeProgress(); setSubmitterName(""); setNameComposing(false);
     setDescription(""); setPhoto(null); setDraft(null); setSelectedId(""); setFilters(emptyFilters);
@@ -238,7 +252,7 @@ export default function Home() {
   const requestId = (scope: string, body: object) => { const key = scope + JSON.stringify(body); if (!requests.current.has(key)) requests.current.set(key, crypto.randomUUID()); return requests.current.get(key)!; };
   useEffect(() => {
     bootstrap().catch(e => setError(e.message));
-    const restoreHash = () => { const next=location.hash.slice(1); if (!running.current && !persistentWrite.current && ["inspect", "actions", "reports"].includes(next)) { setTab(next);setDrawer(false);setError("");retry.current=undefined; } };
+    const restoreHash = () => { const next=location.hash.slice(1).split("~r=")[0]; if (!running.current && !persistentWrite.current && ["inspect", "actions", "reports"].includes(next)) { setTab(next);setDrawer(false);setError("");retry.current=undefined; } };
     restoreHash(); window.addEventListener("hashchange",restoreHash);
     if (new URLSearchParams(location.search).has("login_error")) setError("로그인하지 못했습니다. 승인된 Google 계정인지 확인해 주세요.");
     return () => window.removeEventListener("hashchange",restoreHash);
@@ -299,7 +313,7 @@ export default function Home() {
     },150);
     return()=>{clearTimeout(timer);if(loadingTimer)clearTimeout(loadingTimer);controller.abort();};
   }, [api,listKey,boot?.user?.email,filters,revision,tab]);
-  const navigate = (next: string, transfer:Selection|null=null) => { if (next === tab || (focus&&(busy||persistentWrite.current))) return; setReportSelection(transfer);setGallery("");setDrawer(false);setMissing("");retry.current=undefined; setTab(next); setError(""); setTabHash(next); };
+  const navigate = (next: string, transfer:Selection|null=null) => { if (next === tab || (focus&&!recovery.progress&&(busy||persistentWrite.current))) return; setReportSelection(transfer);setGallery("");setDrawer(false);setMissing("");retry.current=undefined; setTab(next); setError(""); setTabHash(next); };
   const selectAssessment = (id: string) => {
     if(focus){position.remember(id);if(actionDrafts.current.has(id))setNotice("작성 중이던 내용을 복원했습니다.")}
     setSelectedId(id);
@@ -366,11 +380,12 @@ export default function Home() {
     setStage("analyze");setBusy("AI가 현장 위험요인을 분석하고 있습니다");
     receiveAnalysis(await (await api("/analyses", f)).json());
   });
+  const submitBody = (current:NonNullable<typeof draft>) => ({ ...(org?.submitter_name.mode !== "disabled" ? {submitter_name: maskedName.value} : {}), draft_id: current.draft_id, items: current.items.flatMap((item, index) => item.selected ? [{ index, location: item.location, scenario: item.scenario, solution: item.solution }] : []) });
   const submit = () => run("선택한 평가를 제출하고 있습니다", async () => {
     if (!draft) return;
     if (boot?.mode === "setup") throw new Error("저장소 연결 전까지 제출할 수 없습니다.");
     if (nameBlocked) throw new Error(nameComposing ? "한글 입력을 완료해 주세요." : maskedName.error);
-    const body = { ...(org?.submitter_name.mode !== "disabled" ? {submitter_name: maskedName.value} : {}), draft_id: draft.draft_id, items: draft.items.flatMap((item, index) => item.selected ? [{ index, location: item.location, scenario: item.scenario, solution: item.solution }] : []) };
+    const body = submitBody(draft);
     const result = await (await api("/assessments", { ...body, request_id: requestId("submit", body) })).json();
     setDraft(null); setPendingFacts(null);listCache.current.clear();setLoadedKey("");setSubmitterName(""); setNameComposing(false); requests.current.clear(); setDescription(""); setPhoto(null); setRevision(v => v + 1); setNotice(`${result.ids.length}건을 제출했습니다. 담당자가 개선조치를 이어서 진행할 수 있습니다.`);
   });
@@ -436,8 +451,47 @@ export default function Home() {
     if(excluded){position.restore();setSelectedId("");setMissing("저장 후 처리상태가 바뀌어 현재 조회 조건에서 제외되었습니다.");}
     setRevision(v=>v+1);setNotice(label);
   };
-  const info=focus&&(busy||error)?<Feedback scene={stage} busy={busy} error={error} retry={retry.current} dismiss={held?undefined:clearFailure}/>:null;
-  const globalInfo=!boot||!boot.user&&tab!=="inspect"||/로그|비밀번호|기준을 적용/.test(job)||!job;
+  const resumeSave=(entry:SaveEntry)=>run("보관한 작업의 저장 결과를 확인하고 있습니다",async()=>{
+    persistentWrite.current=true;
+    try{
+      const result=await (await recovery.commit(entry)).json();
+      if(entry.kind==="submit"){
+        if(draft&&requests.current.get("submit"+JSON.stringify(submitBody(draft)))===entry.id){
+          setDraft(null); setPendingFacts(null);setSubmitterName("");setDescription("");setPhotos([]);
+        }
+        setNotice(result.ids.length+"건의 제출을 확인했습니다.");
+      }else{
+        const item:Assessment=result.item;
+        const current=actionDrafts.current.get(item.id);
+        if(current){
+          // A pending save may belong to an older edit. Keep the other tab's work
+          // and anything the user has changed since the interruption.
+          const plan={revision:current.revision,text:current.planText,due_date:current.dueDate};
+          const matchesPlan=entry.kind==="plan"&&requests.current.get("plan:"+item.id+JSON.stringify(plan))===entry.id;
+          const matchesAction=entry.kind==="actions"&&current.result&&[false,true].some(complete=>{
+            const body={draft_id:current.result?.draft_id,revision:current.revision,p:current.result?.p,s:current.result?.s,complete};
+            return requests.current.get(item.id+JSON.stringify(body))===entry.id;
+          });
+          if(matchesPlan||matchesAction){
+            const keepPlan=!matchesPlan&&current.planText!==undefined;
+            const keepAction=!matchesAction&&!!(current.text||current.photo||current.result);
+            changed(item.id,keepPlan||keepAction?{
+              revision:item.revision,result:null,photo:keepAction?current.photo:null,text:keepAction?current.text:"",
+              planText:keepPlan?current.planText:undefined,dueDate:keepPlan?current.dueDate:undefined,
+              needsReview:item.revision!==current.revision+1,pane:keepPlan?"조치계획":"개선조치"
+            }:undefined);
+          }
+        }
+        setNotice("저장을 확인했습니다.");
+      }
+      listCache.current.clear();overviewCache.current.clear();setLoadedKey("");setRevision(v=>v+1);
+    }catch(e){
+      if(e instanceof RequestError&&e.status===401){setAuthExpired(true);setBoot(current=>current?{...current,user:null}:current);listCache.current.clear();setRecords([]);}
+      throw e;
+    }finally{persistentWrite.current=false;}
+  });
+  const info=focus&&!recovery.progress&&(busy||error)?<Feedback scene={stage} busy={busy} error={error} retry={retry.current} dismiss={held?undefined:clearFailure}/>:null;
+  const globalInfo=recovery.pending||job.startsWith("보관한 작업")||!boot||!boot.user&&tab!=="inspect"||/로그|비밀번호|기준을 적용/.test(job)||!job;
   const sending=/평가를 제출/.test(job);
   const listInfo=focus&&queryBusy&&!listError?<Feedback immediate compact={!recordsPending} busy={recordsPending?"평가 목록을 불러오는 중입니다":"평가 목록 갱신 중"} error="" dismiss={clearFailure}/>:null;
   const listFailure=<>            {listError && <p className="draft-conflict" role="alert">{listError}<button className="text-button" onClick={()=>setRevision(v=>v+1)}>목록 다시 불러오기</button></p>}</>;
@@ -498,9 +552,9 @@ export default function Home() {
 
       <div className="workspace-label">안전한 일터, 함께 만드는 변화</div>
       <nav aria-label="주 메뉴">
-        <button className={tab === "inspect" ? "active" : ""} disabled={focus&&lock} onClick={() => navigate("inspect")}><Sparkles size={19} />AI 위험성평가<ChevronRight size={15} /></button>
-        <button className={tab === "actions" ? "active" : ""} disabled={focus&&lock} onClick={() => navigate("actions")}><ClipboardCheck size={19} />개선조치 · 재평가<ChevronRight size={15} /></button>
-        <button className={tab === "reports" ? "active" : ""} disabled={focus&&lock} onClick={() => navigate("reports")}><FileBarChart2 size={19} />결과보고서<ChevronRight size={15} /></button>
+        <button className={tab === "inspect" ? "active" : ""} disabled={focus&&lock&&!recovery.progress} onClick={() => navigate("inspect")}><Sparkles size={19} />AI 위험성평가<ChevronRight size={15} /></button>
+        <button className={tab === "actions" ? "active" : ""} disabled={focus&&lock&&!recovery.progress} onClick={() => navigate("actions")}><ClipboardCheck size={19} />개선조치 · 재평가<ChevronRight size={15} /></button>
+        <button className={tab === "reports" ? "active" : ""} disabled={focus&&lock&&!recovery.progress} onClick={() => navigate("reports")}><FileBarChart2 size={19} />결과보고서<ChevronRight size={15} /></button>
       </nav>
       <div className="sidebar-guide"><ShieldCheck size={27} /><strong>작은 발견이<br />더 큰 안전으로.</strong><p>위험요인 발견부터 개선까지<br />현장의 안전을 함께 관리합니다.</p><span>{brand.name}</span></div>
       {brand.technical_support && <TechnicalSupport />}
@@ -513,10 +567,11 @@ export default function Home() {
         {boot?.mode === "demo" && <div className="demo-banner">{boot.local_workspace ? <><span><strong>로컬 운영 사본 시험</strong> 기존 평가 사본을 사용합니다. 새 AI 분석은 가상 응답이며 변경사항은 이 PC에만 저장됩니다.</span><span>LOCAL</span></> : <><span><strong>미리 보는 새로운 {brand.shortName} Safety</strong> 가상 분석·임시 저장 환경입니다. 실제 업무자료나 개인정보는 입력하지 마세요.</span><span>DEMO</span></>}</div>}
         {focus&&<>
           <Toast text={notice} dismiss={dismissToast}/>
+          {recovery.panel(lock,!!boot?.user,resumeSave,()=>{retry.current=undefined;setError("");})}
           {globalInfo&&info}
           {authExpired&&!boot?.user&&!error&&<p className="draft-conflict" role="alert">로그인이 만료되었습니다. 같은 계정으로 다시 로그인하면 작성 중인 내용을 확인할 수 있습니다.</p>}
           {guard&&<Surface kind="confirm" title={guard==="home"?"입력을 초기화할까요?":"로그아웃할까요?"} close={()=>setGuard(null)}>
-            <p>이 탭에서 아직 저장하지 않은 내용과 임시 사진이 지워집니다.</p>
+            <p>{recovery.pending?"이 탭에서 보관한 복구 자료와 작성 중인 내용이 지워집니다.":"이 탭에서 아직 저장하지 않은 내용과 임시 사진이 지워집니다."}</p>
             <div className="button-row"><button className="button secondary" onClick={()=>setGuard(null)}>계속 작성</button>
             <button className="button primary" onClick={()=>{setGuard(null);if(guard==="home")void resetHome();else void logout();}}>{guard==="home"?"입력 초기화하고 처음으로":"로그아웃"}</button></div>
           </Surface>}

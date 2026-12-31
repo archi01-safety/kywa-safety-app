@@ -69,16 +69,48 @@ def log_ai_failure(exc):
 
 class Drafts:
     """Bounded, owner-bound, expiring drafts; safe failure after a process restart."""
-    def __init__(self, max_entries=24, ttl=1800):
+    def __init__(self, max_entries=24, ttl=1800, max_bytes=None):
+        self.max_bytes = max_bytes
         self.items = OrderedDict()
         self.lock = threading.RLock()
         self.max_entries, self.ttl = max_entries, ttl
         self.revoked = OrderedDict()
 
+    def _prune(self):
+        for key, (created, _, _) in list(self.items.items()):
+            if time.monotonic()-created > self.ttl:
+                del self.items[key]
+
+    def discard(self, owner, key):
+        with self.lock:
+            entry = self.items.get(key)
+            if not entry or entry[1] != owner:
+                return
+            # A distinct request may legitimately submit the same analysis again.
+            # Keep its payload for a short grace period and free source copies.
+            self.items[key] = (time.monotonic()-max(0,self.ttl-180), owner, entry[2])
+            keys = set(entry[2].get('photo_keys', []))
+            for _, other, value in self.items.values():
+                if other == owner and value is not entry[2] and not value.get('superseded'):
+                    keys.difference_update(value.get('photo_keys', []))
+            for k, (_, other, value) in list(self.items.items()):
+                if other == owner and (k in keys or value.get('processed_id') in keys):
+                    del self.items[k]
+
     def put(self, owner, value):
         with self.lock:
             if owner in self.revoked:
                 raise ServiceError('초기화된 작업입니다. 새 분석을 시작해 주세요.')
+            if self.max_bytes:
+                self._prune()
+                # Count shared JPEG buffers only once, including the rotation base.
+                blobs = {}
+                for item in [v for _, _, v in self.items.values()] + [value]:
+                    for data in [item.get('photo'), item.get('base_photo'), *item.get('photos', [])]:
+                        if isinstance(data, bytes):
+                            blobs[id(data)] = len(data)
+                if len(self.items) >= self.max_entries or sum(blobs.values()) > self.max_bytes:
+                    raise ServiceError('사진 임시 공간이 부족합니다. 잠시 후 다시 시도하세요.',status=503,retryable=True)
             key = str(uuid.uuid4())
             self.items[key] = (time.monotonic(), owner, value)
             while len(self.items) > self.max_entries:
